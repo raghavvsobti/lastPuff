@@ -93,7 +93,7 @@ export function PickerField({
             <Txt variant="heading">{label}</Txt>
             <DateTimePicker value={draft} mode={mode} display="spinner" maximumDate={maximumDate} onChange={(_, d) => d && setDraft(d)} />
             <Button
-              title={day0.auditC.button}
+              title={day0.smoking.button}
               onPress={() => {
                 onChange(draft);
                 setOpen(false);

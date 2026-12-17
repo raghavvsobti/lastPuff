@@ -3,20 +3,18 @@ import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { days } from '@/content';
+import { breathAt, BREATH_ROUNDS, TOTAL_SECONDS } from '@/logic/breathing';
 import { fill } from '@/logic/copy';
 import { spacing, useColors } from '@/theme';
 
 import { Txt } from './text';
 
-export const ROUNDS = 5;
-export const PHASE_SECONDS = 5;
-const PHASES = ['in', 'hold', 'out'] as const;
-type Phase = (typeof PHASES)[number];
+export const ROUNDS = BREATH_ROUNDS;
 
 /**
- * 5-5-5 breathing: breathe in 5, hold 5, out 5, five rounds (75 seconds).
+ * 4-7-8 breathing: breathe in 4, hold 7, out 8, four rounds (76 seconds).
  * With Reduce Motion on, the circle does not grow or shrink; the phase words
- * and the 1-to-5 counter guide the user instead.
+ * and the counter guide the user instead. Timing lives in logic/breathing.ts.
  */
 export function BreathingCircle({ running, onFinish }: { running: boolean; onFinish: () => void }) {
   const c = useColors();
@@ -25,11 +23,8 @@ export function BreathingCircle({ running, onFinish }: { running: boolean; onFin
   const scale = useSharedValue(0.6);
   const finished = useRef(false);
 
-  const total = ROUNDS * PHASES.length * PHASE_SECONDS;
-  const phaseIndex = Math.min(Math.floor(tick / PHASE_SECONDS), ROUNDS * PHASES.length - 1);
-  const phase: Phase = PHASES[phaseIndex % 3];
-  const round = Math.floor(phaseIndex / 3) + 1;
-  const count = (tick % PHASE_SECONDS) + 1;
+  const total = TOTAL_SECONDS;
+  const { phase, round, count, phaseSeconds, phaseStart } = breathAt(tick);
 
   useEffect(() => {
     if (!running) return;
@@ -50,10 +45,10 @@ export function BreathingCircle({ running, onFinish }: { running: boolean; onFin
       return;
     }
     const target = phase === 'out' ? 0.6 : 1;
-    if (tick % PHASE_SECONDS === 0) {
-      scale.value = withTiming(target, { duration: PHASE_SECONDS * 1000, easing: Easing.inOut(Easing.quad) });
+    if (phaseStart) {
+      scale.value = withTiming(target, { duration: phaseSeconds * 1000, easing: Easing.inOut(Easing.quad) });
     }
-  }, [running, phase, tick, reduceMotion, scale]);
+  }, [running, phase, phaseStart, phaseSeconds, reduceMotion, scale]);
 
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const label = days.day6.breathing.phases[phase];

@@ -8,7 +8,7 @@ import { shadows, spacing, useColors } from '@/theme';
 import { Icon } from './icon';
 import { Txt } from './text';
 
-/** The red SOS button, bottom right on Home. Opens the craving script, then 5-5-5 breathing. */
+/** The red SOS button, bottom right on Home. Opens the craving script, then 4-7-8 breathing. */
 export function SosButton() {
   const c = useColors();
   return (

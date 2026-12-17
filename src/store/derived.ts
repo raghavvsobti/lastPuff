@@ -1,7 +1,7 @@
 /** Read-only values computed from the stored state. */
 import { currentRegion } from '@/config/countries';
 import { after, days, generated } from '@/content';
-import { formatMoney, drinksNotTaken, moneySaved } from '@/logic/money';
+import { formatMoney, moneySaved, usesNotTaken } from '@/logic/money';
 import { devToolsEnabled } from '@/logic/dev-unlock';
 import { pregnancyFlag, routeKind, SAFETY_QUESTIONS, type SafetyInput } from '@/logic/safety';
 import { currentDay, daysDone, programComplete, type ProgramState } from '@/logic/program';
@@ -10,11 +10,11 @@ import { earnedBadges, nextWin } from '@/logic/timeline';
 
 import type { AppState } from './state';
 
-/** Safety input from the stored answers. Older saves with 7 answers are padded with No. */
+/** Safety input from the stored answers, padded with No to the 6 questions. */
 export function safetyInputOf(s: AppState): SafetyInput | undefined {
-  if (!s.audit || !s.safety) return undefined;
+  if (!s.safety) return undefined;
   const answers = Array.from({ length: SAFETY_QUESTIONS }, (_, i) => Boolean(s.safety![i]));
-  return { audit: s.audit.answers, answers, diaryEscalated: s.diaryEscalated };
+  return { answers };
 }
 
 export function programState(s: AppState): ProgramState {
@@ -22,10 +22,8 @@ export function programState(s: AppState): ProgramState {
   return {
     routeKind: input ? routeKind(input) : undefined,
     pregnancy: input ? pregnancyFlag(input) : undefined,
-    doctorSeen: s.doctor.seenAt !== undefined,
     completedAt: s.program.completedAt,
-    route: s.diaryEscalated ? 'doctor' : s.route,
-    doctorPlanConfirmed: s.doctor.planConfirmedAt !== undefined,
+    route: s.route,
     day6ReopenedAt: s.program.day6ReopenedAt,
     // Ignored unless this build has developer tools on (never in production builds).
     devOpened: devToolsEnabled(process.env.EXPO_PUBLIC_DEV_TOOLS) ? s.program.devOpened : undefined,
@@ -39,10 +37,10 @@ export function derive(s: AppState, now: number) {
   const free = daysFree(streak, now);
   const total = totalFreeDays(streak, now);
   const best = bestStreak(streak, now);
-  const dpw = s.numbers?.drinksPerWeek ?? 0;
-  const cost = s.numbers?.costPerDrink ?? 0;
-  // Money and drinks count every alcohol-free day so far, slips included ("saved so far").
-  const saved = moneySaved(dpw, cost, total);
+  const upd = s.numbers?.usesPerDay ?? 0;
+  const cost = s.numbers?.costPerWeek ?? 0;
+  // Money and cigarettes count every smoke-free day so far, slips included ("saved so far").
+  const saved = moneySaved(cost, total);
   const completedDays = Object.keys(s.program.completedAt).map(Number);
   return {
     program,
@@ -58,10 +56,10 @@ export function derive(s: AppState, now: number) {
     hasSlipped: s.slips.length > 0,
     saved,
     savedText: formatMoney(saved, region.currency, region.locale),
-    drinksNotTaken: drinksNotTaken(dpw, total),
-    nextWin: nextWin(after.healthWins, best, free),
+    usesNotTaken: usesNotTaken(upd, total),
+    nextWin: nextWin(after.healthWins, best, free, hoursFree(streak, now)),
     earned: earnedBadges(generated.badges, completedDays, best),
-    // Default line is "No thanks, I don't drink." ("I'm driving tonight" is never the default).
+    // Default line is "No thanks, I don't smoke." (screen 5.2 dev note).
     noLine: s.noLine ?? days.day5.sayNo.lines[0],
   };
 }

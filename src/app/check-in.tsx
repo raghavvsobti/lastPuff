@@ -10,14 +10,14 @@ import { Title, Txt } from '@/components/text';
 import { after, days } from '@/content';
 import { useNow } from '@/hooks/use-now';
 import { checkInOutcome, showsUnwellLink, type CheckInAnswers, type Cravings, type Mood, type Sleep } from '@/logic/checkin';
-import { fill } from '@/logic/copy';
+import { fill, stripSources } from '@/logic/copy';
 import { localDateKey } from '@/logic/time';
 import { getState, useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { derive } from '@/store/derived';
 import { radius, spacing, useColors } from '@/theme';
 
-const QUESTION_ICONS = ['smile', 'moon', 'wind', 'glass'] as const;
+const QUESTION_ICONS = ['smile', 'moon', 'wind', 'cigarette'] as const;
 const MOODS: Mood[] = ['great', 'ok', 'hard'];
 const SLEEPS: Sleep[] = ['well', 'ok', 'badly'];
 const CRAVINGS: Cravings[] = ['none', 'few', 'strong'];
@@ -40,7 +40,7 @@ export default function CheckIn() {
       mood: MOODS[answers[0]],
       sleep: SLEEPS[answers[1]],
       cravings: CRAVINGS[answers[2]],
-      drank: answers[3] === 1,
+      used: answers[3] === 1,
     };
     const result = checkInOutcome(value, getState().checkIns, localDateKey(now));
     actions.logCheckIn(value);
@@ -62,9 +62,16 @@ export default function CheckIn() {
           </>
         ) : outcome === 'badNights' ? (
           <>
-            <Reply text={days.day6.sleep.badNights} />
-            <Button title={days.day6.sleep.badNightsButtons.doctor} onPress={() => router.replace('/clinics')} />
+            <Reply text={stripSources(days.day6.sleep.badNights)} />
+            {daysFree <= 7 ? <Reply tone="sos" text={days.day6.sleep.firstWeekLine} /> : null}
+            <Button title={days.day6.sleep.badNightsButtons.reset} onPress={() => router.replace('/sleep')} />
             <Button title={days.day6.sleep.badNightsButtons.notNow} variant="secondary" onPress={close} />
+          </>
+        ) : outcome === 'twoWeeks' ? (
+          <>
+            <Reply text={stripSources(days.day6.sleep.twoWeeks)} />
+            <Button title={days.day6.sleep.twoWeeksButtons.doctor} onPress={() => router.replace('/clinics')} />
+            <Button title={days.day6.sleep.twoWeeksButtons.notNow} variant="secondary" onPress={close} />
           </>
         ) : (
           <>

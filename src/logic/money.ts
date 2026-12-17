@@ -1,49 +1,46 @@
 /**
- * Money maths (screen 4.1 and the Progress tab).
- *  - Money per year = drinks per week x cost per drink x 52.14
+ * Money maths (screen 4.1 and the Progress tab), from the dev notes in the copy.
+ *  - Money per year = money per week x 52.14
  *  - Money in 10 years = money per year x 10
- *  - Hours per year = (drinks per week x 52 x 0.5) + (hangover mornings per month x 12 x 4)
- *    (0.5 h per drink and 4 h per hangover morning are team estimates; shown with "about")
- *  - Example total = example price x 3 x 365
- *  - Drinks not taken = drinks per week / 7 x days free, rounded down
- *  - Money saved = drinks not taken x cost per drink
+ *  - Hours per year = uses per day x 365 x minutes per use / 60
+ *    (5, 10, 15 or 20 minutes per use are team estimates; shown with "about")
+ *  - Days per year = hours per year / 24, rounded down
+ *  - Example total = example pack price / 2 x 365 (half a pack a day)
+ *  - Cigarettes not smoked = uses per day x days free
+ *  - Money saved = money per week / 7 x days free
  */
 export const WEEKS_PER_YEAR = 52.14;
 
-/**
- * Mornings per month for each answer to "How many mornings a month do you wake up
- * feeling rough after drinking?" (0 / 1 to 3 / 4 to 8 / 9 to 15 / More than 15).
- * Midpoints of each range; "More than 15" counts as 20. Team estimate.
- */
-export const HANGOVER_MORNINGS = [0, 2, 6, 12, 20] as const;
+/** Minutes per use for each answer to the 4.1 small question (5 / 10 / 15 / more than 15). */
+export const MINUTES_PER_USE = [5, 10, 15, 20] as const;
 
-export function moneyPerYear(drinksPerWeek: number, costPerDrink: number): number {
-  return drinksPerWeek * costPerDrink * WEEKS_PER_YEAR;
+export function moneyPerYear(costPerWeek: number): number {
+  return costPerWeek * WEEKS_PER_YEAR;
 }
 
-export function moneyInTenYears(drinksPerWeek: number, costPerDrink: number): number {
-  return moneyPerYear(drinksPerWeek, costPerDrink) * 10;
+export function moneyInTenYears(costPerWeek: number): number {
+  return moneyPerYear(costPerWeek) * 10;
 }
 
-export function hoursPerYear(drinksPerWeek: number, hangoverAnswer: number | undefined): number {
-  const mornings = hangoverAnswer === undefined ? 0 : (HANGOVER_MORNINGS[hangoverAnswer] ?? 0);
-  return drinksPerWeek * 52 * 0.5 + mornings * 12 * 4;
+export function hoursPerYear(usesPerDay: number, minutesAnswer: number | undefined): number {
+  const minutes = minutesAnswer === undefined ? 0 : (MINUTES_PER_USE[minutesAnswer] ?? 0);
+  return (usesPerDay * 365 * minutes) / 60;
 }
 
 export function daysPerYear(hours: number): number {
-  return Math.round(hours / 24);
+  return Math.floor(hours / 24);
 }
 
-export function exampleTotal(examplePrice: number): number {
-  return examplePrice * 3 * 365;
+export function exampleTotal(examplePackPrice: number): number {
+  return (examplePackPrice / 2) * 365;
 }
 
-export function drinksNotTaken(drinksPerWeek: number, daysFree: number): number {
-  return Math.floor((drinksPerWeek / 7) * daysFree);
+export function usesNotTaken(usesPerDay: number, daysFree: number): number {
+  return Math.floor(usesPerDay * daysFree);
 }
 
-export function moneySaved(drinksPerWeek: number, costPerDrink: number, daysFree: number): number {
-  return drinksNotTaken(drinksPerWeek, daysFree) * costPerDrink;
+export function moneySaved(costPerWeek: number, daysFree: number): number {
+  return (costPerWeek / 7) * daysFree;
 }
 
 export type GoalState =

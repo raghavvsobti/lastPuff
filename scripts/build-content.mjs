@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Parses content/full_scripts_v2.md (the approved, word-for-word copy) into
+ * Parses content/full_scripts.md and content/exercises.md (the approved, word-for-word copy) into
  * src/content/generated/scripts.json. Only structural parsing happens here:
  * headings, tables, "**Label:** value" fields, bullets and paragraphs.
  * No text is rewritten. Run: node scripts/build-content.mjs
@@ -10,7 +10,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = readFileSync(resolve(root, 'content/full_scripts_v2.md'), 'utf8');
+
+function parse(file) {
+const src = readFileSync(resolve(root, file), 'utf8');
 const lines = src.split(/\r?\n/);
 
 const sections = {};
@@ -70,8 +72,16 @@ for (let i = 0; i < lines.length; i++) {
   current.paragraphs.push(line.trim());
 }
 
-const out = { source: 'content/full_scripts_v2.md', order, sections };
-const outPath = resolve(root, 'src/content/generated/scripts.json');
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, JSON.stringify(out, null, 1) + '\n');
-console.log(`Wrote ${order.length} sections to ${outPath}`);
+return { source: file, order, sections };
+}
+
+for (const [file, out] of [
+  ['content/full_scripts.md', 'src/content/generated/scripts.json'],
+  ['content/exercises.md', 'src/content/generated/exercises.json'],
+]) {
+  const tree = parse(file);
+  const outPath = resolve(root, out);
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify(tree, null, 1) + '\n');
+  console.log(`Wrote ${tree.order.length} sections to ${outPath}`);
+}

@@ -24,8 +24,8 @@ export default function Emergency() {
   const region = currentRegion();
   const n = region.emergency;
   const contact = useApp((s) => s.contact);
-  const lastDrink = useApp((s) => s.freeSince);
-  const date = lastDrink && Number.isFinite(new Date(lastDrink).valueOf()) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(lastDrink) : null;
+  const lastPuff = useApp((s) => s.freeSince);
+  const date = lastPuff && Number.isFinite(new Date(lastPuff).valueOf()) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(lastPuff) : null;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
@@ -58,7 +58,7 @@ export default function Emergency() {
         )}
         <Card tone="sunk">
           <Txt variant="bodyLarge">
-            {date ? fill(E.tell, { 'date of last drink': date }) : E.tellNoDate}
+            {date ? fill(E.tell, { 'date of last puff': date }) : E.tellNoDate}
           </Txt>
         </Card>
         <Txt accessibilityRole="header" variant="heading">

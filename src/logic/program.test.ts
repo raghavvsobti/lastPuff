@@ -1,11 +1,10 @@
-import { DAY_GAP_MS, currentDay, dayStatus, daysDone, isDay7Locked, redoDays6And7, timeUntil, type ProgramState } from './program';
+import { DAY_GAP_MS, currentDay, dayStatus, daysDone, redoDays6And7, timeUntil, type ProgramState } from './program';
 import { HOUR } from './time';
 
 const T0 = Date.UTC(2026, 11, 1, 9, 0);
 const base = (over: Partial<ProgramState> = {}): ProgramState => ({
   completedAt: {},
   route: 'safe',
-  doctorPlanConfirmed: false,
   ...over,
 });
 const allDone = (upTo: number) =>
@@ -50,36 +49,25 @@ describe('day opening rule (12 hours)', () => {
   });
 });
 
-describe('Day 7 lock for users sent to 0.4b', () => {
+describe('Day 7 is never locked (nicotine withdrawal is not dangerous)', () => {
   const day6Done = allDone(6);
   const after = T0 + 7 * DAY_GAP_MS + 1;
 
-  it('opens Day 7 normally for users on the safe route', () => {
+  it('opens Day 7 for users on the safe route', () => {
     expect(dayStatus(7, base({ completedAt: day6Done }), after).kind).toBe('open');
   });
 
-  it('keeps Day 7 closed for doctor-route users without a confirmed plan', () => {
+  it('opens Day 7 for users sent to 0.4b, with or without a doctor visit', () => {
+    expect(dayStatus(7, base({ route: 'doctor', completedAt: day6Done }), after).kind).toBe('open');
+    expect(dayStatus(7, base({ route: 'doctor', pregnancy: 'pregnant', completedAt: day6Done }), after).kind).toBe('open');
+  });
+
+  it('still applies the 12-hour rule', () => {
     const s = base({ route: 'doctor', completedAt: day6Done });
-    expect(isDay7Locked(s)).toBe(true);
-    expect(dayStatus(7, s, after)).toEqual({ kind: 'doctorLocked' });
-  });
-
-  it('opens Day 7 after "I have seen a doctor" and "Yes, I have a plan"', () => {
-    const s = base({ route: 'doctor', doctorPlanConfirmed: true, completedAt: day6Done });
-    expect(dayStatus(7, s, after).kind).toBe('open');
-  });
-
-  it('still applies the 12-hour rule after the plan is confirmed', () => {
-    const s = base({ route: 'doctor', doctorPlanConfirmed: true, completedAt: day6Done });
     expect(dayStatus(7, s, day6Done[6]! + HOUR).kind).toBe('waiting');
   });
 
-  it('does not lock Days 1 to 6 for doctor-route users', () => {
-    const s = base({ route: 'doctor', completedAt: allDone(5) });
-    expect(dayStatus(6, s, T0 + 100 * DAY_GAP_MS).kind).toBe('open');
-  });
-
-  it('shows Day 7 as blocked (not locked) before Day 6 is done', () => {
+  it('shows Day 7 as blocked before Day 6 is done', () => {
     expect(dayStatus(7, base({ route: 'doctor', completedAt: allDone(5) }), after)).toEqual({ kind: 'blocked' });
   });
 });

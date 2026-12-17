@@ -1,7 +1,7 @@
 /**
  * Guards the rule "every user-facing string comes from the approved copy exactly".
  * Walks every string exported by the content modules and checks that it appears,
- * character for character, in content/full_scripts_v2.md and content/exercises.md (bold markers removed).
+ * character for character, in content/full_scripts.md and content/exercises.md (bold markers removed).
  * Strings deliberately NOT from the approved copy live in ./app-strings.ts and are
  * listed in docs/CONTENT.md for copy review.
  */
@@ -12,7 +12,7 @@ import * as content from './index';
 
 const read = (f: string) => readFileSync(join(__dirname, '../../content', f), 'utf8').replace(/\*\*/g, '');
 // The main copy, plus the daily exercises file (both approved).
-const md = `${read('full_scripts_v2.md')}\n${read('exercises.md')}`;
+const md = `${read('full_scripts.md')}\n${read('exercises.md')}`;
 
 /** Keys that hold identifiers or file names, not copy. */
 const META_KEYS = new Set(['id', 'key', 'file', 'poster', 'icon', 'kind', 'type', 'route', 'tag', 'tags', 'unlockDay', 'days', 'url']);
@@ -24,7 +24,8 @@ function collect(value: unknown, path: string, out: { path: string; text: string
     value.forEach((v, i) => collect(v, `${path}[${i}]`, out));
   } else if (value && typeof value === 'object') {
     for (const [k, v] of Object.entries(value)) {
-      if (META_KEYS.has(k)) continue;
+      // Identifier keys hold ids, not copy, except a whole module or group (e.g. `content.days`).
+      if (META_KEYS.has(k) && (typeof v !== 'object' || v === null || Array.isArray(v))) continue;
       collect(v, `${path}.${k}`, out);
     }
   }

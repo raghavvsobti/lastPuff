@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen';
 import { Title } from '@/components/text';
 import { day0 } from '@/content';
 import { pending } from '@/content/app-strings';
-import { isAdult } from '@/logic/audit';
+import { isAdult } from '@/logic/smoking';
 import { passAgeCheck, resetAgeCheck } from '@/store/age-gate';
 import { radius, spacing, type } from '@/theme';
 

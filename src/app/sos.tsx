@@ -21,7 +21,7 @@ type Stage = 'script' | 'feel' | 'better' | 'breathe' | 'feelAgain' | 'talk';
 
 /**
  * SOS: the main craving script plays first, then "How do you feel now?".
- * "Still strong" starts 5-5-5 breathing (never at the same time as the script).
+ * "Still strong" starts 4-7-8 breathing (never at the same time as the script).
  * "Still strong" again shows "Talk to someone now".
  * "I feel unwell" is always at the bottom.
  */
@@ -32,6 +32,7 @@ export default function Sos() {
   const voice = useApp((s) => s.voice);
   const recordingUri = useApp((s) => s.recordingUri);
   const contact = useApp((s) => s.contact);
+  const topTrigger = useApp((s) => s.triggers[0]);
   const [version, setVersion] = useState(() => chooseScript('main'));
   useEffect(() => actions.bumpScriptPlays(), [run]);
   const S = app.sos;
@@ -48,7 +49,13 @@ export default function Sos() {
           <Txt variant="label" tone="primary" accessibilityRole="header">
             {S.title}
           </Txt>
+          {topTrigger ? (
+            <Txt variant="callout" tone="soft">
+              {fill(S.topTrigger, { 'trigger 1': topTrigger })}
+            </Txt>
+          ) : null}
           <ScriptPlayer key={run} version={version} vars={vars} voice={voice} recordingUri={recordingUri} onEnd={() => setStage('feel')} />
+          <Button title={S.pickTrigger} variant="ghost" icon="play" onPress={() => router.push('/trigger-scripts')} />
         </>
       ) : null}
 
@@ -57,6 +64,7 @@ export default function Sos() {
           <Title>{S.question}</Title>
           <Button title={S.better} icon="check" onPress={() => setStage('better')} />
           <Button title={S.stillStrong} icon={stage === 'feel' ? 'wind' : 'message'} variant="secondary" onPress={() => setStage(stage === 'feel' ? 'breathe' : 'talk')} />
+          <Button title={S.surfIt} icon="wind" variant="ghost" onPress={() => router.push('/urge-surf')} />
         </View>
       ) : null}
 

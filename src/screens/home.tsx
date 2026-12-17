@@ -172,7 +172,7 @@ function ProgramHome({ now, onDevOpen }: { now: number; onDevOpen: (d: ProgramDa
               </View>
             </Pressable>
           ) : (
-            <Button title={started ? app.homeProgram.keepGoing : fill(app.homeProgram.start, { N: day })} icon={st.kind === 'doctorLocked' ? 'shield' : 'play'} onPress={() => router.push(`/lesson/${day}`)} />
+            <Button title={started ? app.homeProgram.keepGoing : fill(app.homeProgram.start, { N: day })} icon="play" onPress={() => router.push(`/lesson/${day}`)} />
           )}
         </View>
       </Animated.View>
@@ -186,9 +186,9 @@ function AfterHome({ now }: { now: number }) {
   const s = useApp((x) => x);
   const d = derive(s, now);
   const checkedIn = s.checkIns.some((x) => x.date === localDateKey(now));
-  const drink = parseClock(s.numbers?.drinkingTime);
+  const hard = parseClock(s.numbers?.hardTime);
   const minutesNow = new Date(now).getHours() * 60 + new Date(now).getMinutes();
-  const evening = drink !== null && minutesNow >= drink - 120 && minutesNow < drink;
+  const hardSoon = hard !== null && minutesNow >= hard - 120 && minutesNow < hard;
   const nextCheck = s.freeSince !== undefined ? [14, 30, 90].map((n) => s.freeSince! + (n - 7) * DAY).find((t) => t > now) : undefined;
   const P = after.progress;
   const { width, fontScale } = useWindowDimensions();
@@ -200,7 +200,7 @@ function AfterHome({ now }: { now: number }) {
         {formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' })}
       </Txt>
       <WhyStrip reasons={s.reasons} />
-      {/* Hero: the canvas dawn (sky, sun, sea). The count sits on the calm sky; money and drinks on the sea. */}
+      {/* Hero: the canvas dawn (sky, sun, sea). The count sits on the calm sky; money and uses on the sea. */}
       <Animated.View entering={FadeIn.duration(320)} style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#F3D9BE', boxShadow: shadows.raised }}>
         <View style={{ position: 'absolute', inset: 0 }}>
           <Art name="safe" style={{ height: '100%' }} />
@@ -209,21 +209,21 @@ function AfterHome({ now }: { now: number }) {
           <Txt variant="label" accessibilityRole="header" style={{ color: '#5C3410' }}>
             {d.daysFree === 0 ? P.days.zero : fill(app.homeAfter.header, { 'day X': d.daysFree })}
           </Txt>
-          <Txt numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: 'BricolageGrotesque_600SemiBold', fontSize: 96, lineHeight: 100, letterSpacing: -3, color: '#0A3F3C', fontVariant: ['tabular-nums'] }}>{d.daysFree}</Txt>
-          <Txt variant="bodyStrong" style={{ color: '#17302E', marginTop: -6 }}>
+          <Txt numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: 'BricolageGrotesque_600SemiBold', fontSize: 96, lineHeight: 100, letterSpacing: -3, color: '#22364F', fontVariant: ['tabular-nums'] }}>{d.daysFree}</Txt>
+          <Txt variant="bodyStrong" style={{ color: '#17243A', marginTop: -6 }}>
             {P.days.label}
           </Txt>
         </View>
         <View style={{ flexDirection: stackStats ? 'column' : 'row', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingBottom: spacing.sm }}>
           {[
             { v: fill(P.money.value, { 'money saved': d.savedText }), l: P.money.label },
-            { v: fill(P.drinks.value, { 'drinks not taken': d.drinksNotTaken }), l: P.drinks.label },
+            { v: fill(P.uses.value, { 'cigarettes not smoked': d.usesNotTaken }), l: P.uses.label },
           ].map((x) => (
-            <View key={x.l} style={{ flex: stackStats ? undefined : 1, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(10,63,60,0.86)' }}>
+            <View key={x.l} style={{ flex: stackStats ? undefined : 1, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(34,54,79,0.88)' }}>
               <Txt variant="bodyStrong" style={{ color: '#FFFCF7', fontSize: 18, fontVariant: ['tabular-nums'] }} numberOfLines={1} adjustsFontSizeToFit>
                 {x.v}
               </Txt>
-              <Txt variant="caption" style={{ color: '#DCEBE6' }}>
+              <Txt variant="caption" style={{ color: '#DCE5F0' }}>
                 {x.l}
               </Txt>
             </View>
@@ -243,10 +243,10 @@ function AfterHome({ now }: { now: number }) {
         {!checkedIn ? <Button title={app.homeAfter.checkInButton} onPress={() => router.push('/check-in')} /> : null}
       </Card>
 
-      {evening ? (
+      {hardSoon ? (
         <Card tone="win" style={{ gap: spacing.sm, padding: spacing.lg }}>
           <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {app.homeAfter.evening}
+            {app.homeAfter.hardTime}
           </Txt>
           <Button title={after.tools.rows.sos.action} icon="play" variant="secondary" onPress={() => router.push('/script?kind=trigger')} />
         </Card>

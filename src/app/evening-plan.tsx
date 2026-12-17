@@ -10,13 +10,14 @@ import { Screen, TopBar } from '@/components/screen';
 import { Title, Txt } from '@/components/text';
 import { after, days } from '@/content';
 import { fill } from '@/logic/copy';
+import { HARD_TIME_FALLBACK } from '@/hooks/use-script-vars';
 import { getState, setState } from '@/store';
 import { spacing, useColors } from '@/theme';
 
-/** My evening plan (Tools). */
-export default function EveningPlan() {
+/** My hard-time plan (Tools). Route kept as /evening-plan so saved links keep working. */
+export default function HardTimePlan() {
   const c = useColors();
-  const E = after.eveningPlan;
+  const E = after.hardTimePlan;
   const s = getState();
   const known = (E.options as readonly string[]).includes(s.eveningPlan ?? '');
   const [pick, setPick] = useState<string | null>(s.eveningPlan && known ? s.eveningPlan : null);
@@ -30,7 +31,7 @@ export default function EveningPlan() {
       <Screen key="saved" topBar={<TopBar />} footer={<Button title={days.VIDEO_DONE} onPress={back} />}>
         <Title>{E.title}</Title>
         <Card>
-          <Icon name="moon" color={c.primary} />
+          <Icon name="clock" color={c.primary} />
           <Txt variant="heading">{value}</Txt>
         </Card>
         <Reply text={E.reply} />
@@ -55,9 +56,9 @@ export default function EveningPlan() {
     >
       <Title>{E.title}</Title>
       <Card tone="tint">
-        <Icon name="moon" color={c.onPrimaryTint} />
+        <Icon name="clock" color={c.onPrimaryTint} />
         <Txt variant="heading" style={{ color: c.onPrimaryTint }}>
-          {fill(E.question, { 'usual drinking time': s.numbers?.drinkingTime ?? 'your usual time' })}
+          {fill(E.question, { 'hardest time': s.numbers?.hardTime ?? HARD_TIME_FALLBACK })}
         </Txt>
         <Txt variant="callout" tone="soft">{E.helper}</Txt>
       </Card>

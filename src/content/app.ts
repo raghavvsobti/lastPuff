@@ -1,8 +1,8 @@
 /**
  * Tabs, SOS, Community, Profile and clinic list copy, word for word from
- * content/full_scripts_v2.md, section "App tabs and SOS".
+ * content/full_scripts.md, section "App tabs and SOS".
  */
-import { table } from './source';
+import { section, table } from './source';
 
 export const tabs = {
   home: 'Home',
@@ -25,17 +25,16 @@ export const homeProgram = {
 } as const;
 
 /** Day titles and lines for the Today card ("Home, Days 0 to 7" table). */
-export const dayCards = table('App tabs and SOS > Home tab > Home, Days 0 to 7').map((r) => {
-  // A cell can carry a variant note: 'Line. (On a redo after a slip, or with the pregnancy flag: "Other line.")'
-  const m = /^(.*?)\s*\(On a redo after a slip, or with the pregnancy flag: "([^"]+)"\)\s*$/.exec(r['Day line']);
-  return {
-    day: Number(r['Day']),
-    title: r['Day title'],
-    line: m ? m[1] : r['Day line'],
-    /** Used on a redo after a slip or with a pregnancy flag. */
-    freshStartLine: m ? m[2] : undefined,
-  };
-});
+const homeSection = section('App tabs and SOS > Home tab > Home, Days 0 to 7');
+const freshStart = homeSection.fields.find((f) => f.label === 'Day 7 day line on a redo after a slip, or with the pregnancy flag')?.value;
+
+export const dayCards = table('App tabs and SOS > Home tab > Home, Days 0 to 7').map((r) => ({
+  day: Number(r['Day']),
+  title: r['Day title'],
+  line: r['Day line'],
+  /** Day 7 only: used on a redo after a slip or with the pregnancy flag. */
+  freshStartLine: r['Day'] === '7' ? freshStart : undefined,
+}));
 
 export const lessonList = {
   progress: '[done] of [total] done',
@@ -56,7 +55,7 @@ export const homeAfter = {
   checkIn: 'Daily check-in. 30 seconds.',
   checkInButton: 'Start',
   checkInDone: 'Checked in today. See you tomorrow.',
-  evening: 'Evening is coming. Got an alcohol-free drink you like ready in the fridge? Your script is one tap away.',
+  hardTime: 'Your hard time of day is coming. Got cold water and gum ready? Your script is one tap away.',
   health: 'Next health win in [N] days.',
   healthButton: 'See all',
   sos: 'SOS',
@@ -72,9 +71,13 @@ export const sos = {
   question: 'How do you feel now?',
   better: 'Better',
   stillStrong: 'Still strong',
-  afterBetter: 'Well done. You rode that wave.',
+  surfIt: 'Surf it',
+  afterBetter: 'Well done. You rode the wave.',
   close: 'Close',
   afterStrong: "Let's breathe together.",
+  planLine: 'Your plan for [trigger 1]: [trigger plan 1]',
+  topTrigger: 'Your top trigger: [trigger 1]',
+  pickTrigger: 'Pick a trigger script',
   talk: {
     title: 'Talk to someone now',
     body: 'Saying a craving out loud to someone often helps it pass.',
@@ -123,11 +126,11 @@ export const profile = {
   rows: {
     firstName: { label: 'Your first name', empty: 'Add your first name. Your coach uses it.', action: 'Edit' },
     reasons: { label: 'My reasons', action: 'Edit' },
-    numbers: { label: 'My numbers', line: 'Drinks, price and times from Day 0', action: 'Edit' },
+    numbers: { label: 'My numbers', line: 'Uses, money and times from Day 0', action: 'Edit' },
     reminders: {
       label: 'Reminders',
       morning: 'Morning script [time]',
-      trigger: 'Before drinking time [time]',
+      trigger: 'Before your hard time [time]',
       night: 'Night script [time]',
       checkIn: 'Daily check-in',
       on: 'On',
@@ -148,8 +151,10 @@ export const profile = {
     },
     contact: { label: 'Emergency contact', empty: 'Add an emergency contact', action: 'Edit' },
     badges: { label: 'Badges', line: '[earned] of 13 earned', action: 'Open' },
-    clinic: { label: 'Find a clinic near me', line: 'Help to stop safely', action: 'Open' },
-    unwell: { label: 'I feel unwell', line: 'Shaking, sweating or confused? Tap here.', action: 'Open' },
+    medicines: { label: 'Quit medicines', line: 'Patches, gum, sprays and tablets which help.', action: 'Open' },
+    clinic: { label: 'Find a clinic near me', line: 'Help to stop smoking', action: 'Open' },
+    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing or a fit? Tap here.', action: 'Open' },
+    sister: { label: 'Also quitting alcohol?', line: 'Try LastSip, our sister app.', action: 'Open' },
     privacy: { label: 'Privacy policy', line: 'Read how we keep your data safe.', action: 'Open' },
     delete: { label: 'Delete my data', line: 'Removes everything you told us.', action: 'Open' },
   },
@@ -164,11 +169,11 @@ export const profile = {
 } as const;
 
 export const clinicList = {
-  title: 'Get help to stop safely',
-  top: 'Here are places near you that help people stop drinking safely. Many helplines are free to call.',
+  title: 'Get help to stop smoking',
+  top: 'Here are places near you which help people stop smoking. Many helplines are free to call.',
   row: '[name] · [Clinic or Helpline] · [distance or "Phone"]',
   kinds: { clinic: 'Clinic', helpline: 'Helpline' },
   phone: 'Phone',
   buttons: { call: 'Call', directions: 'Directions' },
-  empty: "We don't have a list for your area yet. Please call your own doctor, or [local emergency number] in an emergency.",
+  empty: "We don't have a list for your area yet. Please ask your own doctor or pharmacist, or call [local emergency number] in an emergency.",
 } as const;

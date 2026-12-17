@@ -15,19 +15,20 @@ import { Title, Txt } from '@/components/text';
 import { currentRegion } from '@/config/countries';
 import { env } from '@/config/env';
 import { day0 } from '@/content';
-import { auditBand, auditScore, isNonDrinker, showsPregnancyMedicineLine, type AuditAnswers } from '@/logic/audit';
+import { doctorReasons, isNonUser, PRODUCTS, smokingBand, smokingScore, toggleProduct, type Product, type SmokingAnswers } from '@/logic/smoking';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
-import { showsMoodCard, showsOtherDrugsLine } from '@/logic/safety';
+import { showsMoodCard } from '@/logic/safety';
 import { formatClock, parseClock } from '@/logic/time';
 import { haptics } from '@/lib/haptics';
 import { getState, useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { programState } from '@/store/derived';
+import type { MedicinesAnswer } from '@/store/state';
 import { radius, spacing, useColors } from '@/theme';
 
 import type { StepProps } from './types';
 
-const NEXT = day0.auditC.button;
+const NEXT = day0.smoking.button;
 
 /** Small "2 of 7" counter above one-question-per-screen quizzes. */
 export function QuestionCount({ n, of }: { n: number; of: number }) {
@@ -56,24 +57,62 @@ export function Welcome({ onNext }: StepProps) {
   );
 }
 
-/** 0.2 AUDIT-C, one question per screen. */
-export function Audit({ onNext }: StepProps) {
-  const a = day0.auditC;
-  const c = useColors();
+/** 0.1b What do you use? Tick boxes. "None of these" alone ends here with a share button. */
+export function Products({ onNext }: StepProps) {
+  const p = day0.products;
+  const saved = getState().products ?? [];
+  const [picked, setPicked] = useState<string[]>(saved);
+  const none = isNonUser(picked);
+  const labelOf = (id: Product) => p.options[PRODUCTS.indexOf(id)];
+  return (
+    <StepLayout
+      footer={
+        none ? (
+          <Button title={p.noneButton} icon="share" variant="secondary" onPress={() => void Share.share({ message: env.shareUrl || 'LastPuff' }).catch(() => undefined)} />
+        ) : (
+          <Button
+            title={p.button}
+            disabled={!picked.length}
+            onPress={() => {
+              actions.setProducts(picked);
+              onNext();
+            }}
+          />
+        )
+      }
+    >
+      <Title>{p.title}</Title>
+      <Txt variant="bodyLarge">{p.question}</Txt>
+      <View style={{ gap: spacing.sm }}>
+        {PRODUCTS.map((id) => (
+          <Choice key={id} label={labelOf(id)} selected={picked.includes(id)} onPress={() => setPicked(toggleProduct(picked, id))} />
+        ))}
+      </View>
+      <Txt variant="callout" tone="soft">
+        {p.helper}
+      </Txt>
+      {none ? <Reply text={p.noneReply} /> : null}
+    </StepLayout>
+  );
+}
+
+/** 0.2 Your smoking: three questions, one per screen (Heaviness of Smoking Index plus past tries). */
+export function Smoking({ onNext }: StepProps) {
+  const a = day0.smoking;
   const [q, setQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [showPicture, setShowPicture] = useState(false);
   const [done, setDone] = useState(false);
   const question = a.questions[q];
   const picked = answers[q];
-  const never = q === 0 && picked !== undefined && isNonDrinker(picked);
 
   if (done) {
-    const band = auditBand(auditScore(answers as unknown as AuditAnswers));
+    const band = smokingBand(smokingScore(answers as unknown as SmokingAnswers));
+    const reply = a.bandReplies[band];
     return (
       <StepLayout footer={<Button title={a.button} onPress={onNext} />} center>
-        <Reply text={stripSources(a.bandReplies[band])} tone={band === 'high' ? 'win' : 'tint'} />
-        <SourceLinks tags={sourcesOf(a.bandReplies[band])} />
+        <Reply text={stripSources(reply)} tone={band === 'high' ? 'win' : 'tint'} />
+        {answers[2] >= 2 ? <Reply text={stripSources(a.triedBeforeLine)} tone="win" /> : null}
+        <SourceLinks tags={[...sourcesOf(reply), ...(answers[2] >= 2 ? sourcesOf(a.triedBeforeLine) : [])]} />
       </StepLayout>
     );
   }
@@ -82,23 +121,19 @@ export function Audit({ onNext }: StepProps) {
     <StepLayout
       key={q}
       footer={
-        never ? (
-          <Button title={a.neverButton} icon="share" variant="secondary" onPress={() => void Share.share({ message: env.shareUrl || 'LastPuff' }).catch(() => undefined)} />
-        ) : (
-          <Button
-            title={a.button}
-            disabled={picked === undefined}
-            onPress={() => {
-              if (q < 2) {
-                setQ(q + 1);
-                return;
-              }
-              actions.saveAudit(answers as unknown as AuditAnswers);
-              haptics.success();
-              setDone(true);
-            }}
-          />
-        )
+        <Button
+          title={a.button}
+          disabled={picked === undefined}
+          onPress={() => {
+            if (q < 2) {
+              setQ(q + 1);
+              return;
+            }
+            actions.saveSmoking(answers as unknown as SmokingAnswers);
+            haptics.success();
+            setDone(true);
+          }}
+        />
       }
     >
       {q === 0 ? (
@@ -109,21 +144,9 @@ export function Audit({ onNext }: StepProps) {
       <QuestionCount n={q + 1} of={3} />
       <Title>{question.text}</Title>
       {'helper' in question && question.helper ? (
-        <Pressable onPress={() => setShowPicture((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showPicture }}>
-          <Card tone="win" style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' }}>
-            <Icon name="glass" color={c.winIcon} />
-            <View style={{ flex: 1, gap: spacing.xs }}>
-              <Txt variant="label" style={{ color: c.onWinSoft }}>
-                {question.helper}
-              </Txt>
-              {showPicture && 'picture' in question ? (
-                <Txt variant="callout" style={{ color: c.onWinSoft }}>
-                  {stripSources(question.picture)}
-                </Txt>
-              ) : null}
-            </View>
-          </Card>
-        </Pressable>
+        <Txt variant="callout" tone="soft">
+          {question.helper}
+        </Txt>
       ) : null}
       <View accessibilityRole="radiogroup" style={{ gap: spacing.sm }}>
         {question.options.map((o, i) => (
@@ -139,12 +162,11 @@ export function Audit({ onNext }: StepProps) {
           />
         ))}
       </View>
-      {never ? <Reply text={a.neverReply} /> : null}
     </StepLayout>
   );
 }
 
-/** 0.3 Safety check: 9 yes or no questions, one per screen. */
+/** 0.3 Safety check: 6 yes or no questions, one per screen. */
 export function Safety({ onNext }: StepProps) {
   const s = day0.safetyCheck;
   const [q, setQ] = useState(0);
@@ -263,12 +285,12 @@ export function Mood({ onNext }: StepProps) {
   );
 }
 
-/** 0.4a Good news, or 0.4b See a doctor first. */
+/** 0.4a Good news, or 0.4b Talk to a doctor or pharmacist first. Neither locks a day. */
 export function Result({ onNext }: StepProps) {
   const route = useApp((s) => s.route);
   const safety = useApp((s) => s.safety ?? []);
-  const { routeKind, pregnancy = 'none' } = useApp(programState);
-  const doctor = useApp((s) => s.doctor);
+  const { pregnancy = 'none' } = useApp(programState);
+  const seen = useApp((s) => Boolean(s.doctor.seenAt));
   const c = useColors();
   const { width, fontScale } = useWindowDimensions();
   const stack = width < 370 || fontScale > 1.3;
@@ -279,18 +301,23 @@ export function Result({ onNext }: StepProps) {
     return (
       <StepLayout illustration="safe" footer={<Button title={g.button} onPress={onNext} />}>
         <Title>{g.title}</Title>
-        <Paragraphs lines={g.body} />
+        <Paragraphs lines={g.body.map(stripSources)} />
+        <SourceLinks tags={g.body.flatMap(sourcesOf)} />
       </StepLayout>
     );
   }
 
   const d = day0.seeDoctor;
+  const pregnant = pregnancy !== 'none';
+  const extras = doctorReasons(safety).filter((q): q is 2 | 3 | 4 | 5 | 6 => q >= 2).map((q) => d.extraLines[q]);
+  const tops = [...(pregnant ? [d.topLinePregnant] : []), ...extras];
+  const body = pregnant ? d.bodyPregnant : d.body;
   return (
     <StepLayout
       footer={
         <>
-          {later || doctor.planConfirmedAt ? (
-            <Button title={day0.safeToContinue.button} onPress={onNext} />
+          {later || seen ? (
+            <Button title={d.afterSeenButton} onPress={onNext} />
           ) : (
             <Button
               title={d.buttons.later}
@@ -303,7 +330,7 @@ export function Result({ onNext }: StepProps) {
           )}
           <View style={{ flexDirection: stack ? 'column' : 'row', gap: spacing.sm }}>
             <Button size="md" style={stack ? undefined : { flex: 1 }} title={d.buttons.clinic} variant="secondary" onPress={() => router.push('/clinics')} />
-            <Button size="md" style={stack ? undefined : { flex: 1 }} title={d.buttons.seen} variant={doctor.planConfirmedAt ? 'secondary' : 'primary'} onPress={() => router.push('/doctor')} />
+            <Button size="md" style={stack ? undefined : { flex: 1 }} title={d.buttons.seen} variant={seen ? 'secondary' : 'primary'} onPress={() => actions.doctorSeen()} />
           </View>
         </>
       }
@@ -312,51 +339,90 @@ export function Result({ onNext }: StepProps) {
         <Icon name="heart" color={c.winIcon} size={28} />
       </View>
       <Title>{d.title}</Title>
-      {pregnancy !== 'none' ? (
-        <Card tone="win">
+      {tops.map((line) => (
+        <Card key={line} tone="win">
           <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {d.topLine[pregnancy]}
+            {stripSources(line)}
           </Txt>
         </Card>
-      ) : null}
-      {showsPregnancyMedicineLine(safety) ? (
-        <Card tone="win">
-          <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {d.q8Line}
-          </Txt>
-        </Card>
-      ) : null}
-      {showsOtherDrugsLine(safety) ? (
-        <Card tone="win">
-          <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {d.q9Line}
-          </Txt>
-        </Card>
-      ) : null}
-      <Paragraphs lines={pregnancy === 'pregnant_stop_now' ? [d.bodyPregnantStopNow] : routeKind === 'other' ? [d.bodyOther] : d.body} variant="body" />
+      ))}
+      <Paragraphs lines={body.map(stripSources)} variant="body" />
       <Card style={{ gap: spacing.sm }}>
         <Txt variant="heading">{d.planIntro}</Txt>
         {d.plan.map((planText, i) => {
-          const p = i === 0 && pregnancy !== 'none' ? d.planItem1[pregnancy] : planText;
+          const p = i === 0 && pregnant ? d.planItem1Pregnant : planText;
           return (
-          <View key={p} style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt variant="label" style={{ color: c.onPrimaryTint }}>
-                {i + 1}
+            <View key={p} style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+                <Txt variant="label" style={{ color: c.onPrimaryTint }}>
+                  {i + 1}
+                </Txt>
+              </View>
+              <Txt variant="callout" style={{ flex: 1 }}>
+                {p}
               </Txt>
             </View>
-            <Txt variant="callout" style={{ flex: 1 }}>
-              {p}
-            </Txt>
-          </View>
-        );
+          );
         })}
       </Card>
       <Txt variant="bodyStrong" tone="primary">
-        {d.closedLine}
+        {d.underPlan}
       </Txt>
-      {later ? <Reply text={pregnancy === 'pregnant_dependent' ? d.laterReplyPregnantDependent : d.laterReply} /> : null}
-      {doctor.planConfirmedAt ? <Reply tone="win" text={d.confirm.afterYes} /> : null}
+      <SourceLinks tags={[...tops, ...body].flatMap(sourcesOf)} />
+      {later ? <Reply text={pregnant ? d.laterReplyPregnant : d.laterReply} /> : null}
+      {seen ? <Reply tone="win" text={d.afterSeen} /> : null}
+    </StepLayout>
+  );
+}
+
+/** 0.4c Medicines double your chances. Shown to everyone after 0.4a or 0.4b. Also opens from Tools. */
+export function Medicines({ onNext }: StepProps) {
+  const m = day0.medicines;
+  const c = useColors();
+  const { pregnancy = 'none' } = useApp(programState);
+  const score = useApp((s) => s.smoking?.score ?? 0);
+  const saved = useApp((s) => s.medicines);
+  const [answer, setAnswer] = useState<MedicinesAnswer | undefined>(saved);
+  const all = [...m.body, ...m.bullets, ...m.after];
+  const reply = answer === 'will_ask' ? m.replies.ask : answer === 'using' ? m.replies.using : answer === 'not_now' ? m.replies.notNow : null;
+  const choose = (a: MedicinesAnswer) => {
+    actions.setMedicines(a);
+    setAnswer(a);
+  };
+  return (
+    <StepLayout
+      footer={
+        reply ? (
+          <Button title={NEXT} onPress={onNext} />
+        ) : (
+          <>
+            <Button title={m.buttons.ask} onPress={() => choose('will_ask')} />
+            <Button title={m.buttons.using} variant="secondary" onPress={() => choose('using')} />
+            <Button title={m.buttons.notNow} variant="ghost" onPress={() => choose('not_now')} />
+          </>
+        )
+      }
+    >
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="pill" color={c.primary} size={28} />
+      </View>
+      <Title>{m.title}</Title>
+      <Paragraphs lines={m.body.map(stripSources)} />
+      <Card style={{ gap: spacing.sm }}>
+        {m.bullets.map((b) => (
+          <Txt key={b} variant="callout">
+            {stripSources(b)}
+          </Txt>
+        ))}
+      </Card>
+      <Paragraphs lines={m.after.map(stripSources)} />
+      {pregnancy !== 'none' ? <Reply tone="win" text={stripSources(m.linePregnant)} /> : null}
+      {score >= 5 ? <Reply tone="win" text={m.lineHighScore} /> : null}
+      <Txt variant="caption" tone="soft">
+        {m.smallPrint}
+      </Txt>
+      <SourceLinks tags={[...all, ...(pregnancy !== 'none' ? [m.linePregnant] : [])].flatMap(sourcesOf)} />
+      {reply ? <Reply tone="win" text={reply} /> : null}
     </StepLayout>
   );
 }
@@ -431,9 +497,9 @@ export function NumbersForm({ onNext }: StepProps) {
   const n = day0.yourNumbers;
   const saved = getState().numbers;
   const region = currentRegion();
-  const [dpw, setDpw] = useState(saved?.drinksPerWeek ?? 14);
-  const [cost, setCost] = useState(saved ? String(saved.costPerDrink) : '');
-  const [drinking, setDrinking] = useState(clockDate(saved?.drinkingTime, 19 * 60));
+  const [upd, setUpd] = useState(saved?.usesPerDay ?? 15);
+  const [cost, setCost] = useState(saved ? String(saved.costPerWeek) : '');
+  const [hard, setHard] = useState(clockDate(saved?.hardTime, 17 * 60));
   const [wake, setWake] = useState(clockDate(saved?.wakeTime, 7 * 60));
   const [bed, setBed] = useState(clockDate(saved?.bedTime, 23 * 60));
   const [done, setDone] = useState(false);
@@ -442,8 +508,8 @@ export function NumbersForm({ onNext }: StepProps) {
     update(value);
   };
   const costNum = Number(cost.replace(',', '.'));
-  const costNote = cost.trim() !== '' && (!Number.isFinite(costNum) || costNum < 0) ? n.fields.costPerDrink.helper : null;
-  const valid = dpw > 0 && dpw < 500 && cost.trim() !== '' && !costNote;
+  const costNote = cost.trim() !== '' && (!Number.isFinite(costNum) || costNum < 0) ? n.fields.costPerWeek.helper : null;
+  const valid = upd > 0 && upd < 200 && cost.trim() !== '' && !costNote;
   const hm = (d: Date) => formatClock(d.getHours() * 60 + d.getMinutes());
   return (
     <StepLayout
@@ -455,7 +521,7 @@ export function NumbersForm({ onNext }: StepProps) {
             title={n.button}
             disabled={!valid}
             onPress={() => {
-              actions.setNumbers({ drinksPerWeek: dpw, costPerDrink: costNum, drinkingTime: hm(drinking), wakeTime: hm(wake), bedTime: hm(bed) });
+              actions.setNumbers({ usesPerDay: upd, costPerWeek: costNum, hardTime: hm(hard), wakeTime: hm(wake), bedTime: hm(bed) });
               haptics.success();
               setDone(true);
             }}
@@ -467,10 +533,10 @@ export function NumbersForm({ onNext }: StepProps) {
       <Txt variant="callout" tone="soft">
         {n.intro}
       </Txt>
-      <Stepper label={n.fields.drinksPerWeek.label} helper={n.fields.drinksPerWeek.helper} value={dpw} onChange={edit(setDpw)} min={1} max={300} />
+      <Stepper label={n.fields.usesPerDay.label} helper={n.fields.usesPerDay.helper} value={upd} onChange={edit(setUpd)} min={1} max={100} />
       <Field
-        label={n.fields.costPerDrink.label}
-        helper={n.fields.costPerDrink.helper}
+        label={n.fields.costPerWeek.label}
+        helper={n.fields.costPerWeek.helper}
         value={cost}
         onChangeText={edit(setCost)}
         keyboardType="decimal-pad"
@@ -478,7 +544,7 @@ export function NumbersForm({ onNext }: StepProps) {
         note={costNote}
         placeholder="0"
       />
-      <PickerField label={n.fields.drinkingTime.label} helper={n.fields.drinkingTime.helper} mode="time" value={drinking} display={timeLabel(drinking)} onChange={edit(setDrinking)} icon="glass" />
+      <PickerField label={n.fields.hardTime.label} helper={n.fields.hardTime.helper} mode="time" value={hard} display={timeLabel(hard)} onChange={edit(setHard)} icon="clock" />
       <PickerField label={n.fields.wakeTime.label} helper={n.fields.wakeTime.helper} mode="time" value={wake} display={timeLabel(wake)} onChange={edit(setWake)} icon="bulb" />
       <PickerField label={n.fields.bedTime.label} helper={n.fields.bedTime.helper} mode="time" value={bed} display={timeLabel(bed)} onChange={edit(setBed)} icon="moon" />
       {done ? <Reply text={n.reply} tone="win" /> : null}

@@ -29,7 +29,7 @@ beforeEach(() => {
   jest.mocked(useVideoPlayer).mockReturnValue(player as unknown as ReturnType<typeof useVideoPlayer>);
 });
 
-it('falls back to the bundled no-drink cut, then offers the transcript and retry', async () => {
+it('falls back to the bundled no-smoke cut, then offers the transcript and retry', async () => {
   const done = jest.fn();
   const file = VIDEO_FILES.lastPuffNoSmoke;
   await render(<VideoExercise id="lastPuffNoSmoke" vars={{ 'reason 1': 'my family' }} onDone={done} />);
@@ -53,19 +53,19 @@ it('plays locally offline and reveals a timestamped transcript on demand', async
   expect(screen.queryByText('0:00')).toBeNull();
   await fireEvent.press(screen.getByText(pending.video.transcript));
   expect(screen.getByText('0:00')).toBeTruthy();
-  expect(screen.getByText('0:21')).toBeTruthy();
+  expect(screen.getByText('0:20')).toBeTruthy();
   expect(screen.queryByText(/\(pause|\[NHS\]/)).toBeNull();
 });
 
 it('shows only the current personal reason and switches to the chosen refusal line on seek', async () => {
   const vars = { 'reason 1': 'Rest [and sleep]', 'reason 2': 'Time', 'my no line': 'No thanks' };
   await render(<VideoExercise id="yourScript" vars={vars} onDone={jest.fn()} />);
-  await act(() => listeners.get('timeUpdate')!({ currentTime: 54 }));
+  await act(() => listeners.get('timeUpdate')!({ currentTime: 56 }));
   expect(screen.getByText(vars['reason 1'])).toBeTruthy();
   expect(screen.queryByText(vars['reason 2'])).toBeNull();
-  await act(() => listeners.get('timeUpdate')!({ currentTime: 60 }));
+  await act(() => listeners.get('timeUpdate')!({ currentTime: 61 }));
   expect(screen.getByText(vars['reason 2'])).toBeTruthy();
-  await act(() => listeners.get('timeUpdate')!({ currentTime: 74 }));
+  await act(() => listeners.get('timeUpdate')!({ currentTime: 80 }));
   expect(screen.getByText('My line: No thanks')).toBeTruthy();
   expect(screen.queryByText(vars['reason 2'])).toBeNull();
 });

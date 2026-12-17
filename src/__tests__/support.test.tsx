@@ -41,13 +41,13 @@ it('switches to speech if the local recording never starts and stops speech on p
   expect(screen.getByLabelText(pending.a11y.play)).toBeTruthy();
 });
 
-it('runs exactly five 5-5-5 rounds after the user starts breathing', async () => {
+it('runs exactly four 4-7-8 rounds (76 seconds) after the user starts breathing', async () => {
   jest.useFakeTimers();
   const onFinish = jest.fn();
   await render(<BreathingCircle running={false} onFinish={onFinish} />);
   await act(async () => { await jest.advanceTimersByTimeAsync(10000); });
   await screen.rerender(<BreathingCircle running onFinish={onFinish} />);
-  await act(async () => { await jest.advanceTimersByTimeAsync(74000); });
+  await act(async () => { await jest.advanceTimersByTimeAsync(75000); });
   expect(onFinish).not.toHaveBeenCalled();
   await act(async () => { await jest.advanceTimersByTimeAsync(1000); });
   expect(onFinish).toHaveBeenCalledTimes(1);

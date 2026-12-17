@@ -3,16 +3,16 @@
 ## Sources
 
 - **Scope** (what each screen does): the product spec doc, "LastPuff: quit alcohol in 7 days, scope of work".
-- **Copy** (every word the user sees): `content/full_scripts_v2.md`, version 2, and `content/exercises.md` (the daily exercises), both approved by an independent reviewer. They are committed so the app and its tests always build from the same text. `content/exercises_integration.md` says where each exercise sits, what it saves and the safety rules; the rules are implemented in `src/logic/safety.ts`.
+- **Copy** (every word the user sees): `content/full_scripts.md`, version 2, and `content/exercises.md` (the daily exercises), both approved by an independent reviewer. They are committed so the app and its tests always build from the same text. `content/exercises_integration.md` says where each exercise sits, what it saves and the safety rules; the rules are implemented in `src/logic/safety.ts`.
 
 ## The rule
 
-Every user-facing string comes from `content/full_scripts_v2.md` exactly. Nothing is paraphrased. A test enforces it.
+Every user-facing string comes from `content/full_scripts.md` exactly. Nothing is paraphrased. A test enforces it.
 
 ## How it is wired
 
 ```
-content/full_scripts_v2.md
+content/full_scripts.md
    |  node scripts/build-content.mjs        (structure only: headings, tables, **Label:** fields, bullets)
    v
 src/content/generated/scripts.json
@@ -25,7 +25,7 @@ src/content/generated/scripts.json
            screen copy copied verbatim into typed objects (one export per screen)
 ```
 
-`src/content/content-fidelity.test.ts` walks every string exported from `src/content` and checks it appears character for character in `full_scripts_v2.md` (bold markers removed). About 1,200 strings are checked on every CI run. Keys that hold identifiers (`id`, `icon`, `tags`, `days`, ...) are skipped.
+`src/content/content-fidelity.test.ts` walks every string exported from `src/content` and checks it appears character for character in `full_scripts.md` (bold markers removed). About 1,200 strings are checked on every CI run. Keys that hold identifiers (`id`, `icon`, `tags`, `days`, ...) are skipped.
 
 ### Placeholders
 
@@ -84,7 +84,7 @@ All of them are in `src/content/app-strings.ts` or marked `NOT IN APPROVED COPY`
 
 ## Changing copy
 
-1. Change `content/full_scripts_v2.md` (after review).
+1. Change `content/full_scripts.md` (after review).
 2. Run `node scripts/build-content.mjs` if a table, script, heading or push text changed.
 3. Update the matching string in `src/content/*.ts` if it is hand-copied.
 4. Run `npm test`. The fidelity test fails on any string that no longer matches the approved file.

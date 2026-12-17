@@ -14,18 +14,19 @@ import { actions } from '@/store/actions';
 import { programState } from '@/store/derived';
 import { spacing, useColors } from '@/theme';
 
-import { Audit, ContactForm, Mood, NumbersForm, Result, Safety, Welcome, Why } from './day0-steps';
+import { ContactForm, Medicines, Mood, NumbersForm, Products, Result, Safety, Smoking, Welcome, Why } from './day0-steps';
 import { Breathing, Calculator, Cards, DayComplete, Facts, Goal, Myths, Record, SayNo, Situations, Triggers, VideoStep, Worry } from './day-steps';
 import { BeforeStart, Celebration, GetReady, PromiseStep, Reasons, StaySafe, Tonight } from './day7-steps';
 import { Diary } from './diary-step';
-import { Day7Closed } from './day7-closed';
 import { StepTrack } from './step-track';
 import { activeSteps, resumeIndex, type StepKind } from './steps';
 import type { StepProps } from './types';
 
 const STEP_COMPONENTS: Record<StepKind, ComponentType<StepProps>> = {
   welcome: Welcome,
-  audit: Audit,
+  products: Products,
+  smoking: Smoking,
+  medicines: Medicines,
   safety: Safety,
   mood: Mood,
   diary: Diary,
@@ -69,18 +70,19 @@ export function LessonRunner({ day }: { day: ProgramDay }) {
     const state = getState();
     const saved = resumeIndex(day, state.program.stepReached[day], state.slipRedo);
     // A partial restore may contain a valid step number without the preceding answers.
+    // Day 0 steps: 0 welcome, 1 products, 2 smoking, 3 safety, 4 mood, 5 result, ...
     if (day === 0 && saved >= 2) {
-      const answers = state.audit?.answers;
-      if (!Array.isArray(answers) || answers.length !== 3 ||
-          !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 4)) return 1;
-      if (saved >= 3 && state.route !== 'safe' && state.route !== 'doctor') return 2;
+      if (!state.products?.length) return 1;
+      const answers = state.smoking?.answers;
+      if (saved >= 3 && (!Array.isArray(answers) || answers.length !== 3 ||
+          !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3))) return 2;
+      if (saved >= 4 && state.route !== 'safe' && state.route !== 'doctor') return 3;
     }
     return saved;
   });
   const steps = activeSteps(day, useApp((s) => s.slipRedo));
   const step = steps[index];
 
-  if (status.kind === 'doctorLocked') return <Day7Closed />;
   if (status.kind === 'blocked' || status.kind === 'waiting') return <Redirect href="/" />;
 
   const exit = () => (router.canGoBack() ? router.back() : router.replace('/'));

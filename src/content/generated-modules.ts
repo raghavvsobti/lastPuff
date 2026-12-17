@@ -67,8 +67,9 @@ export const push = {
     6: lessonRow('6'),
     7: lessonRow('7'),
     7.5: lessonRow('7 (users sent to 0.4b)'),
+    redo: lessonRow('7 (redo after a slip)'),
     evening: lessonRow('7 (evening)'),
-  } as Record<number | 'evening', PushText>,
+  } as Record<number | 'evening' | 'redo', PushText>,
   morning: pushRows('Morning'),
   trigger: pushRows('Before trigger time'),
   night: pushRows('Night'),
@@ -104,7 +105,7 @@ export interface ScriptLine {
 
 export interface CravingScriptVersion {
   id: string;
-  script: 1 | 2 | 3 | 4 | 5;
+  script: 1 | 2 | 3 | 4 | 5 | 6;
   version: 'A' | 'B' | 'C' | 'D' | 'E';
   /** Day free from which this version can play (Script 1 D at 30, E at 90). */
   unlockDay: number;
@@ -139,15 +140,7 @@ export function parseSegments(voice: string): ScriptSegment[] {
 
 function parseVersion(script: number, title: string): CravingScriptVersion {
   const key = `Craving scripts > ${SCRIPT_SECTIONS[script]} > ${title}`;
-  const lines: ScriptLine[] = [];
-  for (const p of section(key).paragraphs) {
-    const screen = /^> Screen: (.*)$/.exec(p);
-    if (screen) {
-      lines[lines.length - 1]?.screen.push(screen[1]);
-      continue;
-    }
-    lines.push({ voice: p, segments: parseSegments(p), screen: [] });
-  }
+  const lines = linesOf(key);
   const version = title.charAt('Version '.length) as CravingScriptVersion['version'];
   const unlock = /opens at day (\d+)/.exec(title);
   return {
@@ -167,6 +160,33 @@ export const cravingScripts: CravingScriptVersion[] = [
 ];
 
 export const slipScriptNote = section('Craving scripts > Script 5: After a slip').fields[0].value;
+
+/** Script 6: short trigger scripts (coffee, after meals, stress, driving, drinking alcohol, breaks with colleagues). */
+export interface TriggerScript {
+  id: string;
+  title: string;
+  lines: ScriptLine[];
+}
+
+function linesOf(key: string): ScriptLine[] {
+  const lines: ScriptLine[] = [];
+  for (const p of section(key).paragraphs) {
+    const screen = /^> Screen: (.*)$/.exec(p);
+    if (screen) {
+      lines[lines.length - 1]?.screen.push(screen[1]);
+      continue;
+    }
+    lines.push({ voice: p, segments: parseSegments(p), screen: [] });
+  }
+  return lines;
+}
+
+export const TRIGGER_SCRIPT_TITLES = ['Coffee', 'After meals', 'Stress', 'Driving', 'Drinking alcohol', 'Breaks with colleagues'] as const;
+export const triggerScripts: TriggerScript[] = TRIGGER_SCRIPT_TITLES.map((title, i) => ({
+  id: `trigger${i + 1}`,
+  title,
+  lines: linesOf(`Craving scripts > Script 6: Trigger scripts > ${title}`),
+}));
 
 // ---------------------------------------------------------------- Videos
 
@@ -197,21 +217,36 @@ function videoCopy(key: string): VideoCopy {
   return { title: f['Title'], timeLabel: f['Time label'], button: f['Button'], scenes: scenesOf(key) };
 }
 
-const noDrinkKey = 'Day 7 > 7.3 Video: The last sip > 7.3 No-drink version';
+const noSmokeKey = 'Day 7 > 7.3 Video: The last puff > 7.3 No-smoke version';
 
 export const videoCopies = {
   trap: videoCopy('Day 1 > 1.1 Video: The trap'),
-  gives: videoCopy('Day 2 > 2.2 Video: What alcohol gives you'),
+  gives: videoCopy('Day 2 > 2.2 Video: What nicotine gives you'),
   body: videoCopy('Day 3 > 3.1 Video: Inside your body'),
-  mornings: videoCopy('Day 4 > 4.3 Video: The lost mornings'),
+  minutes: videoCopy('Day 4 > 4.3 Video: The lost minutes'),
   wave: videoCopy('Day 6 > 6.1 Video: Ride the wave'),
-  lastPuff: videoCopy('Day 7 > 7.3 Video: The last sip'),
+  lastPuff: videoCopy('Day 7 > 7.3 Video: The last puff'),
   lastPuffNoSmoke: {
-    ...videoCopy('Day 7 > 7.3 Video: The last sip'),
+    ...videoCopy('Day 7 > 7.3 Video: The last puff'),
     timeLabel: '3 min',
-    scenes: scenesOf(noDrinkKey),
+    scenes: scenesOf(noSmokeKey),
   },
   yourScript: videoCopy('Day 7 > 7.5 Video: Your script'),
 } satisfies Record<string, VideoCopy>;
 
 export type VideoId = keyof typeof videoCopies;
+
+/** A trigger script as a playable version (Script 6 has no rotation). */
+export function triggerScriptVersion(t: TriggerScript): CravingScriptVersion {
+  return { id: t.id, script: 6, version: 'A', unlockDay: 0, lines: t.lines };
+}
+
+/** Which trigger script fits each 1.2 trigger ("My triggers"), in the copy's order. */
+export const TRIGGER_FOR_SCRIPT: Record<string, (typeof TRIGGER_SCRIPT_TITLES)[number]> = {
+  'With my morning coffee': 'Coffee',
+  'After meals': 'After meals',
+  'When I feel stressed': 'Stress',
+  'In the car': 'Driving',
+  'When I drink alcohol': 'Drinking alcohol',
+  'On breaks at work': 'Breaks with colleagues',
+};

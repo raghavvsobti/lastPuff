@@ -1,12 +1,12 @@
 # LastPuff: scope of work
 
-LastPuff is a 7-day quit-smoking and quit-vaping app. It is the sister app of LastPuff and reuses its architecture. This file fixes what each screen does. The words on screen live in `content/full_scripts.md` and `content/exercises.md` (approved copy only).
+LastPuff is a 7-day quit-smoking and quit-vaping app. It is the sister app of LastSip and reuses its architecture. This file fixes what each screen does. The words on screen live in `content/full_scripts.md` and `content/exercises.md` (approved copy only).
 
 ## Owner decisions (17 Dec 2026)
 
 - Main colour: slate blue. Red only for SOS and emergencies. Apricot only for wins.
 - Default emergency number: 998 (UAE ambulance).
-- LastPuff and LastPuff link to each other: yes, one card in Profile.
+- LastSip and LastPuff link to each other: yes, one card in Profile.
 - Repo: `raghavvsobti/lastpuff`, everything on `main`.
 
 ## Program shape

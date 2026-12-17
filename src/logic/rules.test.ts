@@ -2,13 +2,13 @@ import { checkInOutcome, showsUnwellLink, threeBadNights, type CheckInRecord } f
 import { fill, reasonsStrip, sourcesOf, stripPauses, stripSources } from './copy';
 import {
   daysPerYear,
-  drinksNotTaken,
   exampleTotal,
   goalState,
   hoursPerYear,
   moneyInTenYears,
   moneyPerYear,
   moneySaved,
+  usesNotTaken,
 } from './money';
 import { applySlip, bestStreak, daysFree, hoursFree, totalFreeDays } from './streak';
 import { earnedBadges, groupWins, nextWin, pendingMilestones, winState } from './timeline';
@@ -17,28 +17,27 @@ import { DAY, HOUR } from './time';
 const T0 = Date.UTC(2026, 11, 1, 20, 0);
 
 describe('money maths', () => {
-  it('money per year = drinks per week x cost x 52.14', () => {
-    expect(moneyPerYear(21, 10)).toBeCloseTo(10949.4, 5);
-    expect(moneyInTenYears(21, 10)).toBeCloseTo(109494, 5);
+  it('money per year = money per week x 52.14', () => {
+    expect(moneyPerYear(100)).toBeCloseTo(5214, 5);
+    expect(moneyInTenYears(100)).toBeCloseTo(52140, 5);
   });
 
-  it('hours per year = drinks x 52 x 0.5 + hangover mornings x 12 x 4', () => {
-    expect(hoursPerYear(21, undefined)).toBe(546);
-    expect(hoursPerYear(21, 0)).toBe(546);
-    expect(hoursPerYear(21, 2)).toBe(546 + 6 * 48);
-    expect(hoursPerYear(10, 4)).toBe(260 + 20 * 48);
-    expect(daysPerYear(546)).toBe(23);
+  it('hours per year = uses per day x 365 x minutes per use / 60', () => {
+    expect(hoursPerYear(12, undefined)).toBe(0);
+    expect(hoursPerYear(12, 0)).toBe(365);
+    expect(hoursPerYear(12, 1)).toBe(730);
+    expect(hoursPerYear(12, 3)).toBe(1460);
+    expect(daysPerYear(730)).toBe(30);
   });
 
-  it('example total = price x 3 x 365', () => {
-    expect(exampleTotal(25)).toBe(27375);
+  it('example total = pack price / 2 x 365 (half a pack a day)', () => {
+    expect(exampleTotal(26)).toBe(4745);
   });
 
-  it('drinks not taken = drinks per week / 7 x days free, rounded down', () => {
-    expect(drinksNotTaken(21, 12)).toBe(36);
-    expect(drinksNotTaken(10, 1)).toBe(1);
-    expect(drinksNotTaken(10, 0)).toBe(0);
-    expect(moneySaved(21, 30, 12)).toBe(1080);
+  it('cigarettes not smoked = uses per day x days free; money saved = money per week / 7 x days free', () => {
+    expect(usesNotTaken(15, 12)).toBe(180);
+    expect(usesNotTaken(15, 0)).toBe(0);
+    expect(moneySaved(140, 12)).toBe(240);
   });
 
   it('goal bar states', () => {
@@ -117,12 +116,12 @@ describe('badges and milestones', () => {
 });
 
 describe('daily check-in rules (first match wins)', () => {
-  const ok = { mood: 'ok', sleep: 'ok', cravings: 'none', drank: false } as const;
+  const ok = { mood: 'ok', sleep: 'ok', cravings: 'none', used: false } as const;
   const today = '2026-12-16';
   const bad = (date: string): CheckInRecord => ({ ...ok, sleep: 'badly', date });
 
   it('Yes to drinking opens the slip flow before anything else', () => {
-    expect(checkInOutcome({ ...ok, drank: true, mood: 'hard' }, [], today)).toBe('slip');
+    expect(checkInOutcome({ ...ok, used: true, mood: 'hard' }, [], today)).toBe('slip');
   });
   it('Hard or Strong opens the SOS script', () => {
     expect(checkInOutcome({ ...ok, mood: 'hard' }, [], today)).toBe('sos');

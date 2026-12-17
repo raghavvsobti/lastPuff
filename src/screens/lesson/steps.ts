@@ -9,7 +9,9 @@ import { skipsDiary } from '@/logic/safety';
 
 export type StepKind =
   | 'welcome'
-  | 'audit'
+  | 'products'
+  | 'smoking'
+  | 'medicines'
   | 'safety'
   | 'mood'
   | 'result'
@@ -52,10 +54,12 @@ export interface Step {
 export const DAYS: Record<ProgramDay, Step[]> = {
   0: [
     { id: '0.1', kind: 'welcome', type: 'read', minutes: 1 },
-    { id: '0.2', kind: 'audit', type: 'quiz', minutes: 2 },
+    { id: '0.1b', kind: 'products', type: 'writeIn', minutes: 1 },
+    { id: '0.2', kind: 'smoking', type: 'quiz', minutes: 2 },
     { id: '0.3', kind: 'safety', type: 'quiz', minutes: 3 },
     { id: '0.3b', kind: 'mood', type: 'quiz', minutes: 1 },
     { id: '0.4', kind: 'result', type: 'read', minutes: 2 },
+    { id: '0.4c', kind: 'medicines', type: 'read', minutes: 2 },
     { id: '0.5', kind: 'why', type: 'writeIn', minutes: 3 },
     { id: '0.6', kind: 'numbers', type: 'writeIn', minutes: 3 },
     { id: '0.6b', kind: 'contact', type: 'writeIn', minutes: 2 },
@@ -85,7 +89,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
     { id: '4.0', kind: 'diary', type: 'diary', minutes: 2 },
     { id: '4.1', kind: 'calculator', type: 'facts', minutes: 3 },
     { id: '4.2', kind: 'goal', type: 'writeIn', minutes: 2 },
-    { id: '4.3', kind: 'video', type: 'video', minutes: 2, ref: 'mornings' },
+    { id: '4.3', kind: 'video', type: 'video', minutes: 2, ref: 'minutes' },
     { id: '4.4', kind: 'complete', type: 'complete', minutes: 1 },
   ],
   5: [
@@ -100,6 +104,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
     { id: '6.1', kind: 'video', type: 'video', minutes: 3, ref: 'wave' },
     { id: '6.2', kind: 'breathing', type: 'read', minutes: 2 },
     { id: '6.3', kind: 'cards', type: 'read', minutes: 2, ref: 'sleep' },
+    { id: '6.3b', kind: 'cards', type: 'read', minutes: 2, ref: 'medicines' },
     { id: '6.4', kind: 'record', type: 'writeIn', minutes: 4 },
     { id: '6.5', kind: 'complete', type: 'complete', minutes: 1 },
   ],
@@ -118,8 +123,8 @@ export const DAYS: Record<ProgramDay, Step[]> = {
 };
 
 /**
- * The steps to run today. A redo of Day 6 or Day 7 after a slip skips the drink diary:
- * the daily check-in covers drinking on those days.
+ * The steps to run today. A redo of Day 6 or Day 7 after a slip skips the smoking diary:
+ * the daily check-in covers smoking on those days.
  */
 export function activeSteps(day: ProgramDay, redo?: boolean): Step[] {
   return DAYS[day].filter((st) => !(st.kind === 'diary' && skipsDiary(day, redo)));

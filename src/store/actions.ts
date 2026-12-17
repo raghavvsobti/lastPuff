@@ -1,26 +1,33 @@
 /** State changes used by screens. Each one is a small, named update. */
-import { auditScore, safetyRoute, type AuditAnswers } from '@/logic/audit';
+import { safetyRoute, smokingScore, type SmokingAnswers } from '@/logic/smoking';
 import { phq2Score } from '@/logic/safety';
 import type { CheckInAnswers } from '@/logic/checkin';
 import { redoDays6And7, type ProgramDay } from '@/logic/program';
 import { applySlip } from '@/logic/streak';
 import { localDateKey } from '@/logic/time';
 
-import { getState, setState } from './index';
+import { setState } from './index';
 import { programState } from './derived';
-import type { DiaryRecord, Numbers } from './state';
+import type { DiaryRecord, MedicinesAnswer, Numbers, TaskStatus } from './state';
 
 export const actions = {
   consent() {
     setState({ consentAt: Date.now() });
   },
-  saveAudit(answers: AuditAnswers) {
-    setState({ audit: { answers, score: auditScore(answers) } });
+  setProducts(products: string[]) {
+    setState({ products });
+  },
+  saveSmoking(answers: SmokingAnswers) {
+    setState({ smoking: { answers, score: smokingScore(answers) } });
   },
   saveSafety(safety: boolean[]) {
-    const audit = getState().audit;
-    if (!audit) throw new Error('AUDIT-C answers are missing');
-    setState({ safety, route: safetyRoute(audit.answers, safety) });
+    setState({ safety, route: safetyRoute(safety) });
+  },
+  setMedicines(medicines: MedicinesAnswer) {
+    setState({ medicines });
+  },
+  setTask(day: number, status: TaskStatus) {
+    setState((s) => ({ tasks: { ...s.tasks, [day]: { status, at: Date.now() } } }));
   },
   saveMood(a: number, b: number) {
     setState({ mood: { answers: [a, b], score: phq2Score(a, b), at: Date.now() } });
@@ -30,9 +37,9 @@ export const actions = {
     const now = Date.now();
     setState((s) => ({ diary: [...s.diary, { ...entry, id: String(now), loggedAt: now }].slice(-60) }));
   },
-  /** D.5 shown: dependence for good, and the flags are recomputed from the answers. */
-  escalateDiary() {
-    setState((s) => ({ diaryEscalated: true, diaryFlags: { ...s.diaryFlags, d5Shown: true } }));
+  /** D.5 shown (chest pain or trouble breathing): turns on the doctor reminder. Never locks a day. */
+  flagUnwell() {
+    setState({ unwellFlagged: true });
   },
   markDiaryRule(rule: 'd6Shown' | 'd7') {
     setState((s) => ({ diaryFlags: { ...s.diaryFlags, ...(rule === 'd7' ? { d7LastShownAt: Date.now() } : { d6Shown: true }) } }));

@@ -43,9 +43,9 @@ function DayOverview({ day }: { day: ProgramDay }) {
   return (
     <Screen
       topBar={<TopBar label={fill(app.homeProgram.header, { 'current day': day })} />}
-      footer={status.kind === 'open' || status.kind === 'doctorLocked' ? (
+      footer={status.kind === 'open' ? (
         <Button
-          icon={status.kind === 'doctorLocked' ? 'shield' : 'play'}
+          icon="play"
           title={reached ? app.homeProgram.keepGoing : fill(app.homeProgram.start, { N: day })}
           onPress={() => router.replace(`/lesson/${day}`)}
         />

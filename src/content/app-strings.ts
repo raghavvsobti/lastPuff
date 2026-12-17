@@ -1,5 +1,5 @@
 /**
- * Strings that are NOT in the approved copy (content/full_scripts_v2.md).
+ * Strings that are NOT in the approved copy (content/full_scripts.md).
  * Kept to a minimum: screen-reader labels, validation, and offline states the
  * copy does not cover. Every entry needs copy review before launch; see
  * docs/CONTENT.md, "Strings outside the approved copy".

@@ -9,10 +9,10 @@ import { HeroArt } from '@/components/hero-art';
 import { Icon } from '@/components/icon';
 import { Screen, TopBar } from '@/components/screen';
 import { Title, Txt } from '@/components/text';
-import { currentRegion } from '@/config/countries';
 import { after } from '@/content';
 import { useNow } from '@/hooks/use-now';
-import { fill, stripSources } from '@/logic/copy';
+import { fill, sourcesOf, stripSources } from '@/logic/copy';
+import { SourceLinks } from '@/components/copy-text';
 import { totalFreeDays } from '@/logic/streak';
 import { getState } from '@/store';
 import { actions } from '@/store/actions';
@@ -73,10 +73,9 @@ export default function Slip() {
         ) : null}
         {heavy ? (
           <>
-            <Reply tone="sos" text={fill(stripSources(S.howMuch.replyHeavy), { 'local emergency number': currentRegion().emergency })} />
-            <Button title={S.howMuch.heavyButtons.doctor} variant="secondary" onPress={() => router.push('/clinics')} />
-            <Button title={S.howMuch.heavyButtons.signs} variant="sosSoft" onPress={() => router.push('/emergency')} />
-            <Button title={S.howMuch.heavyButtons.next} onPress={() => setStep('what')} />
+            <Reply text={stripSources(S.howMuch.replyHeavy)} />
+            <SourceLinks tags={sourcesOf(S.howMuch.replyHeavy)} />
+            <Button title={S.howMuch.button} onPress={() => setStep('what')} />
           </>
         ) : null}
       </Screen>
@@ -165,9 +164,7 @@ export default function Slip() {
               setReply(S.help.replyRedo);
             }}
           />
-          <Txt variant="caption" tone="soft">
-            {S.help.redoNote}
-          </Txt>
+          <Button title={S.help.buttons.medicines} icon="pill" variant="secondary" onPress={() => router.push('/medicines')} />
           <Button title={S.help.buttons.coach} icon="message" variant="secondary" onPress={() => router.replace('/coach')} />
           <Button title={S.help.buttons.ok} variant="ghost" onPress={() => setReply(S.help.replyOk)} />
         </View>

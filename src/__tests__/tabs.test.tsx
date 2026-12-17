@@ -29,10 +29,10 @@ it('keeps both craving tools and urgent support directly accessible', async () =
 it('shows the amount saved in the upcoming nine-month milestone', async () => {
   setState({
     freeSince: Date.now() - 200 * DAY,
-    numbers: { drinksPerWeek: 7, costPerDrink: 2, drinkingTime: '19:00', wakeTime: '07:00', bedTime: '23:00' },
+    numbers: { usesPerDay: 10, costPerWeek: 14, hardTime: '19:00', wakeTime: '07:00', bedTime: '23:00' },
   });
   await render(<ProgressTab />);
-  expect(screen.getByText(/270 clear mornings.*400/)).toBeTruthy();
+  expect(screen.getByText(/270 days free.*400/)).toBeTruthy();
   expect(screen.queryByText(/\[money saved\]/)).toBeNull();
 });
 

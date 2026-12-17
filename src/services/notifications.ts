@@ -39,8 +39,7 @@ export async function ensurePermission(): Promise<boolean> {
 
 export function planFor(s: AppState, now = Date.now()) {
   const region = currentRegion();
-  const dpw = s.numbers?.drinksPerWeek ?? 0;
-  const cost = s.numbers?.costPerDrink ?? 0;
+  const cost = s.numbers?.costPerWeek ?? 0;
   const input: PlanInput = {
     now,
     program: programState(s),
@@ -49,10 +48,12 @@ export function planFor(s: AppState, now = Date.now()) {
     times: s.numbers,
     freeSince: s.freeSince,
     bestStreakDays: s.bestStreakDays,
-    doctorRemindLaterAt: s.doctor.planConfirmedAt ? undefined : s.doctor.remindLaterAt,
+    doctorRemindLaterAt: s.doctor.remindLaterAt,
+    doctorSeen: s.doctor.seenAt !== undefined,
+    slipRedo: s.slipRedo,
     coachCallAt: s.coach.booking?.at,
-    moneyFor: (d) => formatMoney(moneySaved(dpw, cost, s.bankedFreeDays + d), region.currency, region.locale),
-    usualDrinkingTimeLabel: s.numbers?.drinkingTime,
+    moneyFor: (d) => formatMoney(moneySaved(cost, s.bankedFreeDays + d), region.currency, region.locale),
+    hardTimeLabel: s.numbers?.hardTime,
     texts: generated.push as unknown as PlanInput['texts'],
     healthWinDays: after.healthWins.map((w) => w.days),
     coachName: env.coachName,

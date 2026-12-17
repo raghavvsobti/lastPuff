@@ -67,11 +67,11 @@ describe('developer shortcut in production builds', () => {
     expect(dayStatus(3, programState(getState()), Date.now()).kind).toBe('blocked');
   });
 
-  it('never opens Day 7 for a 0.4b user without the doctor plan, even in a test build', () => {
-    setState({ route: 'doctor', audit: { answers: [1, 0, 0], score: 1 }, safety: [true, false, false, false, false, false, false, false, false] });
+  it('opens Day 7 for a 0.4b user in a test build (Day 7 is never locked)', () => {
+    process.env.EXPO_PUBLIC_DEV_TOOLS = 'true';
+    setState({ route: 'doctor', smoking: { answers: [1, 0, 0], score: 1 }, safety: [true, false, false, false, false, false] });
     devActions.jumpTo(7);
-    expect(dayStatus(7, programState(getState()), Date.now()).kind).toBe('doctorLocked');
-    devActions.openDay(7);
-    expect(dayStatus(7, programState(getState()), Date.now()).kind).toBe('doctorLocked');
+    expect(dayStatus(7, programState(getState()), Date.now()).kind).toBe('open');
+    delete process.env.EXPO_PUBLIC_DEV_TOOLS;
   });
 });

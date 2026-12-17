@@ -29,7 +29,7 @@ async function submitAge(age: number) {
   await fireEvent.press(screen.getByText('DD / MM / YYYY'));
   const date = new Date(new Date().getFullYear() - age, 0, 1);
   await fireEvent(screen.getByTestId('native-picker'), 'change', { type: 'set' }, date);
-  if (process.env.EXPO_OS === 'ios') await fireEvent.press(screen.getByRole('button', { name: day0.auditC.button, disabled: false }));
+  if (process.env.EXPO_OS === 'ios') await fireEvent.press(screen.getByRole('button', { name: day0.smoking.button, disabled: false }));
   await fireEvent.press(screen.getByText(day0.ageCheck.button));
 }
 

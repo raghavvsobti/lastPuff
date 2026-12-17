@@ -1,63 +1,34 @@
 /**
- * Safety routing and rules from the approved copy and exercises_integration.md:
- * the 9 safety questions, the PHQ-2 mood score, the two pregnancy flags, the
- * Day 7 lock, the no-drink Day 7 and the drink-diary safety rules D.5 to D.7.
+ * Safety rules from the approved copy and exercises_integration.md: the route
+ * (0.4a or 0.4b), the single pregnancy flag, the PHQ-2 mood score, the no-smoke
+ * Day 7 and the smoking-diary rules D.5 to D.7.
+ *
+ * Nicotine withdrawal is not dangerous [NHS], so nothing here locks a day.
  * Pure functions only, so every path is covered by Jest.
  */
-import { auditScore, TEN_OR_MORE_INDEX, type AuditAnswers } from './audit';
+import { isPregnant, safetyRoute, SAFETY_QUESTION_COUNT } from './smoking';
 
-export const SAFETY_QUESTIONS = 9;
-/** Safety question numbers (1-based) that make the body depend on alcohol. */
-export const DEPENDENCE_QUESTIONS = [1, 2, 3, 4, 5] as const;
-export const Q_PREGNANT = 7;
-export const Q_MEDICINE = 8;
-export const Q_OTHER_DRUGS = 9;
+export const SAFETY_QUESTIONS = SAFETY_QUESTION_COUNT;
 
-/** 0.4a, or 0.4b with the dependence body, or 0.4b with the "other routes" body (questions 6 to 9 only). */
-export type RouteKind = 'safe' | 'dependence' | 'other';
-export type PregnancyFlag = 'none' | 'pregnant_stop_now' | 'pregnant_dependent';
+/** 0.4a ("Good news") or 0.4b ("Talk to a doctor first"). */
+export type RouteKind = 'safe' | 'doctor';
+export type PregnancyFlag = 'none' | 'pregnant';
 
 export interface SafetyInput {
-  audit: AuditAnswers;
-  /** Nine yes/no answers, true = Yes. */
+  /** Six yes/no answers, true = Yes. */
   answers: readonly boolean[];
-  /** True once D.5 has shown (it never reverses). */
-  diaryEscalated?: boolean;
 }
 
-function check(answers: readonly boolean[]) {
+export function routeKind({ answers }: SafetyInput): RouteKind {
+  return safetyRoute(answers);
+}
+
+export function pregnancyFlag({ answers }: SafetyInput): PregnancyFlag {
   if (answers.length !== SAFETY_QUESTIONS) throw new RangeError(`Expected ${SAFETY_QUESTIONS} safety answers, got ${answers.length}`);
+  return isPregnant(answers) ? 'pregnant' : 'none';
 }
-
-/** Dependence routes: questions 1 to 5, AUDIT-C of 8 or more, "10 or more" drinks a day, or D.5. */
-export function isDependence({ audit, answers, diaryEscalated }: SafetyInput): boolean {
-  check(answers);
-  return (
-    DEPENDENCE_QUESTIONS.some((q) => answers[q - 1]) ||
-    auditScore(audit) >= 8 ||
-    audit[1] === TEN_OR_MORE_INDEX ||
-    Boolean(diaryEscalated)
-  );
-}
-
-export function routeKind(input: SafetyInput): RouteKind {
-  if (isDependence(input)) return 'dependence';
-  return input.answers.some(Boolean) ? 'other' : 'safe';
-}
-
-/** `safety.route` as stored: dependence, or other (questions 6 to 9 only). 0.4a users have none. */
-export function pregnancyFlag(input: SafetyInput): PregnancyFlag {
-  check(input.answers);
-  if (!input.answers[Q_PREGNANT - 1]) return 'none';
-  return isDependence(input) ? 'pregnant_dependent' : 'pregnant_stop_now';
-}
-
-export const showsMedicineLine = (answers: readonly boolean[]) => Boolean(answers[Q_MEDICINE - 1]);
-export const showsOtherDrugsLine = (answers: readonly boolean[]) => Boolean(answers[Q_OTHER_DRUGS - 1]);
 
 /* ---------- PHQ-2 (screen 0.3b) ---------- */
-
-export type PhqAnswer = 0 | 1 | 2 | 3;
 
 /** Each answer is its option index: Not at all 0, On some days 1, More than half the days 2, Nearly every day 3. */
 export function phq2Score(a: number, b: number): number {
@@ -70,61 +41,54 @@ export const showsMoodCard = (a: number, b: number) => phq2Score(a, b) >= 3;
 
 /* ---------- Day 7 ---------- */
 
-export interface DoctorState {
-  seen: boolean;
-  planConfirmed: boolean;
+/** Day 7 is never locked, for any user (docs/SCOPE.md). Kept as a function so the rule is tested. */
+export function day7Locked(): boolean {
+  return false;
 }
 
-/**
- * Day 7 stays closed for users sent to 0.4b until they have seen a doctor and
- * have a plan. pregnant_stop_now only needs "I have seen a doctor".
- */
-export function day7Locked(route: RouteKind | undefined, flag: PregnancyFlag, doctor: DoctorState): boolean {
-  if (!route || route === 'safe') return false;
-  if (flag === 'pregnant_stop_now') return !doctor.seen && !doctor.planConfirmed;
-  return !doctor.planConfirmed;
+/** Day 7 uses the no-smoke version for the pregnancy flag, on a redo after a slip, and when the user chose it. */
+export function noSmokeDay7(opts: { flag: PregnancyFlag; redo?: boolean; chosenNoSmoke?: boolean }): boolean {
+  return opts.flag !== 'none' || Boolean(opts.redo) || Boolean(opts.chosenNoSmoke);
 }
 
-/** Day 7 always uses the no-drink version for the pregnancy flags, on a redo after a slip, and when the user chose it. */
-export function noDrinkDay7(opts: { flag: PregnancyFlag; redo?: boolean; chosenNoDrink?: boolean }): boolean {
-  return opts.flag !== 'none' || Boolean(opts.redo) || Boolean(opts.chosenNoDrink);
-}
+/** "Do it with a last puff" and the Day 6 "one cigarette" checklist item are hidden in these cases. */
+export const hidesLastPuffOption = noSmokeDay7;
 
-/** "Do it with a drink" and the Day 6 "One drink only bought for Day 7" item are hidden in these cases. */
-export const hidesDrinkOption = noDrinkDay7;
-
-/** Redo days skip the drink diary and "Yesterday's task": the daily check-in covers drinking. */
+/** Redo days skip the smoking diary and "Yesterday's task": the daily check-in covers smoking. */
 export function skipsDiary(day: number, redo?: boolean): boolean {
   return Boolean(redo) && (day === 6 || day === 7);
 }
 
-/* ---------- Drink diary rules D.5 to D.7 ---------- */
+/* ---------- Smoking diary rules D.5 to D.7 ---------- */
 
 export interface DiaryEntry {
   loggedAt: number;
-  drank: boolean;
+  used: boolean;
+  /** 1 to 61 (61 = "More than 60"). */
   count?: number;
-  moodMorning?: number;
-  morningFlags?: readonly string[];
+  stressBefore?: number;
+  stressAfter?: number;
+  /** Slider 3, 0 = awful, 10 = great. */
+  mood?: number;
+  /** D.4 chips: slept_badly, anxious, low, cough, chest_breath, none. */
+  flags?: readonly string[];
 }
 
-/** D.5 (safety check): shakes, a morning drink, or 10 or more drinks. Shows once; it sets route = dependence. */
-export function d5Triggered(entry: DiaryEntry): boolean {
-  if (!entry.drank && !entry.morningFlags?.length) return false;
-  const flags = entry.morningFlags ?? [];
-  return flags.includes('shakes') || flags.includes('morning_drink') || (entry.count ?? 0) >= 10;
+/** D.5 (are you okay?): shows every time "Chest pain or trouble breathing" is ticked. Never locks a day. */
+export const d5Triggered = (entry: DiaryEntry) => Boolean(entry.flags?.includes('chest_breath'));
+
+/** D.6 (using more before Day 7): from Day 4, uses logged since Day 0 above 1.5 times the user's normal. */
+export function d6Triggered(opts: { day: number; diaryUses: number; usesPerDay: number; daysSinceDay0: number }): boolean {
+  if (opts.day < 4 || opts.usesPerDay <= 0) return false;
+  return opts.diaryUses > 1.5 * opts.usesPerDay * opts.daysSinceDay0;
 }
 
-/** D.6 (drinking more before Day 7): from Day 4, drinks since Day 0 above 1.5 times the user's normal. */
-export function d6Triggered(opts: { day: number; diaryDrinks: number; drinksPerWeek: number; daysSinceDay0: number }): boolean {
-  if (opts.day < 4) return false;
-  return opts.diaryDrinks > 1.5 * ((opts.drinksPerWeek * opts.daysSinceDay0) / 7);
-}
+const lowMood = (e: DiaryEntry) => (e.mood !== undefined && e.mood <= 2) || Boolean(e.flags?.includes('low'));
 
-/** D.7 (mood check): morning mood of 2 or lower on two entries in a row. */
+/** D.7 (mood check): mood of 2 or lower, or "Felt low", on two logs in a row. */
 export function d7Triggered(entries: readonly DiaryEntry[]): boolean {
   const [prev, last] = entries.slice(-2);
-  return Boolean(prev && last && (prev.moodMorning ?? 10) <= 2 && (last.moodMorning ?? 10) <= 2);
+  return Boolean(prev && last && lowMood(prev) && lowMood(last));
 }
 
 export const D7_REPEAT_MS = 7 * 24 * 3600e3;
@@ -134,35 +98,27 @@ export function d7Allowed(lastShownAt: number | undefined, now: number): boolean
 }
 
 /** The first matching D.4 reply, in the order of the copy. */
-export type DiaryNext = 'D5' | 'D6' | 'D7' | 'gap' | 'saved';
+export type DiaryNext = 'D5' | 'D6' | 'D7' | 'calmer' | 'notCalmer' | 'saved';
 export function diaryNext(opts: {
   entries: readonly DiaryEntry[];
   day: number;
-  drinksPerWeek: number;
+  usesPerDay: number;
   daysSinceDay0: number;
-  d5Shown?: boolean;
   d6Shown?: boolean;
   d7LastShownAt?: number;
   now: number;
-  moodBefore?: number;
 }): DiaryNext {
   const last = opts.entries[opts.entries.length - 1];
   if (!last) return 'saved';
-  if (!opts.d5Shown && d5Triggered(last)) return 'D5';
-  const diaryDrinks = opts.entries.reduce((s, e) => s + (e.count ?? 0), 0);
-  if (!opts.d6Shown && d6Triggered({ day: opts.day, diaryDrinks, drinksPerWeek: opts.drinksPerWeek, daysSinceDay0: opts.daysSinceDay0 })) return 'D6';
+  if (d5Triggered(last)) return 'D5';
+  const diaryUses = opts.entries.reduce((s, e) => s + (e.used ? (e.count ?? 0) : 0), 0);
+  if (!opts.d6Shown && d6Triggered({ day: opts.day, diaryUses, usesPerDay: opts.usesPerDay, daysSinceDay0: opts.daysSinceDay0 })) return 'D6';
   if (d7Triggered(opts.entries) && d7Allowed(opts.d7LastShownAt, opts.now)) return 'D7';
-  if (opts.moodBefore !== undefined && last.moodMorning !== undefined && last.moodMorning < opts.moodBefore) return 'gap';
+  if (last.stressBefore !== undefined && last.stressAfter !== undefined) {
+    return last.stressAfter < last.stressBefore ? 'calmer' : 'notCalmer';
+  }
   return 'saved';
 }
 
-/**
- * Applies D.5: the route becomes dependence and a pregnant_stop_now user moves to
- * pregnant_dependent. Never reversed automatically.
- */
-export function escalate(input: SafetyInput): SafetyInput & { diaryEscalated: true } {
-  return { ...input, diaryEscalated: true };
-}
-
-/** Safety rule 5: no exercise before Day 7 may ask the user to drink less (D.6 only asks to go back to normal). */
-export const COUNTS_AS_CUT_DOWN_PROMPT = /\b(drink less|cut down|cut back|fewer drinks)\b/i;
+/** Safety rule: no exercise before Day 7 may ask the user to cut down (D.6 only asks to go back to normal). */
+export const COUNTS_AS_CUT_DOWN_PROMPT = /\b(smoke less|cut down on|cut back|fewer cigarettes|vape less)\b/i;

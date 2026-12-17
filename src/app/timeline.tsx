@@ -34,7 +34,7 @@ export default function Timeline() {
             <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
           </View>
           {g.wins.map((w) => {
-            const st = winState(w, d.bestStreak, d.daysFree);
+            const st = winState(w, d.bestStreak, d.daysFree, d.hoursFree);
             const text = w.days === 270 ? fill(w.text, { 'money saved': d.savedText }) : w.text;
             return (
               <View
@@ -57,13 +57,12 @@ export default function Timeline() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
                     {st.reached ? <Icon name="check" size={16} color={c.primary} strokeWidth={2.5} /> : null}
                     <Txt variant="label" style={{ flexShrink: 1 }} tone={st.reached ? 'primary' : 'muted'}>
-                      {st.reached ? t.reached : fill(t.coming, { N: st.inDays })}
+                      {st.reached ? t.reached : st.inHours !== undefined ? fill(t.comingHours, { hours: st.inHours }) : fill(t.coming, { N: st.inDays })}
                     </Txt>
                   </View>
                   <Txt variant="body" style={{ color: st.reached ? c.text : c.textSoft }}>
                     {text}
                   </Txt>
-                  {w.days === 1 && s.route === 'doctor' ? <Txt variant="callout">{t.doctorDay1Line}</Txt> : null}
                   <SourceLinks tags={w.tags} />
                 </View>
               </View>

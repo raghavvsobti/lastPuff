@@ -17,7 +17,7 @@ export default function ToolsTab() {
   const stacked = Math.min(width, 640) / fontScale < 380;
   const T = after.tools.rows;
   const noLine = useApp((s) => s.noLine ?? days.day5.sayNo.lines[0]);
-  const plan = useApp((s) => s.eveningPlan ?? after.eveningPlan.options[0]);
+  const plan = useApp((s) => s.eveningPlan ?? after.hardTimePlan.options[0]);
   return (
     <Screen contentStyle={{ paddingBottom: spacing.xxl }}>
       <Txt variant="display" accessibilityRole="header" style={{ marginBottom: spacing.xs }}>
@@ -55,14 +55,16 @@ export default function ToolsTab() {
         ))}
       </View>
       <Group>
-        <Row icon="glass" label={T.drink.label} line={T.drink.line} action={T.drink.action} onPress={() => router.push('/slip')} />
+        <Row icon="cigarette" label={T.slip.label} line={T.slip.line} action={T.slip.action} onPress={() => router.push('/slip')} />
         <Row icon="alert" danger label={T.unwell.label} line={T.unwell.line} action={T.unwell.action} onPress={() => router.push('/unwell')} />
       </Group>
       <Group>
+        <Row icon="play" label={T.triggerScripts.label} line={T.triggerScripts.line} action={T.triggerScripts.action} onPress={() => router.push('/trigger-scripts')} />
         <Row icon="message" label={T.noLine.label} line={noLine} action={T.noLine.action} onPress={() => router.push('/no-line')} />
-        <Row icon="moon" label={T.evening.label} line={plan} action={T.evening.action} onPress={() => router.push('/evening-plan')} />
+        <Row icon="clock" label={T.plan.label} line={plan} action={T.plan.action} onPress={() => router.push('/evening-plan')} />
         <Row icon="mic" label={T.record.label} line={T.record.line} action={T.record.action} onPress={() => router.push('/record')} />
         <Row icon="bed" label={T.sleep.label} line={T.sleep.line} action={T.sleep.action} onPress={() => router.push('/sleep')} />
+        <Row icon="pill" label={T.medicines.label} line={T.medicines.line} action={T.medicines.action} onPress={() => router.push('/medicines')} />
       </Group>
     </Screen>
   );

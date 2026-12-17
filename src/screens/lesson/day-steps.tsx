@@ -19,21 +19,24 @@ import type { VideoId } from '@/content/generated-modules';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { daysPerYear, exampleTotal, hoursPerYear, moneyInTenYears, moneyPerYear } from '@/logic/money';
 import { getState, setState, useApp } from '@/store';
-import { money } from '@/store/derived';
+import { money, programState } from '@/store/derived';
 import { currentRegion } from '@/config/countries';
 import { haptics } from '@/lib/haptics';
 import { radius, shadows, spacing, useColors } from '@/theme';
 
 import { QuestionCount } from './day0-steps';
+import { TaskCard } from './task-step';
 
 import type { StepProps } from './types';
+
+const NEXT = day0.smoking.button;
 
 export function VideoStep({ step, onNext }: StepProps) {
   const reasons = useApp((s) => s.reasons);
   const noLine = useApp((s) => s.noLine ?? days.day5.sayNo.lines[0]);
-  const noDrink = useApp((s) => s.day7?.noDrink ?? false);
+  const noSmoke = useApp((s) => s.day7?.noSmoke ?? false);
   const recordingUri = useApp((s) => (s.voice === 'mine' ? s.recordingUri : undefined));
-  const id = (step.ref === 'lastPuff' && noDrink ? 'lastPuffNoSmoke' : step.ref) as VideoId;
+  const id = (step.ref === 'lastPuff' && noSmoke ? 'lastPuffNoSmoke' : step.ref) as VideoId;
   return (
     <StepLayout footer={<Button title={days.VIDEO_DONE} onPress={onNext} />}>
       <VideoExercise
@@ -51,22 +54,37 @@ const CARD_SETS = {
   liar: days.day1.liar,
   push: days.day5.push,
   sleep: days.day6.sleep,
+  medicines: days.day6.medicines,
 } as const;
 
-const CARD_ART = { liar: 'myth', push: 'getReady', sleep: 'myth' } as const;
+const CARD_ART = { liar: 'myth', push: 'getReady', sleep: 'myth', medicines: 'safe' } as const;
 
 /** Read cards, one per screen. */
 export function Cards({ step, onNext }: StepProps) {
   const set = CARD_SETS[step.ref as keyof typeof CARD_SETS];
   const c = useColors();
+  const { pregnancy = 'none' } = useApp(programState);
+  const pregnant = pregnancy !== 'none';
   const [page, setPage] = useState(0);
   const last = page === set.cards.length - 1;
   const card = set.cards[page];
+  const body: readonly string[] = pregnant && 'bodyPregnant' in card ? card.bodyPregnant : card.body;
+  const extra = last && 'linePregnant' in set && pregnant ? set.linePregnant : null;
+  const tags = [...('tags' in card && card.tags ? card.tags : []), ...body.flatMap(sourcesOf), ...(extra ? sourcesOf(extra) : [])];
   return (
     <StepLayout
       key={page}
       illustration={page === 0 ? CARD_ART[step.ref as keyof typeof CARD_ART] : undefined}
-      footer={<Button title={last ? set.button : day0.auditC.button} onPress={() => (last ? onNext() : setPage(page + 1))} />}
+      footer={
+        last && 'buttons' in set ? (
+          <>
+            <Button title={set.buttons.ok} onPress={onNext} />
+            <Button title={set.buttons.clinic} variant="secondary" onPress={() => router.push('/clinics')} />
+          </>
+        ) : (
+          <Button title={last && 'button' in set ? set.button : NEXT} onPress={() => (last ? onNext() : setPage(page + 1))} />
+        )
+      }
     >
       <View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityRole="progressbar" accessibilityLabel={card.title} accessibilityValue={{ min: 1, now: page + 1, max: set.cards.length }}>
         {set.cards.map((x, i) => (
@@ -74,8 +92,14 @@ export function Cards({ step, onNext }: StepProps) {
         ))}
       </View>
       <Title>{card.title}</Title>
-      <Paragraphs lines={card.body} numbered={'numbered' in card && card.numbered} />
-      {'tags' in card && card.tags ? <SourceLinks tags={card.tags} /> : null}
+      <Paragraphs lines={body.map(stripSources)} numbered={'numbered' in card && card.numbered} />
+      {extra ? <Reply tone="win" text={stripSources(extra)} /> : null}
+      {last && 'smallPrint' in set ? (
+        <Txt variant="caption" tone="soft">
+          {set.smallPrint}
+        </Txt>
+      ) : null}
+      {tags.length ? <SourceLinks tags={[...new Set(tags)]} /> : null}
     </StepLayout>
   );
 }
@@ -95,7 +119,7 @@ export function Triggers({ onNext }: StepProps) {
     <StepLayout
       footer={
         done ? (
-          <Button title={day0.auditC.button} onPress={onNext} />
+          <Button title={NEXT} onPress={onNext} />
         ) : (
           <Button
             title={t.button}
@@ -141,7 +165,7 @@ export function Myths({ onNext }: StepProps) {
       illustration={i === 0 ? 'myth' : undefined}
       footer={
         <Button
-          title={day0.auditC.button}
+          title={NEXT}
           disabled={!reply}
           onPress={() => {
             setPick(null);
@@ -171,7 +195,7 @@ export function Myths({ onNext }: StepProps) {
       {reply ? (
         <Animated.View entering={FadeInDown.duration(220)} style={{ gap: spacing.sm }}>
           <Txt variant="heading" style={{ color: c.primary }}>
-            {'answerLine' in item ? item.answerLine : item.answer}
+            {item.answer}
           </Txt>
           <Reply text={stripSources(reply)} />
           <SourceLinks tags={sourcesOf(reply)} />
@@ -216,7 +240,7 @@ export function Worry({ onNext }: StepProps) {
     <StepLayout
       footer={
         done ? (
-          <Button title={day0.auditC.button} onPress={onNext} />
+          <Button title={NEXT} onPress={onNext} />
         ) : (
           <Button
             title={w.button}
@@ -255,28 +279,28 @@ function Big({ value, label, tone = 'default' }: { value: string; label: string;
   );
 }
 
-/** 4.1 What alcohol costs you. */
+/** 4.1 What smoking costs you. */
 export function Calculator({ onNext }: StepProps) {
   const k = days.day4.calculator;
   const numbers = useApp((s) => s.numbers);
-  const hangover = useApp((s) => s.hangoverAnswer);
+  const minutes = useApp((s) => s.minutesAnswer);
   const region = currentRegion();
-  const dpw = numbers?.drinksPerWeek ?? 0;
-  const cost = numbers?.costPerDrink ?? 0;
-  const hours = Math.round(hoursPerYear(dpw, hangover));
+  const upd = numbers?.usesPerDay ?? 0;
+  const cost = numbers?.costPerWeek ?? 0;
+  const hours = Math.round(hoursPerYear(upd, minutes));
   return (
     <StepLayout illustration="money" footer={<Button title={k.button} onPress={onNext} />}>
       <Title>{k.title}</Title>
       <Txt variant="callout" tone="soft">
         {k.intro}
       </Txt>
-      <Big tone="win" value={money(moneyPerYear(dpw, cost))} label={k.perYearLabel} />
-      <Big value={money(moneyInTenYears(dpw, cost))} label={k.tenYearsLabel} />
-      <Txt variant="label">{k.hangoverQuestion}</Txt>
+      <Big tone="win" value={money(moneyPerYear(cost))} label={k.perYearLabel} />
+      <Big value={money(moneyInTenYears(cost))} label={k.tenYearsLabel} />
+      <Txt variant="label">{k.minutesQuestion}</Txt>
       <Chips
-        options={k.hangoverOptions}
-        selected={hangover === undefined ? [] : [k.hangoverOptions[hangover]]}
-        onToggle={(o) => setState({ hangoverAnswer: (k.hangoverOptions as readonly string[]).indexOf(o) })}
+        options={k.minutesOptions}
+        selected={minutes === undefined ? [] : [k.minutesOptions[minutes]]}
+        onToggle={(o) => setState({ minutesAnswer: (k.minutesOptions as readonly string[]).indexOf(o) })}
       />
       {/* "Show 'about' before the number": the label says "about [days per year] full days". */}
       <Big value={`${hours}`} label={fill(k.hoursLabel, { 'days per year': daysPerYear(hours) })} />
@@ -301,7 +325,7 @@ export function Goal({ onNext }: StepProps) {
     <StepLayout
       footer={
         done ? (
-          <Button title={day0.auditC.button} onPress={onNext} />
+          <Button title={NEXT} onPress={onNext} />
         ) : (
           <Button
             title={g.button}
@@ -338,7 +362,7 @@ export function SayNo({ onNext }: StepProps) {
     <StepLayout
       footer={
         said ? (
-          <Button title={day0.auditC.button} onPress={onNext} />
+          <Button title={NEXT} onPress={onNext} />
         ) : picked ? (
           <Button title={s.saidButton} onPress={() => { haptics.success(); setSaid(true); }} />
         ) : null
@@ -412,7 +436,7 @@ export function Situations({ onNext }: StepProps) {
       key={i}
       footer={
         <Button
-          title={day0.auditC.button}
+          title={NEXT}
           disabled={pick === null}
           onPress={() => {
             setPick(null);
@@ -443,7 +467,7 @@ export function Situations({ onNext }: StepProps) {
   );
 }
 
-/** 6.2 Tool: 5-5-5 breathing. Also the Tools tab and SOS. */
+/** 6.2 Tool: 4-7-8 breathing. Also the Tools tab and SOS. */
 export function BreathingTool({ onDone, showIntro = true }: { onDone: () => void; showIntro?: boolean }) {
   const b = days.day6.breathing;
   const [run, setRun] = useState(0);
@@ -506,6 +530,8 @@ const COMPLETE = {
 /** Day complete: a dawn glow with the medal, the message, share. */
 export function DayComplete({ day, onExit }: StepProps) {
   const route = useApp((s) => s.route);
+  const redo = useApp((s) => Boolean(s.slipRedo));
+  const { pregnancy = 'none' } = useApp(programState);
   const c = useColors();
   useEffect(() => {
     haptics.success();
@@ -514,6 +540,7 @@ export function DayComplete({ day, onExit }: StepProps) {
     return (
       <StepLayout footer={<Button title={day0.day0Complete.button} onPress={onExit} />}>
         <CelebrationMoment />
+        <TaskCard day={0} />
         <Txt variant="title" style={{ textAlign: 'center' }}>
           {day0.day0Complete.message.split('. ')[0] + '.'}
         </Txt>
@@ -528,7 +555,7 @@ export function DayComplete({ day, onExit }: StepProps) {
     <StepLayout footer={<Button title={day0.day0Complete.button} variant="secondary" onPress={() => router.replace('/')} />}>
       <CelebrationMoment label={d.badge} />
       <Txt variant="bodyLarge" style={{ textAlign: 'center' }}>
-        {d.message}
+        {day === 6 && redo ? days.day6.complete.messageRedo : day === 6 && pregnancy !== 'none' ? days.day6.complete.messagePregnant : d.message}
       </Txt>
       {day === 6 && route === 'doctor' ? (
         <Card tone="win">
@@ -537,6 +564,7 @@ export function DayComplete({ day, onExit }: StepProps) {
           </Txt>
         </Card>
       ) : null}
+      <TaskCard day={day} />
       <ShareCard text={d.shareText} badge={d.badge} />
     </StepLayout>
   );

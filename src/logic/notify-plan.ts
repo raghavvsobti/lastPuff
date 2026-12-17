@@ -27,16 +27,20 @@ export interface PlanInput {
   program: ProgramState;
   privateNotifications: boolean;
   reminders: { morning: boolean; trigger: boolean; night: boolean; checkIn: boolean };
-  times?: { drinkingTime: string; wakeTime: string; bedTime: string };
+  times?: { hardTime: string; wakeTime: string; bedTime: string };
   freeSince?: number;
   bestStreakDays: number;
   doctorRemindLaterAt?: number;
+  /** "I have talked to a doctor or pharmacist" was tapped: the doctor reminder stops. */
+  doctorSeen?: boolean;
+  /** True during a redo of Day 6 and Day 7 after a slip. */
+  slipRedo?: boolean;
   coachCallAt?: number;
   /** Formats money saved by a given number of free days. */
   moneyFor: (freeDays: number) => string;
-  usualDrinkingTimeLabel?: string;
+  hardTimeLabel?: string;
   texts: {
-    lesson: Record<number | 'evening', PushText>;
+    lesson: Record<number | 'evening' | 'redo', PushText>;
     morning: PushText[];
     trigger: PushText[];
     night: PushText[];
@@ -65,14 +69,14 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
   const p = input.program;
   const wake = parseClock(input.times?.wakeTime);
   const bed = parseClock(input.times?.bedTime);
-  const drink = parseClock(input.times?.drinkingTime);
+  const hard = parseClock(input.times?.hardTime);
 
   // Lesson reminders: when the next day opens (12-hour rule), plus missed-lesson nudges.
   for (const d of [1, 2, 3, 4, 5, 6, 7] as ProgramDay[]) {
     if (p.completedAt[d] !== undefined) continue;
     const st = dayStatus(d, p, now);
     if (st.kind === 'waiting') {
-      const t = d === 7 && p.route === 'doctor' ? texts.lesson[7.5] : texts.lesson[d];
+      const t = d === 7 && input.slipRedo ? texts.lesson.redo : d === 7 && p.route === 'doctor' ? texts.lesson[7.5] : texts.lesson[d];
       add(`lesson-${d}`, st.opensAt, t, {}, '/');
     }
     if (st.kind === 'waiting' || st.kind === 'open') {
@@ -85,10 +89,12 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
   }
 
   // Doctor reminder: 3 days after "Remind me later", then every 3 days until they update.
-  if (p.route === 'doctor' && !p.doctorPlanConfirmed && input.doctorRemindLaterAt !== undefined) {
-    let at = input.doctorRemindLaterAt + 3 * DAY;
-    while (at <= now) at += 3 * DAY;
-    for (let i = 0; i < 3; i++) add(`doctor-${i}`, at + i * 3 * DAY, texts.doctor[0], {}, '/doctor');
+  // With the pregnancy flag: after 1 day, then daily.
+  if (p.route === 'doctor' && !input.doctorSeen && input.doctorRemindLaterAt !== undefined) {
+    const gap = p.pregnancy === 'pregnant' ? DAY : 3 * DAY;
+    let at = input.doctorRemindLaterAt + gap;
+    while (at <= now) at += gap;
+    for (let i = 0; i < 3; i++) add(`doctor-${i}`, at + i * gap, texts.doctor[0], {}, '/medicines');
   }
 
   if (input.coachCallAt) {
@@ -98,7 +104,7 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
   const free = input.freeSince;
   if (free === undefined || p.completedAt[7] === undefined) return sorted(out);
 
-  // First night as a non-drinker.
+  // First night as a non-smoker.
   if (bed !== null) add('day7-evening', atClock(free, bed - 30), texts.lesson.evening, {}, '/script?kind=night');
 
   // Daily scripts and check-in from Day 8 (the first full day after the promise).
@@ -107,19 +113,19 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
     const dayX = Math.floor((dayStart + 12 * HOUR - free) / DAY);
     if (dayX < 1) continue;
     const money = input.moneyFor(dayX);
-    const vars = { 'day X': dayX, 'money saved': money, 'usual drinking time': input.usualDrinkingTimeLabel ?? '' };
+    const vars = { 'day X': dayX, 'money saved': money, 'hardest time': input.hardTimeLabel ?? '' };
     if (input.reminders.morning && wake !== null) {
       add(`morning-${i}`, atClock(now, wake, i), texts.morning[dayX % texts.morning.length], vars, '/script?kind=morning');
     }
-    if (input.reminders.trigger && drink !== null) {
-      add(`trigger-${i}`, atClock(now, drink - 60, i), texts.trigger[dayX % texts.trigger.length], vars, '/script?kind=trigger');
+    if (input.reminders.trigger && hard !== null) {
+      add(`trigger-${i}`, atClock(now, hard - 60, i), texts.trigger[dayX % texts.trigger.length], vars, '/script?kind=trigger');
     }
     if (input.reminders.night && bed !== null) {
       add(`night-${i}`, atClock(now, bed - 30, i), texts.night[dayX % texts.night.length], vars, '/script?kind=night');
     }
-    // Sent at the usual drinking time plus 3 hours.
-    if (input.reminders.checkIn && drink !== null) {
-      add(`checkin-${i}`, atClock(now, drink + 180, i), texts.checkIn[0], vars, '/check-in');
+    // Sent 2 hours before the bedtime from screen 0.6.
+    if (input.reminders.checkIn && bed !== null) {
+      add(`checkin-${i}`, atClock(now, bed - 120, i), texts.checkIn[0], vars, '/check-in');
     }
   }
 
@@ -128,7 +134,8 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
     if (m.day > input.bestStreakDays) add(`milestone-${m.day}`, free + m.day * DAY, m, {}, `/milestone?day=${m.day}`);
   }
   const milestoneDays = new Set(texts.milestones.map((m) => m.day));
-  for (const d of [...new Set(input.healthWinDays)]) {
+  // Wins under a day (20 minutes, 8 hours) show on the timeline only: no push on Day 0.
+  for (const d of [...new Set(input.healthWinDays)].filter((x) => x >= 1)) {
     if (d <= input.bestStreakDays || milestoneDays.has(d)) continue;
     add(`win-${d}`, free + d * DAY + 5 * MINUTE, texts.healthWin[0], { 'day X': d }, '/timeline');
   }

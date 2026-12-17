@@ -16,7 +16,7 @@ import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { setState, useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { derive, programState } from '@/store/derived';
-import { noDrinkDay7 } from '@/logic/safety';
+import { noSmokeDay7 } from '@/logic/safety';
 import { useNow } from '@/hooks/use-now';
 import { currentRegion } from '@/config/countries';
 import { Art } from '@/illustrations';
@@ -24,43 +24,38 @@ import { haptics } from '@/lib/haptics';
 import { radius, spacing, useColors } from '@/theme';
 
 import { QuestionCount } from './day0-steps';
+import { TaskCard } from './task-step';
 
 import type { StepProps } from './types';
 
-const setNoDrink = (noDrink: boolean) => setState({ day7: { noDrink } });
+const setNoSmoke = (noSmoke: boolean) => setState({ day7: { noSmoke } });
 
 type Phase =
-  | { kind: 'doctorChoice' }
-  | { kind: 'question'; q: 1 | 2 | 3; answer?: boolean; goOn?: boolean }
+  | { kind: 'doctorChoice'; picked?: 'talked' | 'notYet' }
+  | { kind: 'question'; q: 1 | 2 | 3; answer?: boolean }
   | { kind: 'finished' };
 
-/** 7.0 Before you start: three safety checks (plus the doctor-route choice first). */
+/**
+ * 7.0 Before you start: three checks (plus, for 0.4b users, the doctor or pharmacist
+ * reminder first). Day 7 is never locked. Pregnancy and a redo after a slip skip
+ * questions 1 and 3, and always use the no-smoke version.
+ */
 export function BeforeStart({ onNext, onExit }: StepProps) {
   const b = days.day7.beforeStart;
   const c = useColors();
   const route = useApp((s) => s.route);
   const { pregnancy = 'none' } = useApp(programState);
   const redo = useApp((s) => Boolean(s.slipRedo));
-  // Pregnancy flags and a redo after a slip always use the no-drink Day 7. Pregnant users see
-  // question 2 only; a redo has no planned drink, so it skips the drink questions (2 and 3).
-  const forcedNoDrink = noDrinkDay7({ flag: pregnancy, redo });
-  const questions: (1 | 2 | 3)[] = pregnancy !== 'none' ? [2] : redo ? [1] : [1, 2, 3];
+  const forcedNoSmoke = noSmokeDay7({ flag: pregnancy, redo });
+  const questions: (1 | 2 | 3)[] = forcedNoSmoke ? [2] : [1, 2, 3];
   const first = questions[0];
-  const choosesDrink = route === 'doctor' && !forcedNoDrink;
-  const [phase, setPhase] = useState<Phase>(choosesDrink ? { kind: 'doctorChoice' } : { kind: 'question', q: first });
-  // A fresh start of Day 7 begins with the drink version unless it is forced off; answers below can switch it off.
-  useEffect(() => setNoDrink(forcedNoDrink), [forcedNoDrink]);
+  const [phase, setPhase] = useState<Phase>(route === 'doctor' ? { kind: 'doctorChoice' } : { kind: 'question', q: first });
+  // A fresh start of Day 7 begins with the last-puff version unless it is forced off; answers below can switch it off.
+  useEffect(() => setNoSmoke(forcedNoSmoke), [forcedNoSmoke]);
 
   const header = (
     <>
       <Title>{b.title}</Title>
-      {route === 'doctor' ? (
-        <Card tone="win">
-          <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {b.doctorLine}
-          </Txt>
-        </Card>
-      ) : null}
       <Txt variant="callout" tone="soft">
         {b.intro}
       </Txt>
@@ -68,16 +63,27 @@ export function BeforeStart({ onNext, onExit }: StepProps) {
   );
 
   if (phase.kind === 'doctorChoice') {
+    const go = () => setPhase({ kind: 'question', q: first });
     return (
       <StepLayout
         footer={
-          <>
-            <Button title={b.doctorChoice.withoutDrink} onPress={() => { setNoDrink(true); setPhase({ kind: 'question', q: first }); }} />
-            <Button title={b.doctorChoice.withDrink} variant="secondary" onPress={() => { setNoDrink(false); setPhase({ kind: 'question', q: first }); }} />
-          </>
+          phase.picked ? (
+            <Button title={b.button} onPress={go} />
+          ) : (
+            <>
+              <Button title={b.doctorChoice.talked} onPress={() => { actions.doctorSeen(); setPhase({ kind: 'doctorChoice', picked: 'talked' }); }} />
+              <Button title={b.doctorChoice.notYet} variant="secondary" onPress={() => setPhase({ kind: 'doctorChoice', picked: 'notYet' })} />
+            </>
+          )
         }
       >
         {header}
+        <Card tone="win">
+          <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
+            {b.doctorLine}
+          </Txt>
+        </Card>
+        {phase.picked ? <Reply tone={phase.picked === 'talked' ? 'win' : 'tint'} text={stripSources(phase.picked === 'talked' ? b.replyTalked : b.replyNotYet)} /> : null}
       </StepLayout>
     );
   }
@@ -94,37 +100,26 @@ export function BeforeStart({ onNext, onExit }: StepProps) {
   const q = b[`q${phase.q}` as const];
   const answer = phase.answer;
   const nextQ = questions[questions.indexOf(phase.q) + 1];
-  const lastQ = nextQ === undefined;
-  const next = () => (lastQ ? onNext() : setPhase({ kind: 'question', q: nextQ }));
+  const next = () => (nextQ === undefined ? onNext() : setPhase({ kind: 'question', q: nextQ }));
   const answerWith = (yes: boolean) => {
-    // Medicine from a doctor to stop drinking: no drink today (no-drink 7.1 and 7.3).
-    if (phase.q === 2 && yes) setNoDrink(true);
-    setPhase({ ...phase, answer: yes, goOn: false });
+    // Question 3 "Yes": the no-smoke version of 7.1 and 7.3. Question 2 changes nothing.
+    if (phase.q === 3) setNoSmoke(yes);
+    setPhase({ ...phase, answer: yes });
   };
 
   const footer =
-    answer === false ? (
-      <Button title={b.button} onPress={next} />
-    ) : answer === true && phase.q === 1 ? (
-      phase.goOn ? (
-        <Button title={b.button} onPress={next} />
-      ) : (
-        <>
-          <Button title={b.q1.buttonsYes.goOn} onPress={() => setPhase({ ...phase, goOn: true })} />
-          <Button title={b.q1.buttonsYes.doctor} variant="secondary" onPress={() => router.push('/clinics')} />
-        </>
-      )
-    ) : answer === true && phase.q === 2 ? (
-      <Button title={b.button} onPress={next} />
-    ) : answer === true && phase.q === 3 ? (
+    answer === undefined ? (
+      <Button title={b.button} disabled />
+    ) : phase.q === 1 && answer === false ? (
       <>
-        <Button title={b.q3.buttonsYes.home} onPress={() => setPhase({ kind: 'finished' })} />
-        <Button title={b.q3.buttonsYes.later} variant="secondary" onPress={onExit} />
+        <Button title={b.q1.buttonsNo.outside} onPress={next} />
+        <Button title={b.q1.buttonsNo.later} variant="secondary" onPress={onExit} />
       </>
     ) : (
-      <Button title={b.button} disabled />
+      <Button title={b.button} onPress={next} />
     );
 
+  const reply = answer === undefined ? null : answer ? q.replyYes : q.replyNo;
   return (
     <StepLayout key={phase.q} footer={footer}>
       {phase.q === first ? header : <Title>{b.title}</Title>}
@@ -138,36 +133,29 @@ export function BeforeStart({ onNext, onExit }: StepProps) {
         value={answer === undefined ? null : answer ? 'yes' : 'no'}
         onChange={(v) => answerWith(v === 'yes')}
       />
-      {answer === false ? <Reply text={q.replyNo} /> : null}
-      {answer === true && phase.q === 1 ? (
-        <>
-          <Reply text={b.q1.replyYes} />
-          {phase.goOn ? <Reply text={b.q1.replyGoOn} tone="win" /> : null}
-        </>
-      ) : null}
-      {answer === true && phase.q === 2 ? (
-        <>
-          <Reply text={stripSources(b.q2.replyYes)} tone="sos" />
-          <SourceLinks tags={sourcesOf(b.q2.replyYes)} />
-        </>
-      ) : null}
-      {answer === true && phase.q === 3 ? <Reply text={b.q3.replyYes} /> : null}
+      {reply ? <Reply text={reply} tone={phase.q === 3 && answer ? 'win' : 'tint'} /> : null}
     </StepLayout>
   );
 }
 
-/** 7.1 Get ready (or the no-drink version). */
+/** 7.1 Get ready (or the no-smoke version), with product lines for vapes, shisha and midwakh. */
 export function GetReady({ onNext }: StepProps) {
   const g = days.day7.getReady;
-  const noDrink = useApp((s) => s.day7?.noDrink ?? false);
-  if (noDrink) {
+  const noSmoke = useApp((s) => s.day7?.noSmoke ?? false);
+  const products = useApp((s) => s.products ?? []);
+  if (noSmoke) {
     return (
       <StepLayout illustration="lastPuffNoSmoke" footer={<Button title={g.buttons.ready} onPress={onNext} />}>
         <Title>{g.title}</Title>
-        <Paragraphs lines={g.noDrinkBody} />
+        <Paragraphs lines={g.noSmokeBody} />
       </StepLayout>
     );
   }
+  const lines = [
+    ...(products.includes('vapes') || products.includes('heated') ? [g.lineVapers] : []),
+    ...(products.includes('shisha') ? [g.lineShisha] : []),
+    ...(products.includes('midwakh') ? [g.lineMidwakh] : []),
+  ];
   return (
     <StepLayout
       illustration="getReady"
@@ -175,10 +163,10 @@ export function GetReady({ onNext }: StepProps) {
         <>
           <Button title={g.buttons.ready} onPress={onNext} />
           <Button
-            title={g.buttons.noDrink}
+            title={g.buttons.none}
             variant="secondary"
             onPress={() => {
-              setNoDrink(true);
+              setNoSmoke(true);
               onNext();
             }}
           />
@@ -191,8 +179,11 @@ export function GetReady({ onNext }: StepProps) {
         <Txt variant="heading">{g.needIntro}</Txt>
         <Bullets items={g.need} variant="body" />
       </Card>
+      {lines.map((l) => (
+        <Reply key={l} text={l} />
+      ))}
       <Txt variant="callout" tone="soft">
-        {g.noDrinkHint}
+        {g.noneHint}
       </Txt>
     </StepLayout>
   );
@@ -208,7 +199,7 @@ export function Reasons({ onNext }: StepProps) {
   const c = useColors();
   const isReason = i > 0 && !last;
   return (
-    <StepLayout key={i} footer={last ? <Button title={r.button} onPress={onNext} /> : <Button title={day0.auditC.button} variant="secondary" onPress={() => setI(i + 1)} />}>
+    <StepLayout key={i} footer={last ? <Button title={r.button} onPress={onNext} /> : <Button title={day0.smoking.button} variant="secondary" onPress={() => setI(i + 1)} />}>
       <Txt variant="label" tone="soft">
         {r.title}
       </Txt>
@@ -251,7 +242,7 @@ export function PromiseStep({ onNext }: StepProps) {
     <StepLayout
       footer={
         signedAt ? (
-          <Button title={day0.auditC.button} onPress={onNext} />
+          <Button title={day0.smoking.button} onPress={onNext} />
         ) : (
           <View style={{ flexDirection: stack ? 'column' : 'row', gap: spacing.sm }}>
             <Button
@@ -328,12 +319,14 @@ export function Celebration({ onNext }: StepProps) {
   );
 }
 
-/** 7.7 Your first week: stay safe (must be read before Home opens). */
+/** 7.7 Your first week: what to expect (must be read before Home opens). */
 export function StaySafe({ onNext }: StepProps) {
   const s = days.day7.staySafe;
   const route = useApp((st) => st.route);
+  const usesNrt = useApp((st) => st.medicines === 'using');
   const c = useColors();
   const emergency = currentRegion().emergency;
+  const all = [...s.body, ...s.after, ...(usesNrt ? [s.nrtLine] : [])];
   return (
     <StepLayout
       footer={
@@ -344,12 +337,18 @@ export function StaySafe({ onNext }: StepProps) {
       }
     >
       <Title>{s.title}</Title>
-      <Paragraphs lines={s.body.map((l) => fill(l, { 'local emergency number': emergency }))} />
-      <Card tone="sos">
-        <Bullets items={s.signs} variant="bodyLarge" />
+      <Paragraphs lines={s.body.map(stripSources)} />
+      <Card style={{ gap: spacing.sm }}>
+        <Txt variant="heading">{s.helpsIntro}</Txt>
+        <Bullets items={s.helps} variant="body" />
       </Card>
-      <Txt variant="body">{stripSources(s.after)}</Txt>
-      <SourceLinks tags={sourcesOf(s.after)} />
+      <Txt variant="body">{s.after[0]}</Txt>
+      <Card tone="sos">
+        <Txt variant="bodyStrong" style={{ color: c.onSosSoft }}>
+          {fill(s.after[1], { 'local emergency number': emergency })}
+        </Txt>
+      </Card>
+      {usesNrt ? <Reply tone="win" text={stripSources(s.nrtLine)} /> : null}
       {route === 'doctor' ? (
         <Card tone="win">
           <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
@@ -357,6 +356,7 @@ export function StaySafe({ onNext }: StepProps) {
           </Txt>
         </Card>
       ) : null}
+      <SourceLinks tags={[...new Set(all.flatMap(sourcesOf))]} />
     </StepLayout>
   );
 }
@@ -379,6 +379,7 @@ export function Tonight({ onExit }: StepProps) {
     >
       <Title>{t.title}</Title>
       <Paragraphs lines={t.body} />
+      <TaskCard day={7} />
     </StepLayout>
   );
 }

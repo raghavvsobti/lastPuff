@@ -9,6 +9,8 @@ export const env = {
   coachName: trim(process.env.EXPO_PUBLIC_COACH_NAME) || 'Maya',
   shareUrl: trim(process.env.EXPO_PUBLIC_SHARE_URL),
   privacyUrl: trim(process.env.EXPO_PUBLIC_PRIVACY_URL),
+  /** Where "Also quitting alcohol?" goes when LastSip is not installed (default: its store page). */
+  lastSipUrl: trim(process.env.EXPO_PUBLIC_LASTSIP_URL),
   /** Developer shortcuts (5-tap day unlock, developer panel). Must be false in store builds. */
   devTools: devToolsEnabled(process.env.EXPO_PUBLIC_DEV_TOOLS),
   defaultEmergencyNumber: trim(process.env.EXPO_PUBLIC_DEFAULT_EMERGENCY_NUMBER) || '998',

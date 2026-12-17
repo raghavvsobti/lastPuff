@@ -29,7 +29,7 @@ function finishedProgram(route: 'safe' | 'doctor' = 'safe') {
     consentAt: T - 10 * DAY,
     route,
     reasons: ['my kids', 'my sleep'],
-    numbers: { drinksPerWeek: 21, costPerDrink: 30, drinkingTime: '19:00', wakeTime: '07:00', bedTime: '23:00' },
+    numbers: { usesPerDay: 15, costPerWeek: 140, hardTime: '19:00', wakeTime: '07:00', bedTime: '23:00' },
     program: {
       completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((d) => [d, T - 20 * DAY + d * DAY_GAP_MS])),
       stepReached: {},
@@ -70,10 +70,16 @@ describe('Home', () => {
 });
 
 describe('Lessons', () => {
-  it('restores the questionnaire if a saved safety step has lost its answers', async () => {
-    setState({ consentAt: T, program: { completedAt: {}, stepReached: { 0: 2 } } });
+  it('restores the products step if a saved step has lost its answers', async () => {
+    setState({ consentAt: T, program: { completedAt: {}, stepReached: { 0: 3 } } });
     await render(<LessonRunner day={0} />);
-    expect(screen.getByText(day0.auditC.questions[0].text)).toBeTruthy();
+    expect(screen.getByText(day0.products.question)).toBeTruthy();
+  });
+
+  it('restores the smoking questions if the safety step has lost them', async () => {
+    setState({ consentAt: T, products: ['cigarettes'], program: { completedAt: {}, stepReached: { 0: 3 } } });
+    await render(<LessonRunner day={0} />);
+    expect(screen.getByText(day0.smoking.questions[0].text)).toBeTruthy();
   });
 
   it('starts Day 0 with the welcome card', async () => {
@@ -83,29 +89,18 @@ describe('Lessons', () => {
     expect(screen.getByText(day0.welcome.button)).toBeTruthy();
   });
 
-  it('shows 7.0a instead of Day 7 for 0.4b users without a plan', async () => {
+  it('opens Day 7 at "Before you start" with the doctor reminder for 0.4b users (never locked)', async () => {
     setState({
       consentAt: T,
       route: 'doctor',
-      program: { completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, T - 10 * DAY + d * DAY_GAP_MS])), stepReached: {} },
-    });
-    await render(<LessonRunner day={7} />);
-    expect(screen.getByText(days.day7.closed.title)).toBeTruthy();
-  });
-
-  it('opens Day 7 at "Before you start" once the doctor plan is confirmed', async () => {
-    setState({
-      consentAt: T,
-      route: 'doctor',
-      doctor: { seenAt: T, planConfirmedAt: T },
       program: { completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, T - 10 * DAY + d * DAY_GAP_MS])), stepReached: { 7: 1 } },
     });
     await render(<LessonRunner day={7} />);
     expect(screen.getByText(days.day7.beforeStart.title)).toBeTruthy();
-    expect(screen.getByText(days.day7.beforeStart.doctorChoice.withoutDrink)).toBeTruthy();
+    expect(screen.getByText(days.day7.beforeStart.doctorChoice.notYet)).toBeTruthy();
   });
 
-  it('starts Days 1 to 7 with the drink diary question', async () => {
+  it('starts Days 1 to 7 with the smoking diary question', async () => {
     setState({
       consentAt: T,
       program: { completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, T - 10 * DAY + d * DAY_GAP_MS])), stepReached: {} },
@@ -114,20 +109,19 @@ describe('Lessons', () => {
     expect(screen.getByText(exercises.diary.d1.question)).toBeTruthy();
   });
 
-  it('skips the diary on a redo of Day 7 after a slip and hides the drink choice', async () => {
+  it('skips the diary on a redo of Day 7 after a slip and asks only the medicine question', async () => {
     setState({
       consentAt: T,
       slipRedo: true,
-      route: 'doctor',
-      audit: { answers: [1, 0, 0], score: 1 },
-      safety: [true, false, false, false, false, false, false, false, false],
-      doctor: { seenAt: T, planConfirmedAt: T },
+      route: 'safe',
+      safety: [false, false, false, false, false, false],
       program: { completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, T - 10 * DAY + d * DAY_GAP_MS])), stepReached: {} },
     });
     await render(<LessonRunner day={7} />);
     expect(screen.queryByText(exercises.diary.d1.question)).toBeNull();
     expect(screen.getByText(days.day7.beforeStart.title)).toBeTruthy();
-    expect(screen.queryByText(days.day7.beforeStart.doctorChoice.withDrink)).toBeNull();
+    expect(screen.getByText(days.day7.beforeStart.q2.text)).toBeTruthy();
+    expect(screen.queryByText(days.day7.beforeStart.q1.text)).toBeNull();
   });
 
   it.each([1, 2, 3, 4, 5, 6] as const)('renders the first step of Day %i', async (d) => {

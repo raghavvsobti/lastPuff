@@ -9,17 +9,28 @@ export interface WinLike {
   days: number;
 }
 
-export type WinState = { reached: true } | { reached: false; inDays: number };
+/** `inHours` is set when the win is less than a day away ("In [hours] hours"). */
+export type WinState = { reached: true } | { reached: false; inDays: number; inHours?: number };
 
-export function winState(win: WinLike, best: number, current: number): WinState {
+/**
+ * Wins under a day (20 minutes, 8 hours) count in hours of the current run.
+ * `currentHours` is the hours free in the current run; omit it to count whole days only.
+ */
+export function winState(win: WinLike, best: number, current: number, currentHours?: number): WinState {
   if (win.days <= best) return { reached: true };
-  return { reached: false, inDays: Math.max(1, win.days - current) };
+  if (currentHours !== undefined && win.days * 24 <= currentHours) return { reached: true };
+  const hoursLeft = currentHours === undefined ? undefined : win.days * 24 - currentHours;
+  if (hoursLeft !== undefined && hoursLeft < 24) return { reached: false, inDays: 1, inHours: Math.max(1, Math.ceil(hoursLeft)) };
+  return { reached: false, inDays: Math.max(1, Math.ceil(win.days - current)) };
 }
 
-export function nextWin<T extends WinLike>(wins: readonly T[], best: number, current: number): { win: T; inDays: number } | null {
+export function nextWin<T extends WinLike>(wins: readonly T[], best: number, current: number, currentHours?: number): { win: T; inDays: number; inHours?: number } | null {
   const sorted = [...wins].sort((a, b) => a.days - b.days);
-  const next = sorted.find((w) => w.days > best);
-  return next ? { win: next, inDays: Math.max(1, next.days - current) } : null;
+  for (const w of sorted) {
+    const st = winState(w, best, current, currentHours);
+    if (!st.reached) return { win: w, inDays: st.inDays, inHours: st.inHours };
+  }
+  return null;
 }
 
 /**

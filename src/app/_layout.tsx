@@ -88,11 +88,11 @@ export default function RootLayout() {
           <Stack.Screen name="contact" />
           <Stack.Screen name="day/[day]" />
           <Stack.Screen name="dev" />
-          <Stack.Screen name="doctor" />
           <Stack.Screen name="evening-plan" />
           <Stack.Screen name="goal" />
           <Stack.Screen name="groups/join" />
           <Stack.Screen name="groups/rules" />
+          <Stack.Screen name="medicines" />
           <Stack.Screen name="mentor" />
           <Stack.Screen name="no-line" />
           <Stack.Screen name="numbers" />
@@ -102,6 +102,8 @@ export default function RootLayout() {
           <Stack.Screen name="sleep" />
           <Stack.Screen name="story" />
           <Stack.Screen name="timeline" />
+          <Stack.Screen name="trigger-scripts" />
+          <Stack.Screen name="urge-surf" />
           <Stack.Screen name="lesson/[day]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="sos" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="unwell" options={{ presentation: 'modal' }} />

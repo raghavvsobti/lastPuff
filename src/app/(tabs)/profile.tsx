@@ -12,6 +12,7 @@ import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Txt } from '@/components/text';
 import { env } from '@/config/env';
+import { openSisterApp } from '@/services/sister-app';
 import { app, day0 } from '@/content';
 import { dev } from '@/content/app-strings';
 import { useDevTap } from '@/hooks/use-dev-tap';
@@ -90,13 +91,13 @@ export default function ProfileTab() {
           setEditingName(true);
         }} />
         <Row icon="heart" label={R.reasons.label} line={s.reasons[0]} action={R.reasons.action} onPress={() => router.push('/reasons')} />
-        <Row icon="glass" label={R.numbers.label} line={R.numbers.line} action={R.numbers.action} onPress={() => router.push('/numbers')} />
+        <Row icon="cigarette" label={R.numbers.label} line={R.numbers.line} action={R.numbers.action} onPress={() => router.push('/numbers')} />
         <Row icon="phone" label={R.contact.label} line={s.contact?.name ?? R.contact.empty} action={R.contact.action} onPress={() => router.push('/contact')} />
       </Group>
 
       <Group title={R.reminders.label}>
         <Toggle label={fill(R.reminders.morning, { time: s.numbers?.wakeTime ?? '' })} value={s.settings.reminders.morning} onChange={(v) => setReminder('morning', v)} />
-        <Toggle label={fill(R.reminders.trigger, { time: s.numbers?.drinkingTime ?? '' })} value={s.settings.reminders.trigger} onChange={(v) => setReminder('trigger', v)} />
+        <Toggle label={fill(R.reminders.trigger, { time: s.numbers?.hardTime ?? '' })} value={s.settings.reminders.trigger} onChange={(v) => setReminder('trigger', v)} />
         <Toggle label={fill(R.reminders.night, { time: s.numbers?.bedTime ?? '' })} value={s.settings.reminders.night} onChange={(v) => setReminder('night', v)} />
         <Toggle label={R.reminders.checkIn} value={s.settings.reminders.checkIn} onChange={(v) => setReminder('checkIn', v)} />
       </Group>
@@ -112,11 +113,13 @@ export default function ProfileTab() {
       <Group>
         <Row icon="mic" label={R.voice.label} line={voices.find((v) => v.id === s.voice)?.label ?? R.voice.female} action={R.voice.action} onPress={() => setVoiceOpen(true)} />
         <Row icon="award" label={R.badges.label} line={fill(R.badges.line, { earned: d.earned.size })} action={R.badges.action} onPress={() => router.push('/badges')} />
+        <Row icon="pill" label={R.medicines.label} line={R.medicines.line} action={R.medicines.action} onPress={() => router.push('/medicines')} />
         <Row icon="shield" label={R.clinic.label} line={R.clinic.line} action={R.clinic.action} onPress={() => router.push('/clinics')} />
         <Row icon="alert" danger label={R.unwell.label} line={R.unwell.line} action={R.unwell.action} onPress={() => router.push('/unwell')} />
       </Group>
 
       <Group>
+        <Row icon="droplet" label={R.sister.label} line={R.sister.line} action={R.sister.action} onPress={() => void openSisterApp()} />
         <Row icon="lock" label={R.privacy.label} line={R.privacy.line} action={env.privacyUrl ? R.privacy.action : undefined} onPress={env.privacyUrl ? () => void WebBrowser.openBrowserAsync(env.privacyUrl).catch(() => undefined) : undefined} />
         <Row label={R.delete.label} line={R.delete.line} action={R.delete.action} danger onPress={confirmDelete} />
       </Group>

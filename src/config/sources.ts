@@ -1,16 +1,27 @@
 /**
- * Links for source tags. The medical advisor must replace these with the exact
- * page for each fact before launch ("Facts to check before launch", 35 items).
+ * Links for source tags. These point at the best public page for each source.
+ * The medical advisor must confirm or replace each with the exact page for each
+ * fact before launch ("Facts to check before launch" in content/full_scripts.md).
+ * A tag without a link here shows as a plain "Source: ..." label.
  */
 export const SOURCE_URLS: Record<string, string> = {
-  WHO: 'https://www.who.int/news-room/fact-sheets/detail/alcohol',
-  'WHO AUDIT': 'https://www.who.int/publications/i/item/WHO-MSD-MSB-01.6a',
-  'WHO 2023': 'https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health',
-  'WHO 2024': 'https://www.who.int/publications/i/item/9789240096745',
-  NHS: 'https://www.nhs.uk/live-well/alcohol-advice/',
-  NIAAA: 'https://www.niaaa.nih.gov/alcohols-effects-health',
-  IARC: 'https://monographs.iarc.who.int/agents-classified-by-the-iarc/',
-  'IARC 2024': 'https://publications.iarc.who.int/',
+  NHS: 'https://www.nhs.uk/live-well/quit-smoking/',
+  CDC: 'https://www.cdc.gov/tobacco/about/benefits-of-quitting.html',
+  WHO: 'https://www.who.int/news-room/fact-sheets/detail/tobacco',
+  'WHO 2023': 'https://www.who.int/news-room/fact-sheets/detail/tobacco',
+  'WHO 2026': 'https://www.who.int/news-room/fact-sheets/detail/tobacco',
+  NIDA: 'https://nida.nih.gov/research-topics/tobacco-nicotine-e-cigarettes',
+  'Cochrane 2023': 'https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD015226.pub2/full',
+  'Cochrane 2021': 'https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD013522.pub2/full',
+  'Cochrane 2019': 'https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD013308/full',
+  'US Surgeon General 1990': 'https://www.ncbi.nlm.nih.gov/books/NBK236254/',
+  'US Surgeon General 2014': 'https://www.ncbi.nlm.nih.gov/books/NBK179276/',
+  'NICE NG209': 'https://www.nice.org.uk/guidance/ng209',
+  'Heatherton 1989': 'https://pubmed.ncbi.nlm.nih.gov/2790386/',
+  'Kroenke 2003': 'https://pubmed.ncbi.nlm.nih.gov/14583691/',
+  'Hackshaw 2018': 'https://www.bmj.com/content/360/bmj.j5855',
+  'Taylor et al. 2014 BMJ': 'https://www.bmj.com/content/348/bmj.g1151',
+  'AASM 2017': 'https://jcsm.aasm.org/doi/10.5664/jcsm.6470',
 };
 
-export const sourceLabel = (tag: string) => tag.replace(/ \d{4}$/, '').replace(' AUDIT', '');
+export const sourceLabel = (tag: string) => tag.replace(/ \d{4}$/, '');

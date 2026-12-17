@@ -33,7 +33,7 @@ describe('developer unlock gate', () => {
     expect(taps).toEqual([1000, 2000, 3000, 3500]);
   });
 
-  const base: ProgramState = { completedAt: { 0: 1000 }, route: 'doctor', doctorPlanConfirmed: false };
+  const base: ProgramState = { completedAt: { 0: 1000 }, route: 'doctor' };
 
   it('opens a waiting or blocked day it was used on', () => {
     expect(dayStatus(1, base, 2000).kind).toBe('waiting');
@@ -41,11 +41,10 @@ describe('developer unlock gate', () => {
     expect(dayStatus(3, { ...base, devOpened: [3] }, 2000).kind).toBe('open');
   });
 
-  it('never opens Day 7 for a 0.4b user unless the doctor plan is also set', () => {
-    const allDone = { ...base, completedAt: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } };
-    expect(dayStatus(7, allDone, 10 ** 12).kind).toBe('doctorLocked');
-    expect(dayStatus(7, { ...allDone, devOpened: [7] }, 10 ** 12).kind).toBe('doctorLocked');
-    expect(dayStatus(7, { ...allDone, devOpened: [7], doctorPlanConfirmed: true }, 10 ** 12).kind).toBe('open');
+  it('opens Day 7 for a 0.4b user like any other day (Day 7 is never locked)', () => {
+    const sixDone = { ...base, completedAt: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 10 ** 12 } };
+    expect(dayStatus(7, sixDone, 10 ** 12 + 1).kind).toBe('waiting');
+    expect(dayStatus(7, { ...sixDone, devOpened: [7] }, 10 ** 12 + 1).kind).toBe('open');
   });
 
   it('never reopens a finished day', () => {

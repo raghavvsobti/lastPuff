@@ -1,6 +1,6 @@
 /**
  * "After Day 7" copy: check-in, Progress, milestones, healing timeline, Tools,
- * evening plan and slip flow. Word for word from content/full_scripts_v2.md.
+ * hard-time plan and slip flow. Word for word from content/full_scripts.md.
  */
 import { table } from './source';
 
@@ -11,12 +11,12 @@ export const checkIn = {
     { text: 'How are you today?', options: ['Great', 'OK', 'Hard'] },
     { text: 'How did you sleep last night?', options: ['Well', 'OK', 'Badly'] },
     { text: 'Any cravings since yesterday?', options: ['None', 'A few', 'Strong'] },
-    { text: 'Did you drink since your last check-in?', options: ['No', 'Yes'] },
+    { text: 'Did you smoke or vape since your last check-in?', options: ['No', 'Yes'] },
   ],
-  unwellLink: 'Shaking, sweating or confused? Tap here.',
+  unwellLink: 'Chest pain, trouble breathing or a fit? Tap here.',
   replies: {
     hard: "Thanks for telling us. Let's ride this one together.",
-    aFew: 'A few cravings is normal. Each one you ride makes the next one smaller. Nice work.',
+    aFew: 'A few cravings are normal. Each one you ride makes the next one smaller. Nice work.',
     default: 'Day [day X] free. Nice work. See you tomorrow.',
   },
   button: 'Done',
@@ -24,7 +24,7 @@ export const checkIn = {
 
 export const progress = {
   title: 'Your progress',
-  days: { label: 'days alcohol-free', zero: 'Your first day starts now.', total: 'Total free days: [total free days]' },
+  days: { label: 'days free of smoking and vaping', zero: 'Your first day starts now.', total: 'Total free days: [total free days]' },
   money: { value: 'about [money saved]', label: 'saved so far' },
   goal: {
     withPrice: '[goal]: [percent]% there',
@@ -35,10 +35,10 @@ export const progress = {
     reached: "You've saved enough for [goal]. Go and enjoy it.",
     reachedButton: 'Set a new goal',
   },
-  drinks: {
-    value: 'about [drinks not taken]',
-    label: 'drinks not taken',
-    helper: 'Based on the [drinks per week] drinks a week you told us about on Day 0.',
+  uses: {
+    value: 'about [cigarettes not smoked]',
+    label: 'cigarettes and vapes not used',
+    helper: 'Based on the [uses per day] a day you told us about on Day 0.',
   },
   healing: { title: 'Your body is healing', line: 'Next win in [N] days: [next win title]', button: 'See all' },
 } as const;
@@ -61,7 +61,7 @@ export const milestones: MilestoneScreen[] = table('After Day 7 > Milestone scre
 
 export const milestoneExtras = {
   day7ShareText: 'One week. Feeling good.',
-  day30Card: { title: '30 days. A new start.', line: 'One month of clear mornings. Proud of myself.', button: 'Share' },
+  day30Card: { title: '30 days. A new start.', line: 'One month free. Proud of myself.', button: 'Share' },
   story: {
     title: 'Share your story',
     body: 'Your story helps people who are where you were. Write a few lines about how you stopped. What helped? What was hard? Our team reads every story before it goes up. We never show your full name.',
@@ -81,26 +81,29 @@ export const milestoneExtras = {
 
 export const timeline = {
   title: 'Your body is healing',
-  intro: 'Here are the health wins you have reached since your last drink.',
+  intro: 'Here are the health wins you have reached since your last puff.',
   smallPrint: 'For most people. Every body heals at its own pace.',
   reached: 'Reached',
   coming: 'In [N] days',
+  comingHours: 'In [hours] hours',
   source: 'Source',
-  doctorDay1Line:
-    'Shaking, sweating or bad sleep in the first days is withdrawal. If it gets worse, tap SOS, then "I feel unwell".',
 } as const;
 
+const HOUR_IN_DAYS = 1 / 24;
+/** Each "When" label in days. Steps under a day use fractions, so wins count in hours on the first day. */
 const WHEN_TO_DAYS: Record<string, number> = {
-  '1 day': 1,
-  '3 days': 3,
+  '20 minutes': HOUR_IN_DAYS / 3,
+  '8 hours': 8 * HOUR_IN_DAYS,
+  '48 hours': 2,
+  '72 hours': 3,
   '1 week': 7,
-  '2 weeks': 14,
-  '1 month': 30,
-  '3 months': 90,
-  '6 months': 180,
+  '2 to 12 weeks': 14,
+  '1 to 9 months': 30,
   '9 months': 270,
   '1 year': 365,
   '5 years': 1825,
+  '10 years': 3650,
+  '15 years': 5475,
 };
 
 export interface HealthWin {
@@ -112,7 +115,7 @@ export interface HealthWin {
   tags: string[];
 }
 
-/** The 12 timeline cards, parsed from the "Body healing timeline" table. */
+/** The timeline cards in time order, parsed from the "Body healing timeline" table. */
 export const healthWins: HealthWin[] = table('After Day 7 > Body healing timeline').map((r, i) => {
   const days = WHEN_TO_DAYS[r['When']];
   if (!days) throw new Error(`Unknown timeline step "${r['When']}"`);
@@ -130,27 +133,23 @@ export const tools = {
   title: 'Your tools',
   rows: {
     sos: { label: 'SOS script', line: 'Your main craving script. Tap when a craving hits.', action: 'Play' },
-    breathing: { label: '5-5-5 breathing', line: '75 seconds to calm your body.', action: 'Start' },
+    triggerScripts: { label: 'Trigger scripts', line: 'Short scripts for coffee, meals, stress, driving and more.', action: 'Open' },
+    breathing: { label: '4-7-8 breathing', line: 'About 80 seconds to calm your body.', action: 'Start' },
     noLine: { label: 'My no line', action: 'Change' },
-    evening: { label: 'My evening plan', action: 'Set my plan' },
+    plan: { label: 'My hard-time plan', action: 'Set my plan' },
     record: { label: 'Record my script', line: 'Hear your own voice when you need it.', action: 'Record' },
     sleep: { label: 'Sleep help', line: '4 habits for better sleep.', action: 'Open' },
-    drink: { label: 'I had a drink', line: "Tell us. We'll help you start again.", action: 'Open' },
-    unwell: { label: 'I feel unwell', line: 'Shaking, sweating or confused? Tap here.', action: 'Open' },
+    medicines: { label: 'Quit medicines', line: 'Patches, gum, sprays and tablets which help.', action: 'Open' },
+    slip: { label: 'I smoked or vaped', line: "Tell us. We'll help you start again.", action: 'Open' },
+    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing or a fit? Tap here.', action: 'Open' },
   },
 } as const;
 
-export const eveningPlan = {
-  title: 'My evening plan',
-  question: 'What will you do at [usual drinking time] instead of drinking?',
+export const hardTimePlan = {
+  title: 'My hard-time plan',
+  question: 'What will you do at [hardest time] instead of smoking or vaping?',
   helper: 'Pick one or write your own.',
-  options: [
-    'Make a hot drink and watch a show',
-    'Go for a walk',
-    'Cook a proper meal',
-    'Call or text someone',
-    'Have a bath or shower',
-  ],
+  options: ['Drink a glass of cold water', 'Go for a short walk', 'Chew gum or eat a crunchy snack', 'Call or text someone', 'Do 4-7-8 breathing'],
   other: 'Other',
   otherPlaceholder: 'Write your own',
   button: 'Save my plan',
@@ -164,28 +163,28 @@ export const slip = {
     button: 'Next',
   },
   howMuch: {
-    question: 'How much did you drink?',
-    options: ['One or two drinks', 'A few drinks in one day', 'A lot, on more than one day'],
+    question: 'How much did you smoke or vape?',
+    options: ['A puff or two', 'One cigarette or one vape session', 'More than one, or on more than one day'],
     replyLight: "Thanks. Let's look at what happened.",
     replyHeavy:
-      'Thank you for being honest. After several days of heavy drinking, stopping again might be risky [NHS]. Please talk to a doctor before you stop. If you shake badly, see things or feel confused, call [local emergency number].',
-    heavyButtons: { doctor: 'Find a doctor', signs: 'See danger signs', next: 'Next' },
+      "Thank you for being honest. Many people slip on the way to stopping for good [CDC]. Let's look at what happened, then start again now.",
+    button: 'Next',
   },
   what: {
-    question: 'What happened right before you drank? Tick all that fit.',
+    question: 'What happened right before you smoked or vaped? Tick all which fit.',
     options: [
       'I felt stressed',
-      'I felt bored',
-      'I felt sad or low',
-      'I was with people who drank',
+      'I had a coffee',
+      'I had finished a meal',
+      'I was drinking alcohol',
+      'I was with people who smoked or vaped',
       'Someone offered me one',
-      'It was my usual drinking time',
-      'I was awake and restless',
+      'It was my hard time of day',
     ],
     other: 'Other',
     otherPlaceholder: 'Write your own',
     button: 'Save',
-    reply: 'Saved. We\'ve added this to your triggers. Now we know where the trap still has a hook.',
+    reply: "Saved. We've added this to your triggers. Now we know where the trap still has a hook.",
   },
   counts: {
     title: 'Your progress still counts',
@@ -199,11 +198,11 @@ export const slip = {
     buttons: {
       script: 'Play my slip script',
       redo: 'Redo Day 6 and Day 7',
+      medicines: 'Ask about quit medicines',
       coach: 'Message my coach',
       ok: "I'm OK, back to Home",
     },
-    redoNote: 'Day 6 opens now. Day 7 opens 12 hours after you finish it, always in the no-drink version.',
-    replyRedo: 'Good plan. Day 6 is open now. Take it at your own pace. This time, Day 7 has no drink. You do it with your reasons, not a glass.',
+    replyRedo: 'Good plan. Day 6 is open now. Take it at your own pace. This time, Day 7 has no last puff. You do it with your reasons.',
     replyOk: 'Good. Your new counter starts now. You know how to do this.',
   },
 } as const;

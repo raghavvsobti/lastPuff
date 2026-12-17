@@ -27,7 +27,7 @@ export default function ProgressTab() {
   const d = derive(s, now);
   const p = after.progress;
   const goal = goalState(s.goal, d.saved);
-  const dpw = s.numbers?.drinksPerWeek ?? 0;
+  const upd = s.numbers?.usesPerDay ?? 0;
 
   const nextWinLine = d.nextWin
     ? fill(p.healing.line, { N: d.nextWin.inDays, 'next win title': fill(d.nextWin.win.text, { 'money saved': d.savedText }) })
@@ -60,13 +60,13 @@ export default function ProgressTab() {
             <View style={{ backgroundColor: c.border, minWidth: 1, minHeight: 1 }} />
             <View accessible style={{ flexGrow: 1, flexShrink: 1, gap: spacing.xxs }}>
               <Txt variant="heading" tone="primary" style={{ fontVariant: ['tabular-nums'] }}>
-                {fill(p.drinks.value, { 'drinks not taken': d.drinksNotTaken })}
+                {fill(p.uses.value, { 'cigarettes not smoked': d.usesNotTaken })}
               </Txt>
-              <Txt variant="callout" tone="soft">{p.drinks.label}</Txt>
+              <Txt variant="callout" tone="soft">{p.uses.label}</Txt>
             </View>
           </View>
           <Txt variant="caption" tone="soft">
-            {fill(p.drinks.helper, { 'drinks per week': dpw })}
+            {fill(p.uses.helper, { 'uses per day': upd })}
           </Txt>
         </View>
       </View>

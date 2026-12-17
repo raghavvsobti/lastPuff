@@ -1,5 +1,5 @@
 /**
- * Alcohol-free counters. The counter starts when the Day 7 promise is signed
+ * Smoke-free counters. The counter starts when the Day 7 promise is signed
  * ("Signed on [date] at [time]. Your counter starts now."). A slip restarts it
  * ("Days free: 0") but the days already free stay in the total
  * ("Total free days so far: [total free days]").
@@ -7,7 +7,7 @@
 import { DAY, HOUR } from './time';
 
 export interface StreakState {
-  /** Start of the current alcohol-free run (epoch ms). Undefined before Day 7. */
+  /** Start of the current smoke-free run (epoch ms). Undefined before Day 7. */
   freeSince?: number;
   /** Whole free days from earlier runs, before the last slip. */
   bankedFreeDays: number;
