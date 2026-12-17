@@ -1,0 +1,162 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
+import { Alert, Pressable, Switch, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { Group } from '@/components/group';
+import { Sheet } from '@/components/sheet';
+import { Choice, Field } from '@/components/controls';
+import { Row } from '@/components/row';
+import { Screen } from '@/components/screen';
+import { Txt } from '@/components/text';
+import { env } from '@/config/env';
+import { app, day0 } from '@/content';
+import { dev } from '@/content/app-strings';
+import { useDevTap } from '@/hooks/use-dev-tap';
+import { useNow } from '@/hooks/use-now';
+import { haptics } from '@/lib/haptics';
+import { fill } from '@/logic/copy';
+import { cancelAll } from '@/services/notifications';
+import { deleteRecording } from '@/services/recording';
+import { resetState, setState, useApp } from '@/store';
+import { derive } from '@/store/derived';
+import type { Voice } from '@/store/state';
+import { spacing, useColors } from '@/theme';
+
+function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 60, gap: spacing.md, paddingHorizontal: spacing.md }}>
+      <Txt variant="body" style={{ flex: 1 }}>
+        {label}
+      </Txt>
+      <Switch
+        value={value}
+        onValueChange={(v) => {
+          haptics.select();
+          onChange(v);
+        }}
+        accessibilityLabel={label}
+        trackColor={{ true: c.primary, false: c.surfaceSunk }}
+        thumbColor={process.env.EXPO_OS === 'android' ? (value ? c.onPrimary : c.surface) : undefined}
+        ios_backgroundColor={c.surfaceSunk}
+      />
+    </View>
+  );
+}
+
+export default function ProfileTab() {
+  const now = useNow(60_000);
+  const s = useApp((x) => x);
+  const d = derive(s, now);
+  const P = app.profile;
+  const R = P.rows;
+  const [editingName, setEditingName] = useState(false);
+  const [name, setName] = useState(s.firstName ?? '');
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const versionTap = useDevTap(() => router.push('/dev'));
+  const voices: { id: Voice; label: string }[] = [
+    { id: 'female', label: R.voice.female },
+    { id: 'male', label: R.voice.male },
+    ...(s.recordingUri ? [{ id: 'mine' as const, label: R.voice.mine }] : []),
+  ];
+  const setReminder = (key: keyof typeof s.settings.reminders, v: boolean) =>
+    setState((x) => ({ settings: { ...x.settings, reminders: { ...x.settings.reminders, [key]: v } } }));
+
+  const confirmDelete = () =>
+    Alert.alert(P.deleteConfirm.title, P.deleteConfirm.body, [
+      { text: P.deleteConfirm.cancel, style: 'cancel' },
+      {
+        text: P.deleteConfirm.confirm,
+        style: 'destructive',
+        onPress: () => {
+          void cancelAll();
+          resetState(() => Alert.alert(P.deleteConfirm.done), deleteRecording);
+        },
+      },
+    ]);
+
+  return (
+    <Screen contentStyle={{ gap: spacing.lg, paddingBottom: spacing.xxl }}>
+      <Txt variant="display" accessibilityRole="header">
+        {P.title}
+      </Txt>
+
+      <Group>
+        <Row icon="user" label={R.firstName.label} line={s.firstName ?? R.firstName.empty} action={R.firstName.action} onPress={() => {
+          setName(s.firstName ?? '');
+          setEditingName(true);
+        }} />
+        <Row icon="heart" label={R.reasons.label} line={s.reasons[0]} action={R.reasons.action} onPress={() => router.push('/reasons')} />
+        <Row icon="glass" label={R.numbers.label} line={R.numbers.line} action={R.numbers.action} onPress={() => router.push('/numbers')} />
+        <Row icon="phone" label={R.contact.label} line={s.contact?.name ?? R.contact.empty} action={R.contact.action} onPress={() => router.push('/contact')} />
+      </Group>
+
+      <Group title={R.reminders.label}>
+        <Toggle label={fill(R.reminders.morning, { time: s.numbers?.wakeTime ?? '' })} value={s.settings.reminders.morning} onChange={(v) => setReminder('morning', v)} />
+        <Toggle label={fill(R.reminders.trigger, { time: s.numbers?.drinkingTime ?? '' })} value={s.settings.reminders.trigger} onChange={(v) => setReminder('trigger', v)} />
+        <Toggle label={fill(R.reminders.night, { time: s.numbers?.bedTime ?? '' })} value={s.settings.reminders.night} onChange={(v) => setReminder('night', v)} />
+        <Toggle label={R.reminders.checkIn} value={s.settings.reminders.checkIn} onChange={(v) => setReminder('checkIn', v)} />
+      </Group>
+
+      <Group footer={R.privateNotifications.line}>
+        <Toggle
+          label={R.privateNotifications.label}
+          value={s.settings.privateNotifications}
+          onChange={(v) => setState((x) => ({ settings: { ...x.settings, privateNotifications: v } }))}
+        />
+      </Group>
+
+      <Group>
+        <Row icon="mic" label={R.voice.label} line={voices.find((v) => v.id === s.voice)?.label ?? R.voice.female} action={R.voice.action} onPress={() => setVoiceOpen(true)} />
+        <Row icon="award" label={R.badges.label} line={fill(R.badges.line, { earned: d.earned.size })} action={R.badges.action} onPress={() => router.push('/badges')} />
+        <Row icon="shield" label={R.clinic.label} line={R.clinic.line} action={R.clinic.action} onPress={() => router.push('/clinics')} />
+        <Row icon="alert" danger label={R.unwell.label} line={R.unwell.line} action={R.unwell.action} onPress={() => router.push('/unwell')} />
+      </Group>
+
+      <Group>
+        <Row icon="lock" label={R.privacy.label} line={R.privacy.line} action={env.privacyUrl ? R.privacy.action : undefined} onPress={env.privacyUrl ? () => void WebBrowser.openBrowserAsync(env.privacyUrl).catch(() => undefined) : undefined} />
+        <Row label={R.delete.label} line={R.delete.line} action={R.delete.action} danger onPress={confirmDelete} />
+      </Group>
+
+      <Txt variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+        {P.footer}
+      </Txt>
+      {/* Tapping the version 5 times opens the developer panel (EXPO_PUBLIC_DEV_TOOLS builds only). */}
+      <Pressable onPress={versionTap} accessibilityRole="text" style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Txt variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+          {fill(dev.version, { version: Constants.expoConfig?.version ?? '' })}
+        </Txt>
+      </Pressable>
+
+      <Sheet visible={editingName} onClose={() => setEditingName(false)} title={R.firstName.label}>
+        <Field value={name} onChangeText={setName} autoComplete="given-name" textContentType="givenName" maxLength={40} autoFocus returnKeyType="done" placeholder={R.firstName.label} />
+        <Button
+          title={day0.emergencyContact.buttons.save}
+          onPress={() => {
+            setState({ firstName: name.trim() || undefined });
+            setEditingName(false);
+          }}
+        />
+      </Sheet>
+
+      <Sheet visible={voiceOpen} onClose={() => setVoiceOpen(false)} title={R.voice.label}>
+        <View accessibilityRole="radiogroup" style={{ gap: spacing.sm }}>
+          {voices.map((v) => (
+            <Choice
+              key={v.id}
+              label={v.label}
+              selected={s.voice === v.id}
+              onPress={() => {
+                setState({ voice: v.id });
+                setVoiceOpen(false);
+              }}
+            />
+          ))}
+        </View>
+      </Sheet>
+    </Screen>
+  );
+}
