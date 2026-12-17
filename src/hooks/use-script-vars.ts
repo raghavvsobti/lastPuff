@@ -8,6 +8,9 @@ import { useNow } from './use-now';
 /** [hardest time] if empty (placeholder table in the copy). */
 export const HARD_TIME_FALLBACK = 'your hard time';
 
+/** [support name] if empty (placeholder table in content/exercises_integration.md). No screen saves a support name yet. */
+export const SUPPORT_NAME_FALLBACK = 'someone you trust';
+
 /** Values for the on-screen ("Screen:") lines of craving scripts, with the copy's "If empty" rules. */
 export function useScriptVars(): Vars {
   const now = useNow(60_000);
@@ -26,5 +29,24 @@ export function useScriptVars(): Vars {
     // [buddy name] if empty: "my buddy"
     'buddy name': 'my buddy',
     'hardest time': s.numbers?.hardTime ?? HARD_TIME_FALLBACK,
+  };
+}
+
+/**
+ * Values for the "Today in real life" task texts and their check-in replies. Placeholders
+ * with no saved value and no "If empty" text ([place], [morning thing], ...) stay unset,
+ * so fillOrDrop() hides their sentence.
+ */
+export function useTaskVars(): Vars {
+  const vars = useScriptVars();
+  const contact = useApp((x) => x.contact?.name);
+  const trigger = useApp((x) => x.triggers[0]);
+  const usesPerDay = useApp((x) => x.numbers?.usesPerDay);
+  return {
+    ...vars,
+    'support name': SUPPORT_NAME_FALLBACK,
+    'contact name': contact,
+    'trigger 1': trigger,
+    'uses per day': usesPerDay,
   };
 }

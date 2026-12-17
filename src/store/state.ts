@@ -2,7 +2,7 @@
  * The whole app state. Stored locally only (expo-sqlite key-value store).
  * Nothing here ever leaves the device.
  */
-import type { SafetyRoute, SmokingAnswers } from '@/logic/smoking';
+import type { EverSmoked, SafetyRoute, SmokingAnswers } from '@/logic/smoking';
 import type { CheckInRecord } from '@/logic/checkin';
 import type { ProgramDay } from '@/logic/program';
 
@@ -52,6 +52,8 @@ export interface AppState {
   consentAt?: number;
   /** 0.1b What do you use? Product ids from logic/smoking.ts. */
   products?: string[];
+  /** 0.1c Before you vaped (vape-only users). */
+  everSmoked?: EverSmoked;
   /** 0.2 Your smoking: the three answers and the score (questions 1 + 2). */
   smoking?: { answers: SmokingAnswers; score: number };
   /** 0.3 safety answers (6). */
@@ -67,6 +69,11 @@ export interface AppState {
   diaryFlags?: { d6Shown?: boolean; d7LastShownAt?: number };
   /** Urge surfing (O1) and the 10-minute wait: urge before and after, 0 to 10. */
   urgeWaits?: { before: number; after: number; memory: boolean; at: number }[];
+  /**
+   * Cravings ridden out: an SOS script that ended with "Better", or an urge surf that
+   * ended lower than it started. Counted only; not shown anywhere yet.
+   */
+  cravingsRidden?: number;
   /** "Today in real life" task check-ins, by program day. */
   tasks: Partial<Record<number, { status: TaskStatus; at: number }>>;
   /** True during a redo of Day 6 and Day 7 after a slip. */

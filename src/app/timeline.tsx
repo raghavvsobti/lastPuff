@@ -6,8 +6,9 @@ import { Screen, TopBar } from '@/components/screen';
 import { Title, Txt } from '@/components/text';
 import { after } from '@/content';
 import { useNow } from '@/hooks/use-now';
-import { fill } from '@/logic/copy';
-import { groupWins, winState } from '@/logic/timeline';
+import { fill, sourcesOf, stripSources } from '@/logic/copy';
+import { isVapeOnly } from '@/logic/smoking';
+import { comingLabel, groupWins, winState } from '@/logic/timeline';
 import { useApp } from '@/store';
 import { derive } from '@/store/derived';
 import { radius, shadows, spacing, useColors } from '@/theme';
@@ -27,6 +28,12 @@ export default function Timeline() {
       <Txt variant="caption" tone="muted">
         {t.smallPrint}
       </Txt>
+      {isVapeOnly(s.products ?? []) ? (
+        <>
+          <Txt variant="body">{stripSources(t.lineVapeOnly)}</Txt>
+          <SourceLinks tags={[...new Set(sourcesOf(t.lineVapeOnly))]} />
+        </>
+      ) : null}
       {groupWins(after.healthWins).map((g) => (
         <View key={g.when} style={{ gap: spacing.sm }}>
           <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', marginTop: spacing.xs }}>
@@ -57,7 +64,7 @@ export default function Timeline() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
                     {st.reached ? <Icon name="check" size={16} color={c.primary} strokeWidth={2.5} /> : null}
                     <Txt variant="label" style={{ flexShrink: 1 }} tone={st.reached ? 'primary' : 'muted'}>
-                      {st.reached ? t.reached : st.inHours !== undefined ? fill(t.comingHours, { hours: st.inHours }) : fill(t.coming, { N: st.inDays })}
+                      {st.reached ? t.reached : comingLabel(st, { days: t.coming, hours: t.comingHours })}
                     </Txt>
                   </View>
                   <Txt variant="body" style={{ color: st.reached ? c.text : c.textSoft }}>

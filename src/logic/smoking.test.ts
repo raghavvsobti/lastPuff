@@ -8,6 +8,7 @@ import {
   smokingBand,
   smokingScore,
   toggleProduct,
+  isVapeOnly,
 } from './smoking';
 
 const no6 = [false, false, false, false, false, false];
@@ -72,5 +73,14 @@ describe('age gate', () => {
   it('rejects bad dates', () => {
     expect(() => isAdult({ day: 31, month: 2, year: 2000 }, now)).toThrow(RangeError);
     expect(() => isAdult({ day: 1, month: 1, year: 2030 }, now)).toThrow(RangeError);
+  });
+});
+
+describe('isVapeOnly', () => {
+  it('is true only when every ticked product is a vape or heated tobacco', () => {
+    expect(isVapeOnly(['vapes'])).toBe(true);
+    expect(isVapeOnly(['vapes', 'heated'])).toBe(true);
+    expect(isVapeOnly(['vapes', 'cigarettes'])).toBe(false);
+    expect(isVapeOnly([])).toBe(false);
   });
 });

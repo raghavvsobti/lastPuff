@@ -52,3 +52,70 @@ it('corrects the latest slip without restarting the counter or losing earlier sl
   actions.updateSlipAmount(2);
   expect(getState()).toEqual({ ...before, slips: [before.slips[0], { ...before.slips[1], amount: 2 }] });
 });
+
+/** Loads the store from a saved JSON string, as on app start. */
+function loadSaved(saved: string) {
+  let loaded!: ReturnType<typeof getState>;
+  jest.isolateModules(() => {
+    const local = jest.requireMock<typeof import('./storage')>('./storage');
+    jest.spyOn(local.storage, 'load').mockReturnValue(saved);
+    loaded = jest.requireActual<typeof import('./index')>('./index').getState();
+  });
+  return loaded;
+}
+
+it('counts cravings ridden and keeps the count across a restart', () => {
+  setState({ consentAt: 1 });
+  expect(getState().cravingsRidden ?? 0).toBe(0);
+  actions.cravingRidden();
+  actions.cravingRidden();
+  expect(getState().cravingsRidden).toBe(2);
+  expect(loadSaved(storage.load()!).cravingsRidden).toBe(2);
+});
+
+it.each([undefined, null, -3, 1.5, '4', Number.NaN])('starts cravings ridden at 0 for a missing or broken saved value (%p)', (value) => {
+  expect(loadSaved(JSON.stringify({ consentAt: 1, cravingsRidden: value })).cravingsRidden).toBe(0);
+});
+
+it('loads an old save that has none of the newer lists or objects', () => {
+  // A save from before the diary, tasks, urge surfing, products and the cravings count existed.
+  const old = {
+    version: 1,
+    consentAt: 1,
+    reasons: ['family'],
+    triggers: [],
+    voice: 'female',
+    bankedFreeDays: 3,
+    bestStreakDays: 3,
+    scriptPlays: 4,
+    program: { completedAt: { 0: 5 }, stepReached: {} },
+  };
+  let s!: ReturnType<typeof getState>;
+  expect(() => { s = loadSaved(JSON.stringify(old)); }).not.toThrow();
+  expect(s).toMatchObject({
+    consentAt: 1,
+    reasons: ['family'],
+    bankedFreeDays: 3,
+    scriptPlays: 4,
+    tasks: {},
+    urgeWaits: [],
+    products: [],
+    diary: [],
+    cravingsRidden: 0,
+    slips: [],
+    checkIns: [],
+    crisisOpenedAt: [],
+    milestonesSeen: [],
+    doctor: {},
+    buddy: { status: 'none' },
+    coach: { messages: [], ratings: [] },
+    program: { completedAt: { 0: 5 }, stepReached: {}, devOpened: [] },
+  });
+  expect(s.settings.privateNotifications).toBe(true);
+});
+
+it.each([null, 'x', 7, [], {}])('repairs a save whose newer fields hold the wrong type (%p)', (bad) => {
+  const s = loadSaved(JSON.stringify({ consentAt: 1, tasks: bad, urgeWaits: bad, products: bad, diary: bad }));
+  expect(Array.isArray(s.urgeWaits) && Array.isArray(s.products) && Array.isArray(s.diary)).toBe(true);
+  expect(s.tasks && typeof s.tasks === 'object' && !Array.isArray(s.tasks)).toBe(true);
+});

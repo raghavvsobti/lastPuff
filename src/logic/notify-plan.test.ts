@@ -91,6 +91,6 @@ describe('notification plan', () => {
     const completedAt = Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((d) => [d, NOW - HOUR])) as never;
     const plan = planNotifications(input({ program: { completedAt, route: 'safe' }, freeSince: NOW - HOUR }));
     expect(plan.find((p) => p.id === 'milestone-1')!.at).toBe(NOW - HOUR + DAY);
-    expect(plan.find((p) => p.id === 'win-14')!.full).toBe('New health win on Day 14. Tap to see what your body did.');
+    expect(plan.find((p) => p.id === 'win-14')!.full).toBe('New win on Day 14. Tap to see it on your timeline.');
   });
 });

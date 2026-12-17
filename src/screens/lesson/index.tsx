@@ -14,7 +14,7 @@ import { actions } from '@/store/actions';
 import { programState } from '@/store/derived';
 import { spacing, useColors } from '@/theme';
 
-import { ContactForm, Medicines, Mood, NumbersForm, Products, Result, Safety, Smoking, Welcome, Why } from './day0-steps';
+import { ContactForm, Medicines, Mood, NumbersForm, BeforeVaped, Products, Result, Safety, Smoking, Welcome, Why } from './day0-steps';
 import { Breathing, Calculator, Cards, DayComplete, Facts, Goal, Lies, Myths, Record, SayNo, Situations, Triggers, VideoStep, Worry } from './day-steps';
 import { BeforeStart, Celebration, GetReady, PromiseStep, Reasons, StaySafe, Tonight } from './day7-steps';
 import { Diary } from './diary-step';
@@ -25,6 +25,7 @@ import type { StepProps } from './types';
 const STEP_COMPONENTS: Record<StepKind, ComponentType<StepProps>> = {
   welcome: Welcome,
   products: Products,
+  beforeVaped: BeforeVaped,
   smoking: Smoking,
   medicines: Medicines,
   safety: Safety,
@@ -71,13 +72,13 @@ export function LessonRunner({ day }: { day: ProgramDay }) {
     const state = getState();
     const saved = resumeIndex(day, state.program.stepReached[day], state.slipRedo);
     // A partial restore may contain a valid step number without the preceding answers.
-    // Day 0 steps: 0 welcome, 1 products, 2 smoking, 3 safety, 4 mood, 5 result, ...
+    // Day 0 steps: 0 welcome, 1 products, 2 before you vaped, 3 smoking, 4 safety, 5 mood, 6 result, ...
     if (day === 0 && saved >= 2) {
       if (!state.products?.length) return 1;
       const answers = state.smoking?.answers;
-      if (saved >= 3 && (!Array.isArray(answers) || answers.length !== 3 ||
-          !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3))) return 2;
-      if (saved >= 4 && state.route !== 'safe' && state.route !== 'doctor') return 3;
+      if (saved >= 4 && (!Array.isArray(answers) || answers.length !== 3 ||
+          !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3))) return 3;
+      if (saved >= 5 && state.route !== 'safe' && state.route !== 'doctor') return 4;
     }
     return saved;
   });

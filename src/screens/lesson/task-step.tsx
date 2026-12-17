@@ -7,8 +7,9 @@ import { SourceLinks } from '@/components/copy-text';
 import { Reply, Segmented } from '@/components/controls';
 import { StepLayout } from '@/components/step-layout';
 import { Title, Txt } from '@/components/text';
-import { exercises } from '@/content';
-import { sourcesOf, stripSources } from '@/logic/copy';
+import { day0, exercises } from '@/content';
+import { useTaskVars } from '@/hooks/use-script-vars';
+import { fillOrDrop, sourcesOf, stripSources, type Vars } from '@/logic/copy';
 import { useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { programState } from '@/store/derived';
@@ -17,13 +18,21 @@ import { spacing, useColors } from '@/theme';
 import type { StepProps } from './types';
 
 /** The task lines this user sees, in the order of the copy (pregnancy and product variants applied). */
-export function taskLines(task: exercises.DayTask, opts: { pregnant: boolean; doctor: boolean; vaper: boolean; shisha: boolean }) {
+export function taskLines(task: exercises.DayTask, opts: { pregnant: boolean; doctor: boolean; vaper: boolean; shisha: boolean; stopNow?: boolean }) {
   const title = opts.pregnant && task.titlePregnant ? task.titlePregnant : task.title;
   const text = opts.pregnant && task.textPregnant ? task.textPregnant : task.text;
   const extras = opts.pregnant
-    ? [task.linePregnant]
+    ? [task.linePregnant && opts.stopNow ? day0.forFlag(task.linePregnant, 'stop_now') : task.linePregnant]
     : [opts.vaper ? task.lineVapers : undefined, opts.shisha ? task.lineShisha : undefined, task.lineUnder];
   return { title, lines: [text, ...extras, opts.doctor ? task.line04b : undefined].filter((l): l is string => Boolean(l)) };
+}
+
+/**
+ * The task as it is shown: placeholders filled, and any sentence (or whole line) that
+ * still holds an unfilled [placeholder] left out, so a bracket never reaches the screen.
+ */
+export function filledTask(task: { title: string; lines: string[] }, vars: Vars) {
+  return { title: fillOrDrop(task.title, vars), lines: task.lines.map((l) => fillOrDrop(l, vars)).filter(Boolean) };
 }
 
 /** "Today in real life": shown on each day-complete screen (exercises.md). */
@@ -33,18 +42,26 @@ export function TaskCard({ day }: { day: number }) {
   const { pregnancy = 'none' } = useApp(programState);
   const route = useApp((s) => s.route);
   const products = useApp((s) => s.products ?? []);
+  const vars = useTaskVars();
   if (!task?.title) return null;
-  const { title, lines } = taskLines(task, {
-    pregnant: pregnancy !== 'none',
-    doctor: route === 'doctor',
-    vaper: products.includes('vapes') || products.includes('heated'),
-    shisha: products.includes('shisha'),
-  });
+  const { title, lines } = filledTask(
+    taskLines(task, {
+      pregnant: pregnancy !== 'none',
+      stopNow: pregnancy === 'stop_now',
+      doctor: route === 'doctor',
+      vaper: products.includes('vapes') || products.includes('heated'),
+      shisha: products.includes('shisha'),
+    }),
+    vars,
+  );
+  if (!title && lines.length === 0) return null;
   return (
     <Card tone="tint" style={{ gap: spacing.sm }}>
-      <Txt variant="heading" style={{ color: c.onPrimaryTint }}>
-        {title}
-      </Txt>
+      {title ? (
+        <Txt variant="heading" style={{ color: c.onPrimaryTint }}>
+          {title}
+        </Txt>
+      ) : null}
       {lines.map((l) => (
         <Txt key={l} variant="callout" style={{ color: c.onPrimaryTint }}>
           {stripSources(l)}
@@ -62,21 +79,23 @@ export function TaskCheckInStep({ day, onNext }: StepProps) {
   const { pregnancy = 'none' } = useApp(programState);
   const [pick, setPick] = useState<'yes' | 'partly' | 'notYet' | null>(null);
   const [done, setDone] = useState(false);
+  const vars = useTaskVars();
   const missing = !check?.taskTitle;
   useEffect(() => {
     if (missing) onNext();
   }, [missing, onNext]);
   if (missing) return null;
   const prev = exercises.tasks[day - 1];
-  const title = pregnancy !== 'none' && prev?.titlePregnant ? prev.titlePregnant : check.taskTitle;
-  const reply =
+  const title = fillOrDrop(pregnancy !== 'none' && prev?.titlePregnant ? prev.titlePregnant : check.taskTitle, vars);
+  const rawReply =
     pick === 'yes'
-      ? check.replies.yes
+      ? (pregnancy !== 'none' && check.replies.yesPregnant) || check.replies.yes
       : pick === 'partly'
-        ? check.replies.partly
+        ? (pregnancy !== 'none' && check.replies.partlyPregnant) || check.replies.partly
         : pick === 'notYet'
           ? (pregnancy !== 'none' && check.replies.notYetPregnant) || check.replies.notYet
           : null;
+  const reply = rawReply ? fillOrDrop(rawReply, vars) : null;
   const finish = (status: 'yes' | 'partly' | 'not_yet' | 'skipped') => {
     actions.setTask(day - 1, status);
     onNext();
@@ -95,9 +114,11 @@ export function TaskCheckInStep({ day, onNext }: StepProps) {
       }
     >
       <Title>{t.title}</Title>
-      <Card>
-        <Txt variant="heading">{title}</Txt>
-      </Card>
+      {title ? (
+        <Card>
+          <Txt variant="heading">{title}</Txt>
+        </Card>
+      ) : null}
       <Txt variant="heading">{t.question}</Txt>
       <Segmented
         options={[

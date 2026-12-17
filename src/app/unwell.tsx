@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
+import { Pressable } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { useColors } from '@/theme';
 import { Screen, TopBar } from '@/components/screen';
-import { Title } from '@/components/text';
+import { Title, Txt } from '@/components/text';
+import { stripSources } from '@/logic/copy';
 import { support } from '@/content';
 
 /**
@@ -26,7 +28,11 @@ export default function Unwell() {
       }
     >
       <Icon name="alert" color={c.sos} size={40} />
-      <Title>{e.question}</Title>
+      <Title>{stripSources(e.question)}</Title>
+      <Txt variant="body">{e.lineUnder}</Txt>
+      <Pressable accessibilityRole="link" onPress={() => router.replace('/emergency')} hitSlop={8} style={{ minHeight: 48, justifyContent: 'center' }}>
+        <Txt variant="bodyStrong" tone="primary">{e.linkUnder}</Txt>
+      </Pressable>
     </Screen>
   );
 }

@@ -12,6 +12,7 @@ import { currentRegion } from '@/config/countries';
 import { support } from '@/content';
 import { pending } from '@/content/app-strings';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
+import { isVapeOnly } from '@/logic/smoking';
 import { call } from '@/services/calls';
 import { useApp } from '@/store';
 import { spacing, useColors } from '@/theme';
@@ -24,6 +25,8 @@ export default function Emergency() {
   const region = currentRegion();
   const n = region.emergency;
   const contact = useApp((s) => s.contact);
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
+  const everSmoked = useApp((s) => s.everSmoked);
   const lastPuff = useApp((s) => s.freeSince);
   const date = lastPuff && Number.isFinite(new Date(lastPuff).valueOf()) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(lastPuff) : null;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -58,7 +61,7 @@ export default function Emergency() {
         )}
         <Card tone="sunk">
           <Txt variant="bodyLarge">
-            {date ? fill(E.tell, { 'date of last puff': date }) : E.tellNoDate}
+            {date ? fill(vapeOnly ? E.tellVapeOnly : E.tell, { 'date of last puff': date }) : E.tellNoDate}
           </Txt>
         </Card>
         <Txt accessibilityRole="header" variant="heading">
@@ -71,7 +74,7 @@ export default function Emergency() {
         <Bullets items={E.fit} variant="bodyLarge" />
         <SourceLinks tags={E.fit.flatMap(sourcesOf)} />
         <Txt variant="callout" tone="soft">
-          {stripSources(E.why)}
+          {stripSources(vapeOnly && everSmoked === 'never' ? E.whyVapeOnlyNeverSmoked : E.why)}
         </Txt>
         <Card tone="tint" style={{ gap: spacing.sm }}>
           <Txt accessibilityRole="header" variant="heading">{E.notEmergency.heading}</Txt>

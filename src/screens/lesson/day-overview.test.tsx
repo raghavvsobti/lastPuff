@@ -18,8 +18,10 @@ it('shows the next lesson and resumes from the saved step', async () => {
   mockDay = '0';
   setState({ program: { completedAt: {}, stepReached: { 0: 2 } } });
   await render(<LessonList />);
-  expect(screen.getByText('2 of 11 done')).toBeTruthy();
-  expect(screen.getByText('0.2 · Up next')).toBeTruthy();
+  expect(screen.getByText('2 of 12 done')).toBeTruthy();
+  expect(screen.getByText('3 · Up next')).toBeTruthy();
+  expect(screen.getByText('1 · Done')).toBeTruthy();
+  expect(screen.queryByText(/\d\.\d/)).toBeNull();
   await fireEvent.press(screen.getByText(app.homeProgram.keepGoing));
   expect(router.replace).toHaveBeenCalledWith('/lesson/0');
 });
@@ -28,7 +30,8 @@ it('has no start action for a blocked day', async () => {
   mockDay = '6';
   await render(<LessonList />);
   expect(screen.queryByText('Start Day 6')).toBeNull();
-  expect(screen.getByText('6.1 · Locked')).toBeTruthy();
+  expect(screen.getByText('2 · Locked')).toBeTruthy();
+  expect(screen.queryByText(/6\.\d/)).toBeNull();
 });
 
 it.each(['8', '0e2', '', 'NaN'])('redirects an invalid day path (%s)', async (raw) => {

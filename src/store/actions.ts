@@ -1,12 +1,12 @@
 /** State changes used by screens. Each one is a small, named update. */
-import { safetyRoute, smokingScore, type SmokingAnswers } from '@/logic/smoking';
+import { safetyRoute, smokingScore, type EverSmoked, type SmokingAnswers } from '@/logic/smoking';
 import { phq2Score } from '@/logic/safety';
 import type { CheckInAnswers } from '@/logic/checkin';
 import { redoDays6And7, type ProgramDay } from '@/logic/program';
 import { applySlip } from '@/logic/streak';
 import { localDateKey } from '@/logic/time';
 
-import { setState } from './index';
+import { getState, setState } from './index';
 import { programState } from './derived';
 import type { DiaryRecord, MedicinesAnswer, Numbers, TaskStatus } from './state';
 
@@ -16,6 +16,11 @@ export const actions = {
   },
   setProducts(products: string[]) {
     setState({ products });
+  },
+  /** 0.1c: "I still smoke now and then" also ticks Cigarettes, so the vape-only lines stop showing. */
+  setEverSmoked(everSmoked: EverSmoked) {
+    const products = getState().products ?? [];
+    setState({ everSmoked, products: everSmoked === 'both' && !products.includes('cigarettes') ? ['cigarettes', ...products] : products });
   },
   saveSmoking(answers: SmokingAnswers) {
     setState({ smoking: { answers, score: smokingScore(answers) } });
@@ -114,6 +119,10 @@ export const actions = {
   },
   markMilestoneSeen(day: number) {
     setState((s) => ({ milestonesSeen: [...new Set([...s.milestonesSeen, day])] }));
+  },
+  /** One more craving ridden out (SOS "Better", or an urge surf that ended lower). */
+  cravingRidden() {
+    setState((s) => ({ cravingsRidden: (s.cravingsRidden ?? 0) + 1 }));
   },
   bumpScriptPlays() {
     setState((s) => ({ scriptPlays: s.scriptPlays + 1 }));

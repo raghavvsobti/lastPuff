@@ -176,7 +176,7 @@ describe('2.2a The lies a craving tells', () => {
     const { Lies } = jest.requireActual('@/screens/lesson/day-steps') as typeof import('@/screens/lesson/day-steps');
     const { generated: g } = jest.requireActual('@/content') as typeof import('@/content');
     const L = g.cravingLies;
-    expect(L.items).toHaveLength(10);
+    expect(L.items).toHaveLength(17);
     await render(<Lies day={2} step={{ id: '2.2a', kind: 'lies', type: 'read', minutes: 3 }} onNext={jest.fn()} onExit={jest.fn()} />);
     expect(screen.getByText(L.title)).toBeTruthy();
     expect(screen.getByText(`"${L.items[0].says}"`)).toBeTruthy();

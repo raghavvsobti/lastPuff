@@ -1,6 +1,11 @@
 /**
  * The steps of each program day, in order. `type` drives the lesson list label
  * ("Video", "Read card", ...) and `minutes` the "about [minutes] min" estimate.
+ *
+ * Minutes are honest estimates, never padded to match a promise elsewhere in the copy:
+ * a video is its scene-table length rounded to the minute (tested against the copy),
+ * the diary with "Yesterday's task" is 2, a day-complete screen with its task card is 1,
+ * and reading or answering is about 1 minute per 150 words plus the taps.
  * Screen types that have no label of their own in the approved copy map to the
  * closest one (see docs/CONTENT.md, "Lesson list labels").
  */
@@ -10,6 +15,7 @@ import { skipsDiary } from '@/logic/safety';
 export type StepKind =
   | 'welcome'
   | 'products'
+  | 'beforeVaped'
   | 'smoking'
   | 'medicines'
   | 'safety'
@@ -56,6 +62,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
   0: [
     { id: '0.1', kind: 'welcome', type: 'read', minutes: 1 },
     { id: '0.1b', kind: 'products', type: 'writeIn', minutes: 1 },
+    { id: '0.1c', kind: 'beforeVaped', type: 'quiz', minutes: 1 },
     { id: '0.2', kind: 'smoking', type: 'quiz', minutes: 2 },
     { id: '0.3', kind: 'safety', type: 'quiz', minutes: 3 },
     { id: '0.3b', kind: 'mood', type: 'quiz', minutes: 1 },
@@ -82,7 +89,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
   ],
   3: [
     { id: '3.0', kind: 'diary', type: 'diary', minutes: 2 },
-    { id: '3.1', kind: 'video', type: 'video', minutes: 5, ref: 'body' },
+    { id: '3.1', kind: 'video', type: 'video', minutes: 4, ref: 'body' },
     { id: '3.2', kind: 'facts', type: 'facts', minutes: 2 },
     { id: '3.3', kind: 'worry', type: 'writeIn', minutes: 2 },
     { id: '3.4', kind: 'complete', type: 'complete', minutes: 1 },
@@ -103,7 +110,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
   ],
   6: [
     { id: '6.0', kind: 'diary', type: 'diary', minutes: 2 },
-    { id: '6.1', kind: 'video', type: 'video', minutes: 3, ref: 'wave' },
+    { id: '6.1', kind: 'video', type: 'video', minutes: 4, ref: 'wave' },
     { id: '6.2', kind: 'breathing', type: 'read', minutes: 2 },
     { id: '6.3', kind: 'cards', type: 'read', minutes: 2, ref: 'sleep' },
     { id: '6.3b', kind: 'cards', type: 'read', minutes: 2, ref: 'medicines' },
@@ -113,9 +120,9 @@ export const DAYS: Record<ProgramDay, Step[]> = {
   7: [
     { id: '7.0', kind: 'diary', type: 'diary', minutes: 2 },
     { id: '7.0', kind: 'beforeStart', type: 'quiz', minutes: 2 },
-    { id: '7.1', kind: 'getReady', type: 'read', minutes: 1 },
-    { id: '7.2', kind: 'reasons', type: 'read', minutes: 2 },
-    { id: '7.3', kind: 'video', type: 'video', minutes: 4, ref: 'lastPuff' },
+    { id: '7.1', kind: 'getReady', type: 'read', minutes: 2 },
+    { id: '7.2', kind: 'reasons', type: 'read', minutes: 1 },
+    { id: '7.3', kind: 'video', type: 'video', minutes: 6, ref: 'lastPuff' },
     { id: '7.4', kind: 'promise', type: 'writeIn', minutes: 3 },
     { id: '7.5', kind: 'video', type: 'video', minutes: 2, ref: 'yourScript' },
     { id: '7.6', kind: 'celebration', type: 'complete', minutes: 1 },

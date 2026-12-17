@@ -60,13 +60,17 @@ Craving scripts are parsed into segments with their pauses (`(pause)` = 2 s, `(p
 
 - **Continue buttons.** Some screens in the copy have no button after their reply (for example after "Saved. These are your reasons."). The app reuses the nearest approved label: "Next" (from 0.2) to move on, "Close" (0.7) to leave a day-complete screen, "Continue" (0.4a) after "Remind me later" on 0.4b, and "Done" after a tool.
 - **Lesson list labels.** The copy defines six step labels (Video, Read card, Quiz, Write-in, Fact cards, Day complete). Steps with other screen types use the closest one: calculator (4.1) is "Fact cards"; swipe practice (5.2), breathing (6.2), 7.1 and 7.2 are "Read card"; the numbers form, contact form, recorder (6.4) and the promise (7.4) are "Write-in"; 7.0 is "Quiz".
-- **Step minutes** (`src/screens/lesson/steps.ts`) are estimates that keep each day within 20 to 30 minutes; videos use their time labels.
+- **Step minutes** (`src/screens/lesson/steps.ts`) are honest estimates, never padded: a video is its scene-table length rounded to the minute (tested), the diary with "Yesterday's task" is 2, a day-complete screen is 1, reading is about 1 minute per 150 words. Totals today: Day 0 about 21 min, Days 1 to 7 between 10 and 20 min. The Welcome line "Each lesson takes 20 to 30 minutes" is longer than the built lessons and needs copy review.
 - **Minutes per use** (4.1): 5, 10, 15 and 20 minutes ("More than 15" counts as 20), as the copy's dev note says (team estimate).
 - **Money saved and cigarettes not smoked** use all smoke-free days so far (slips included), so savings never go backwards after a slip. "Days free" is the current run.
 - **Check-in "I feel unwell" link** shows on Days 8 to 14, i.e. days free 1 to 7.
 - **Coach check-ins** on Days 14, 30 and 90 are counted from the Day 7 promise (Day 14 = 7 days after it).
 - **Hard time card** on Home shows from 2 hours before the hardest time of day until that time.
-- **Healing timeline under a day.** The 20-minute and 8-hour wins count in hours of the current run ("In [hours] hours"). They never send a push.
+- **Healing timeline under a day.** A win 24 hours away or less counts in hours of the current run ("In [hours] hours"), on the timeline, Home and Progress. They never send a push.
+- **Countdowns never show 1.** The copy has only plural lines ("In [N] days", "In [hours] hours", "Next health win in [N] days."), so every countdown is rounded up to at least 2 (`pluralCount` in `src/logic/timeline.ts`). A singular line needs new copy.
+- **Task placeholders.** Task texts and check-in replies are filled with `fillOrDrop()` (`src/logic/copy.ts`): `[support name]` uses its "If empty" text "someone you trust" (no screen saves a support name yet), and a sentence whose placeholder has no value (`[place]`, `[morning thing]`) is left out ("hide the line").
+- **Lesson list numbers.** Steps show a running number (1, 2, 3...), not the internal screen ids.
+- **Tab labels on Android** use 10sp so "Community" fits five tabs on a narrow screen.
 - **Trigger scripts order.** Scripts matching the user's 1.2 triggers come first (`TRIGGER_FOR_SCRIPT`).
 - **Sleep reset.** The 3-bad-nights "Start sleep reset" button opens the Sleep help cards; the full O2 sleep reset is not built yet.
 - **Videos.** The lesson videos are rendered from the scene tables with an offline voice (`scripts/video/`, docs/VIDEOS.md). Replace them with produced videos when ready.

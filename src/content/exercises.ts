@@ -25,9 +25,10 @@ export const diary = {
     question: 'Did you smoke or vape since your last lesson?',
     yes: 'Yes',
     no: 'No',
-    replyNo: "Thanks for logging. A gap is fine. Keep things as they are this week. There's no need to cut down yet. Day 7 is your stop day.",
+    replyNo: 'Thanks for logging. You went without. Your body got through it. Want to stay stopped from now? Go ahead. Staying stopped is fine, and sooner is always fine. Nicotine withdrawal is not dangerous. [NHS] If you smoke or vape again this week, log it here. No blame.',
+    replyNoDoctor: 'Staying stopped? Tell your doctor or pharmacist this week. Some medicine doses need a check after you stop smoking. [NICE NG209]',
     replyNoPregnant:
-      'Thanks for logging. A day without smoking is the best step for you and your baby. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]',
+      'Thanks for logging. A day without smoking or vaping is the best step right now. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]',
     next: 'Next',
   },
   d2: {
@@ -35,10 +36,10 @@ export const diary = {
     chips: ['Cigarettes', 'Vape', 'Heated tobacco', 'Shisha', 'Midwakh or dokha', 'Other'],
     stepperLabel: 'How many times in all?',
     helper: 'Count each cigarette as one. Tap the picture to check the rest.',
-    picture: 'One time is one cigarette. Or one vape session, a few puffs in a row. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe.',
+    picture: 'One time is one cigarette. Or one vape pick-up: each time you pick it up and take a few puffs. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe.',
     more: 'More than 60',
     next: 'Next',
-    lineVapers: 'Lost count of your vape? Give your best guess. A guess is fine.',
+    lineVapers: 'A vape has no end, so count pick-ups. Each time you pick it up and puff is one. Lost count of your vape? Give your best guess. A guess is fine.',
   },
   d3: {
     title: 'When and where?',
@@ -46,12 +47,14 @@ export const diary = {
     whereLabel: 'Where were you most?',
     where: ['Home', 'Car', 'Work', 'Outside a café or restaurant', "A friend's home", 'Other'],
     withLabel: 'Who were you with most?',
+    lineVapers: "A vape goes where a cigarette doesn't: your bed, your desk, the sofa, with your phone in your hand. Pick the place where you picked it up most.",
     with: ['On my own', 'Partner', 'Friends', 'Family', 'People from work', 'Other'],
     next: 'Next',
   },
   d4: {
     title: 'How did you feel?',
     body: 'Think about your last cigarette or vape.',
+    bodyVapers: 'Think about the last time you picked up your vape after a gap.',
     slider1: 'Your stress right before it',
     slider2: 'Your stress 20 minutes after it',
     stressEnds: ['0 = calm', '10 = the most stressed'],
@@ -61,10 +64,10 @@ export const diary = {
     chips: ['Slept badly', 'Felt anxious', 'Felt low', 'Coughed a lot', 'Chest pain or trouble breathing', 'None of these'],
     save: 'Save',
     replyCalmer:
-      "Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. Nicotine eases the stress of needing nicotine. Between cigarettes, the stress climbs back. People who stop often feel less stress after a few weeks. [Taylor et al. 2014 BMJ]",
+      "Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. The nicotine ended a dip the last one made. [Parrott 1999] Before the next one, the stress climbs back. On average, people who stop feel less stress after a few weeks. [Taylor et al. 2014 BMJ]",
     replyNotCalmer:
-      "Saved. Your stress went from [slider 1] to [slider 2]. It didn't bring the calm you expected. Keep an eye on this. We come back to it.",
-    replyDefault: "Saved. Thanks for being honest. It's the hardest part of any log.",
+      'Saved. Your stress went from [slider 1] to [slider 2]. No calm from this one. Watch these two numbers each day. Your own log is the test.',
+    replyDefault: 'Saved. One more day in your log. A week of logs shows you your own pattern.',
   },
   d5: {
     title: "Let's check you're okay",
@@ -80,17 +83,18 @@ export const diary = {
     body: [
       'Your log shows more than your normal amount. Lots of people do this before a quit day. It feels like a last chance.',
       "Day 7 doesn't need extra cigarettes before it. Each extra cigarette adds harm to your body. [US Surgeon General 2014]",
-      "Please go back to your normal amount. You don't need to cut down. Day 7 is your stop day.",
+      "Please don't add extra. Your normal amount, or less, is fine. Day 7 is your stop day.",
     ],
+    lineVapeOnly: "Day 7 doesn't need extra puffs before it. Your normal amount is enough.",
     buttons: { clinic: 'Find a clinic near me', gotIt: 'Got it' },
   },
   d7: {
     title: 'How is your mood?',
-    body: "You've felt low on two logs in a row. Thank you for being honest about it. We'd like to check in.",
+    body: "You've felt low on two logs in a row. We'd like to check in.",
     question: "In the last two weeks, have you had thoughts you'd be better off dead, or of hurting yourself?",
     options: { yes: 'Yes', no: 'No', rather: "I'd rather not say" },
     replyNo:
-      'Thanks for telling us. Mood often gets better in the weeks after stopping smoking. If low mood stays for more than 2 weeks, please talk to a doctor. [Taylor et al. 2021 Cochrane]',
+      'Thanks for telling us. Mood often gets better in the weeks after stopping smoking. [Taylor et al. 2021 Cochrane] Feeling low now is not a sign of failing. If low mood stays for more than 2 weeks, please talk to a doctor.',
     replyRather: "It's okay. If dark thoughts come, help is here any time.",
     buttonHelp: 'See where to get help',
     next: 'Next',
@@ -126,7 +130,7 @@ export interface TaskCheckIn {
   /** The program day the check-in shows on (the day after the task). */
   day: number;
   taskTitle: string;
-  replies: { yes: string; partly: string; notYet: string; notYetPregnant?: string };
+  replies: { yes: string; partly: string; notYet: string; notYetPregnant?: string; yesPregnant?: string; partlyPregnant?: string };
 }
 
 const DAY_SECTIONS: Record<number, string> = {
@@ -174,6 +178,8 @@ function checkInOf(day: number): TaskCheckIn {
       partly: replyOf(c.bullets, 'Reply if "Partly"') ?? '',
       notYet: replyOf(c.bullets, 'Reply if "Not yet"') ?? '',
       notYetPregnant: replyOf(c.bullets, 'Reply if "Not yet", for users with the pregnancy flag'),
+      yesPregnant: replyOf(c.bullets, 'Reply if "Yes", for users with the pregnancy flag'),
+      partlyPregnant: replyOf(c.bullets, 'Reply if "Partly", for users with the pregnancy flag'),
     },
   };
 }
@@ -207,7 +213,7 @@ export const urgeSurfing = {
   },
   rateAgain: {
     title: 'How strong is it now?',
-    replyLower: 'It went from [before] to [after]. You rode it. Each wave you ride teaches your brain the urge passes.',
-    replySame: "Some waves take longer. It's okay. Let's do 4-7-8 breathing, then check again.",
+    replyLower: "It went from [before] to [after]. You rode it. The urge fell on its own. You didn't have to smoke to end it.",
+    replySame: "Some waves take longer. A strong one doesn't mean you're failing. Let's do 4-7-8 breathing, then check again.",
   },
 } as const;

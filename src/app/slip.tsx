@@ -14,7 +14,7 @@ import { useNow } from '@/hooks/use-now';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { SourceLinks } from '@/components/copy-text';
 import { totalFreeDays } from '@/logic/streak';
-import { getState } from '@/store';
+import { getState, useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { radius, spacing, useColors } from '@/theme';
 
@@ -32,6 +32,8 @@ export default function Slip() {
   const [whatSaved, setWhatSaved] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
   const now = useNow();
+  const hasMedicine = useApp((s) => s.medicines === 'using' || s.medicines === 'will_ask' || s.medicines === undefined);
+  const vaper = useApp((s) => Boolean(s.products?.includes('vapes')));
   const home = () => router.replace('/');
 
   if (step === 'thanks') {
@@ -42,6 +44,9 @@ export default function Slip() {
         </View>
         <Title>{S.thanks.title}</Title>
         <Txt variant="bodyLarge" tone="soft">{S.thanks.body}</Txt>
+        {hasMedicine ? <Reply text={stripSources(S.thanks.lineMedicine)} /> : null}
+        {vaper ? <Reply text={stripSources(S.thanks.lineVape)} /> : null}
+        <SourceLinks tags={[...(hasMedicine ? sourcesOf(S.thanks.lineMedicine) : []), ...(vaper ? sourcesOf(S.thanks.lineVape) : [])]} />
       </Screen>
     );
   }
@@ -135,9 +140,9 @@ export default function Slip() {
       <Screen key={step} topBar={<TopBar mode="none" />} footer={<Button title={S.counts.button} onPress={() => setStep('help')} />}>
         <Title>{S.counts.title}</Title>
         <Card tone="tint">
-          <Txt variant="label" style={{ color: c.onPrimaryTint }}>{S.counts.big1}</Txt>
-          <Txt variant="heading" style={{ color: c.onPrimaryTint }}>
-            {fill(S.counts.big2, { 'total free days': total })}
+          <Txt variant="heading" style={{ color: c.onPrimaryTint }}>{fill(S.counts.big1, { 'total free days': total })}</Txt>
+          <Txt variant="label" style={{ color: c.onPrimaryTint }}>
+            {S.counts.big2}
           </Txt>
         </Card>
         <Txt variant="bodyLarge">{S.counts.body}</Txt>
@@ -155,6 +160,7 @@ export default function Slip() {
         </>
       ) : (
         <View style={{ gap: spacing.sm }}>
+          <Txt variant="bodyStrong">{S.help.lineAbove}</Txt>
           <Button title={S.help.buttons.script} icon="play" onPress={() => router.replace('/script?kind=slip')} />
           <Button
             title={S.help.buttons.redo}

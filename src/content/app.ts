@@ -36,6 +36,12 @@ export const dayCards = table('App tabs and SOS > Home tab > Home, Days 0 to 7')
   freshStartLine: r['Day'] === '7' ? freshStart : undefined,
 }));
 
+/** Vape-only users (0.1b): a Day 1 title and a Day 3 line of their own. */
+export const dayCardsVapeOnly = {
+  title: { 1: 'Why do I vape?' } as Record<number, string>,
+  line: { 3: 'See what vaping does inside you, and what is known so far.' } as Record<number, string>,
+};
+
 export const lessonList = {
   progress: '[done] of [total] done',
   types: {
@@ -55,7 +61,7 @@ export const homeAfter = {
   checkIn: 'Daily check-in. 30 seconds.',
   checkInButton: 'Start',
   checkInDone: 'Checked in today. See you tomorrow.',
-  hardTime: 'Your hard time of day is coming. Got cold water and gum ready? Your script is one tap away.',
+  hardTime: 'Your hard time of day is close. Your plan: [my plan]. Your script is one tap away.',
   health: 'Next health win in [N] days.',
   healthButton: 'See all',
   sos: 'SOS',
@@ -72,7 +78,7 @@ export const sos = {
   better: 'Better',
   stillStrong: 'Still strong',
   surfIt: 'Surf it',
-  afterBetter: 'Well done. You rode the wave.',
+  afterBetter: 'The wave is falling. You did not smoke or vape to end it.',
   close: 'Close',
   afterStrong: "Let's breathe together.",
   planLine: 'Your plan for [trigger 1]: [trigger plan 1]',
@@ -80,7 +86,7 @@ export const sos = {
   pickTrigger: 'Pick a trigger script',
   talk: {
     title: 'Talk to someone now',
-    body: 'Saying a craving out loud to someone often helps it pass.',
+    body: 'Say the craving out loud to someone. It often helps the craving pass.',
     buddy: 'Text my buddy',
     coach: 'Message my coach',
     contact: 'Call [contact name]',
@@ -98,7 +104,7 @@ export const community = {
     meta: '[first name or initial] · [days] days free',
     helped: 'This helped me ([count])',
     report: 'Report this story',
-    reportReply: 'Thanks. Our team will look at it today.',
+    reportReply: 'Reported. Our team will look at it.',
     empty: 'No stories yet. Check back soon.',
   },
   buddy: {
@@ -153,7 +159,7 @@ export const profile = {
     badges: { label: 'Badges', line: '[earned] of 13 earned', action: 'Open' },
     medicines: { label: 'Quit medicines', line: 'Patches, gum, sprays and tablets which help.', action: 'Open' },
     clinic: { label: 'Find a clinic near me', line: 'Help to stop smoking', action: 'Open' },
-    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing or a fit? Tap here.', action: 'Open' },
+    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here.', action: 'Open' },
     sister: { label: 'Also quitting alcohol?', line: 'Try LastSip, our sister app.', action: 'Open' },
     privacy: { label: 'Privacy policy', line: 'Read how we keep your data safe.', action: 'Open' },
     delete: { label: 'Delete my data', line: 'Removes everything you told us.', action: 'Open' },
@@ -169,8 +175,8 @@ export const profile = {
 } as const;
 
 export const clinicList = {
-  title: 'Get help to stop smoking',
-  top: 'Here are places near you which help people stop smoking. Many helplines are free to call.',
+  title: 'Get help to stop smoking or vaping',
+  top: 'Here are places near you which help people stop. Many helplines are free to call. You vape? Ask if they help with vaping when you call.',
   row: '[name] · [Clinic or Helpline] · [distance or "Phone"]',
   kinds: { clinic: 'Clinic', helpline: 'Helpline' },
   phone: 'Phone',

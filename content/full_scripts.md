@@ -10,12 +10,15 @@ LastPuff is a 7-day quit-smoking and quit-vaping app. It is the sister app of La
 - **Voice speed.** About 130 spoken words per minute. "(pause 2s)" means 2 seconds of silence. Pauses are counted in the scene time.
 - **What counts as one use (all countries):** One cigarette is one use. For a vape or heated tobacco, one use is each time you pick it up for a few puffs. One shisha session is one use. One filled midwakh pipe is one use.
 - **Products.** Screen 0.1b stores the products the user ticks as `products`. Lines labelled "Line for vapers", "Line for shisha" or "Line for midwakh" show only to users who ticked this product. Users who use more than one product, like cigarettes and a vape, stop all of them on Day 7.
+- **Vape-only users.** A user is vape-only when "Vapes or e-cigarettes" is the only product ticked on 0.1b. A field labelled "Line for vape-only users" replaces the line directly above it for these users. A field labelled "Extra line for vape-only users" is added after the line directly above it. Many health facts in this file come from studies of people who smoke. Where a fact is about smoke, the copy says "smoke" or "smoking", so the line stays true for a vape-only reader.
 - **Sharing.** Above every share button, show: "This card goes to whoever you share it with. Your name and smoking stay private." Share cards carry no app name by default. A tick box under the card reads: "Add the LastPuff name to this card." It is unticked every time.
 - **Private notifications.** In Profile, "Private notifications" is On by default. When On, the lock screen shows only the private text of each push (see "Push notifications"). The full text shows only when the user opens the alert in LastPuff.
-- **Sources.** Every health fact needs a source: WHO (including IARC), NHS, NICE, NIH (including NIDA and NCI), CDC, the US Surgeon General, a Cochrane review, a national clinical guideline, or a peer-reviewed study.
-- **Vaping.** Vaping is far less harmful than smoking for adults who switch completely, but it is not harmless, and nicotine is addictive [NHS]. The goal of LastPuff is freedom from nicotine in every form. Quit medicines, including nicotine replacement, are a short-term help on the way there.
-- **Withdrawal is not dangerous.** Nicotine withdrawal never needs detox. Copy never says or suggests stopping nicotine is risky.
+- **Sources.** Every health fact needs a source: WHO (including IARC), NHS, NICE, MHRA, NIH (including NIDA and NCI), CDC, the US Surgeon General, a Cochrane review, a national clinical guideline, or a peer-reviewed study.
+- **Vaping.** Vaping is far less harmful than smoking for adults who switch completely, but it is not harmless, and nicotine is addictive [NHS]. Copy never overstates the harm of vaping. The identity LastPuff builds is "I don't smoke or vape". Smoke and the habit are the villain. Quit medicines, including nicotine replacement, are help, and users take the full course.
+- **Withdrawal is not dangerous.** Nicotine withdrawal never needs detox. Copy never says or suggests stopping nicotine is risky. Copy also never says stopping is "safe for everyone". Two groups need a prompt check alongside stopping: users on daily medicines which smoke affects (see the Question 3 and Question 5 lines on 0.4b), and users with the stop-now flag.
 - **Pregnancy flag.** Users who answer "Yes" to safety Question 1 have the pregnancy flag. See "Pregnancy flag" under screen 0.4b for every rule.
+- **Stop-now flag.** Users who answer "Yes" to safety Question 2 have the stop-now flag. They are never told to keep smoking. See "Stop-now flag" under screen 0.4b for every rule.
+- **Today's truth.** Each day has one line labelled "Today's truth", right under the day's goal. Show it as the first card of the day and again on the day-complete screen under the badge.
 - **Medical sign-off.** Every line marked with a source tag needs the medical advisor's check before launch. A list of facts to check is at the end of this file.
 - **Day opening rule.** The next day opens 12 hours after the last day is done.
 - **Emergency number.** Where the app has no number for the user's country, [local emergency number] is 998.
@@ -34,7 +37,7 @@ Screen type: Form (first screen after install)
 
 **Button:** Next
 
-**Reply if under 18:** "Sorry, LastPuff is for adults 18 and over. Worried about smoking or vaping? Please talk to a doctor, a school nurse or an adult you trust."
+**Reply if under 18:** "Sorry, LastPuff is for adults 18 and over. Worried about smoking or vaping? You are not in trouble. Please talk to a doctor, a pharmacist, a school nurse or an adult you trust. They have help for people your age."
 
 **Button:** Close
 
@@ -69,17 +72,19 @@ Screen type: Read card
 
 **Body:**
 
-You want to stop smoking or vaping. It takes courage.
+You want to stop smoking or vaping. You are in the right place.
 
-Here is how this works. You do one short lesson a day for 7 days. Each lesson takes 20 to 30 minutes.
+Here is how this works. You do one short lesson a day for 7 days. Each lesson takes 10 to 20 minutes.
 
-You do not have to stop today. You do not have to change how you smoke or vape before Day 7. No need to smoke more, either. Keep it as it is.
+You do not have to stop today. Why wait until Day 7? You use 6 days to check the facts and set up your tools. Then you stop with a plan, not on a whim. Until then, smoke or vape as you do now. No need to smoke more, either.
 
-Each day, we look at one thing people believe about nicotine. Then we check if it is true.
+Want to stop sooner? Do it. Stop today and keep doing one lesson a day. The lessons help you stay stopped.
 
-On Day 7, you have one last cigarette or one last vape. After this, you are a non-smoker.
+Don't take our word for anything. Each day, we look at one thing people believe about nicotine. Then you check it against your own next cigarette or vape.
 
-If you're pregnant, trying to get pregnant or breastfeeding, we'll ask about it in a moment. Then we help you plan the safest way to stop.
+On Day 7, you have one last cigarette or one last vape. From then on, you don't smoke or vape. And you give up nothing you need.
+
+Next, we ask about your health. Some people are safest stopping today, not on Day 7. This includes people who are pregnant, trying to get pregnant or breastfeeding, and people with a heart problem. We help you plan it.
 
 First, a few quick questions.
 
@@ -109,17 +114,39 @@ Screen type: Write-in (tick boxes)
 
 **Button:** Next
 
-**Reply if only "None of these":** "It looks like you don't smoke or vape right now. Great. LastPuff is for people who want to stop. Tap below if you want to help someone else."
+**Reply if only "None of these":** "You don't smoke or vape right now. LastPuff is built for people who want to stop. Are you here for someone you care about? Send them LastPuff with the button below. Then be patient and kind. People stop when they feel ready, and a friend who does not nag makes it easier. Did you stop a short time ago? Go back and tick what you used. The lessons and the craving tools open for you."
 
 **Button after "None of these":** Share LastPuff
 
-Dev note: store the ticks as `products`. "None of these" clears the other ticks. Lines labelled "Line for vapers" show when "Vapes or e-cigarettes" or "Heated tobacco (like IQOS)" is ticked. Lines labelled "Line for shisha" show when "Shisha" is ticked. Lines labelled "Line for midwakh" show when "Midwakh or dokha" is ticked.
+Dev note: store the ticks as `products`. "None of these" clears the other ticks. Lines labelled "Line for vapers" show when "Vapes or e-cigarettes" or "Heated tobacco (like IQOS)" is ticked. Lines labelled "Line for shisha" show when "Shisha" is ticked. Lines labelled "Line for midwakh" show when "Midwakh or dokha" is ticked. Lines labelled "Line for vape-only users" or "Extra line for vape-only users" show when "Vapes or e-cigarettes" is the only tick.
+
+## 0.1c Before you vaped
+
+Shown only when "Vapes or e-cigarettes" is the only tick on 0.1b.
+
+Screen type: Quiz (one question)
+
+**Title:** Before you vaped
+
+**Question:** Did you smoke before you vaped?
+
+**Answer options:** Yes, I switched / No, I never smoked / I still smoke now and then
+
+**Reply after "Yes, I switched":** "You already stopped smoking. A vape is far less harmful than a cigarette [NHS]. This week is the next step. The NHS says: only stop vaping when you feel sure you won't smoke [NHS]. One rule for the hard days: never go back to cigarettes to get off the vape. Going back to a vape is much better than starting to smoke again [NHS]."
+
+**Reply after "No, I never smoked":** "Then this week is about one thing: the pull of nicotine. The NHS says people who don't smoke should never vape [NHS]. This week takes you back to where you started."
+
+**Reply after "I still smoke now and then":** "Then you use both, and we tick Cigarettes for you. On Day 7, you stop both."
+
+**Button:** Next
+
+Dev note: store the answer as `everSmoked` (`switched`, `never`, `both`). "I still smoke now and then" adds "Cigarettes" to `products`, so the vape-only lines stop showing.
 
 ## 0.2 Your smoking
 
 Screen type: Quiz (one question per screen)
 
-**Intro text:** Three quick questions. Doctors use the first two to see how strong the pull of nicotine is [Heatherton 1989]. There are no wrong answers. Be honest. Only you see this.
+**Intro text:** Three quick questions. Doctors use the first two to see how strong the pull of nicotine is [Heatherton 1989]. There are no wrong answers. Only you see this.
 
 **Question 1:** How soon after you wake up do you have your first cigarette, vape or other nicotine?
 
@@ -146,11 +173,13 @@ Helper text: Count each cigarette as one. For a vape, count each time you pick i
 
 **Reply after question 3:**
 
-- Score 0 to 2: "Thank you. The pull of nicotine on your body is on the low side. Stopping now keeps it low. Let's go on."
-- Score 3 to 4: "Thank you for being honest. Your body is used to nicotine. Cravings in the first weeks are normal for you, and they pass. A quit medicine helps a lot [Cochrane 2023]. We show you the options in a moment."
-- Score 5 to 6: "Thank you for being honest. Your answers show a strong pull toward nicotine. This is not a judgement. It tells us your body is used to a lot of nicotine. For you, a quit medicine matters most. The best ones about double your chance of stopping for good [Cochrane 2023]. We show you the options in a moment."
+- Score 0 to 2: "Your answers point to a lighter pull from nicotine. Stopping is still hard for many people with a light pull. A quit medicine helps you too [NICE NG209]. We show you the options in a moment."
+- Score 3 to 4: "Your body is used to nicotine. So expect cravings in the first weeks. They pass. A quit medicine makes them easier to handle [Cochrane 2023]. We show you the options in a moment."
+- Score 5 to 6: "Your answers show a strong pull toward nicotine. This is not a judgement. It tells us your body is used to a lot of nicotine. For you, a quit medicine matters most. The best ones about double your chance of stopping for good [Cochrane 2023]. A strong pull does not mean you fail. People with a pull like yours stop for good every day. We show you the options in a moment."
 
-**Extra line when Question 3 is "2 to 4 times" or "5 or more":** You have tried before. Every try teaches you something. Many people try a few times before they stop for good [CDC].
+**Extra line when Question 1 is "Within 5 minutes":** You reach for nicotine within 5 minutes of waking. Doctors read this one answer as a sign of a strong pull [Heatherton 1989]. It is not a judgement. The night is your longest gap without nicotine, so the pull is strongest when you wake. A quit medicine helps most with this. Please ask about one this week.
+
+**Extra line when Question 3 is "2 to 4 times" or "5 or more":** You have tried before. So you know more than a first-timer. Here is a fact most people never hear. Of 100 people who stop with no help, only 3 to 5 are still stopped 6 to 12 months later [Hughes 2004]. A try with no help is the hard road. It says nothing bad about you. And here is the other half. In the US, nearly 2 in 3 adults who ever smoked have stopped [CDC]. This time you have a plan, tools and the choice of a quit medicine.
 
 Score: Question 1 plus Question 2. Each answer scores 0, 1, 2 or 3 in the order shown. Bands 0 to 2, 3 to 4, 5 to 6. These two questions are the Heaviness of Smoking Index [Heatherton 1989]. Question 3 is not scored. The band changes the reply only. The score never blocks the app. Store the three answers as the 3-number answer tuple. Medical advisor signs off.
 
@@ -160,7 +189,7 @@ Score: Question 1 plus Question 2. Each answer scores 0, 1, 2 or 3 in the order 
 
 Screen type: Quiz (yes or no, one question per screen)
 
-**Intro text:** Now 6 yes or no questions. Stopping nicotine is safe for everyone. These questions tell us when a doctor or pharmacist should help you plan, and which quit medicines suit you. Please answer honestly.
+**Intro text:** Now 6 yes or no questions. Stopping is the best step for your health. A few people need a doctor or pharmacist to check a medicine or a plan first. These questions find them. Please answer honestly.
 
 **Question 1:** Are you pregnant, trying to get pregnant, or breastfeeding?
 
@@ -176,9 +205,9 @@ Screen type: Quiz (yes or no, one question per screen)
 
 **Answer options (every question):** Yes / No
 
-**Reply after "Yes":** "Thank you for telling us. This helps us give you the right advice."
+**Reply after "Yes":** "Noted. This helps us give you the right advice."
 
-**Reply after "No":** "Thanks. Next question."
+**Reply after "No":** "Next question."
 
 **Button after question 6:** Next
 
@@ -186,19 +215,19 @@ Screen type: Quiz (yes or no, one question per screen)
 
 Screen type: Quiz (one question per screen)
 
-**Intro text:** Two quick questions about your mood. Think about the last 2 weeks.
+**Intro text:** Two quick questions about your mood. We ask everyone. Mood and smoking are linked, and many people feel better some weeks after they stop smoking [Cochrane 2021]. Think about the last 2 weeks.
 
-**Question 1:** In the last 2 weeks, how often have you had little interest or joy in doing things?
+**Question 1:** In the last 2 weeks, how often have you had little interest or pleasure in doing things?
 
-**Question 2:** In the last 2 weeks, how often have you felt down, sad or hopeless?
+**Question 2:** In the last 2 weeks, how often have you felt down, depressed or hopeless?
 
-**Answer options (both questions):** Not at all / On some days / On more than half the days / Nearly every day
+**Answer options (both questions):** Not at all / Several days / More than half the days / Nearly every day
 
 **Link under every question:** Thoughts of hurting yourself? Get support now
 
 Dev note: the link opens the crisis card (see Emergency screen).
 
-**Button after question 2:** See my result
+**Button after question 2:** Next
 
 Dev note: these are the two PHQ-2 questions [Kroenke 2003]. Score each answer 0, 1, 2 or 3 in the order shown. A total of 3 or more shows the mood card below. A lower total goes straight to 0.4a or 0.4b. The mood score does not change the 0.4a or 0.4b routing.
 
@@ -210,13 +239,13 @@ Screen type: Read card
 
 **Body:**
 
-Thank you for answering. Your answers show your mood has been low for a while.
+Your answers point to low mood in the last 2 weeks. This is a quick check, not a diagnosis.
 
 Many people feel this way. It is not your fault, and it is not a weakness.
 
 Please talk to a doctor about your mood. Low mood has good treatments [NHS]. You don't have to wait until you stop smoking to get help.
 
-Here is some good news. Stopping smoking does not make mood worse over time. Many people feel less anxious and less low after they stop [Cochrane 2021].
+Here is some good news. On average, mood gets better after people stop smoking, not worse [Cochrane 2021]. If yours gets worse after you stop, tell a doctor soon.
 
 Keep going with LastPuff as well. The two go well together.
 
@@ -240,7 +269,7 @@ Screen type: Read card
 
 Your answers show you are able to follow this program at home.
 
-Stopping nicotine is safe. Withdrawal is not dangerous. In the first weeks, you might have cravings, feel grumpy, sleep badly or feel hungry. These are normal, and they pass [NHS].
+Stopping is the best step for your health. Withdrawal is how your body feels while it gets used to no nicotine. It is not dangerous. In the first weeks, you might have cravings, feel grumpy, sleep badly or feel hungry. These are normal, and they pass [NHS].
 
 Do one lesson a day. Next, and again on Day 6, we show you the medicines which make stopping easier.
 
@@ -258,37 +287,47 @@ Screen type: Read card with 3 buttons
 
 **Top line for `pregnant`:** You're pregnant, trying to get pregnant or breastfeeding, so the safest choice is to stop smoking and vaping now. You don't need a last puff. Please tell your midwife or doctor this week. They help you stop. Nicotine replacement, like a patch or gum, is an option with their advice [NHS].
 
-**Extra line at the top when Question 2 is "Yes":** Stopping smoking is one of the best things you do for your heart [NHS]. Ask your doctor which quit medicine is right for you.
+**Extra line for `pregnant` when "Vapes or e-cigarettes" is ticked:** Do you vape to stay off cigarettes? Then please don't go back to smoking. A vape is much safer than smoking [NHS]. Tell your midwife or doctor this week. They help you move to a patch or gum.
 
-**Extra line at the top when Question 3 is "Yes":** Stopping smoking is safe for you, and many people feel calmer after they stop [Cochrane 2021]. Please tell your doctor before you stop. Smoke changes how some mental health medicines work, so your dose might need a check [Kroon 2007].
+**Extra line at the top when Question 2 is "Yes":** You told us about your heart, or a recent heart attack or stroke. So the safest choice is to stop smoking and vaping now, not on Day 7. You don't need a last puff. For people with heart disease, stopping smoking cuts the risk of another heart attack or a stroke by about a third [Cochrane 2022]. Please tell your doctor or pharmacist this week. Nicotine replacement carries far less risk than smoking [NICE NG209]. Ask which quit medicine is right for you.
+
+**Extra line for `stop_now` when "Vapes or e-cigarettes" is ticked:** Do you vape to stay off cigarettes? Then please don't go back to smoking. A vape is far less harmful than smoking [NHS]. Tell your doctor or pharmacist this week. They help you plan the next step.
+
+**Extra line at the top when Question 3 is "Yes":** Stopping smoking is good for your mind as well as your body. On average, people feel less anxious and less low some weeks after they stop [Cochrane 2021]. Smoke changes how some mental health medicines work. Clozapine and olanzapine are two examples. When the smoke stops, the dose often needs to come down [MHRA 2009]. So tell your doctor or mental health team before Day 7, and again within a week of stopping. Do not change the dose on your own. Ask about quit medicines too.
 
 **Extra line at the top when Question 4 is "Yes":** Some quit medicines are not right for people who have had a fit [NHS]. Ask your doctor or pharmacist which one is safe for you.
 
-**Extra line at the top when Question 5 is "Yes":** Smoke changes how your body handles some medicines. When you stop, the level of some medicines in your blood goes up [Kroon 2007]. Ask your doctor or pharmacist to check yours.
+**Extra line at the top when Question 5 is "Yes":** Smoke makes your body clear some medicines faster. Clozapine, olanzapine, theophylline and warfarin are examples [MHRA 2009] [NICE NG209]. After you stop smoking, the level of these medicines in your blood rises over about a week [MHRA 2009]. So tell your doctor or pharmacist before Day 7, and again within a week of stopping. They check your dose. Do not change the dose on your own. This effect comes from tobacco smoke, not from nicotine. It is not expected with a patch, gum or a vape [UKMi 2020]. Much more sleepy or dizzy after you stop? Get medical help the same day.
 
-**Extra line at the top when Question 6 is "Yes":** Tell your doctor about every drug you use, so they help you plan. If you mix tobacco with cannabis, stopping tobacco is a good moment to stop both.
+**Line for vape-only users:** You take medicine every day, so tell your doctor or pharmacist you plan to stop vaping. The warning about medicine levels is about tobacco smoke. A vape is not expected to cause this effect [UKMi 2020]. Ask them to be sure.
+
+**Extra line at the top when Question 6 is "Yes":** Tell your doctor about every drug you use, so they help you plan. A joint with tobacco in it counts as smoking, so it stops on Day 7 too. If you mix tobacco with cannabis, stopping tobacco is a good moment to stop both.
 
 **Body, for every route except `pregnant`:**
 
 Your answers show a doctor or pharmacist should help you plan. This is not your fault.
 
-Stopping nicotine is safe for you. Withdrawal is not dangerous [NHS]. A doctor or pharmacist helps you pick the right quit medicine and checks your other medicines.
+Stopping is the best step for you. Withdrawal is not dangerous [NHS]. A doctor or pharmacist helps you pick the right quit medicine and checks your other medicines.
 
 **Body for `pregnant` (replaces the body above):**
 
-Smoking while pregnant harms you and your baby. It raises the risk of miscarriage, early birth and a baby born too small [NHS].
+Smoke harms a baby before birth and after it. In pregnancy, smoking raises the risk of stillbirth, early birth, a baby born too small and cot death [NHS]. After the birth, smoke near a baby still harms the baby. There is no safe level of second-hand smoke [US Surgeon General 2006].
 
-Stopping at any point helps. The sooner you stop, the better [NHS].
+Trying for a baby? Stop now, and your pregnancy starts with no smoke in it. Stopping at any point helps. The sooner you stop, the better [NHS].
 
 **Then, for every route:**
 
 Here is your plan:
 
 1. Do Days 1 to 6 now. Keep smoking or vaping as you do now, if you want.
-2. Talk to a doctor or pharmacist before Day 7. Tell them you plan to stop. Ask about quit medicines.
+2. Talk to a doctor or pharmacist before Day 7. Tell them your stop day. Ask about quit medicines.
 3. Follow their plan, not ours, if the two are different.
 
 **Plan step 1 for `pregnant` (replaces step 1):** Stop smoking and vaping now. Keep doing one lesson a day. The lessons help you stay stopped.
+
+**Plan step 1 for `stop_now` (replaces step 1):** Stop smoking and vaping now. Keep doing one lesson a day. The lessons help you stay stopped.
+
+**Plan step 2 for `stop_now` (replaces step 2):** Talk to a doctor or pharmacist this week. Tell them you have stopped, or the day you plan to stop. Ask about quit medicines.
 
 **Line under the plan:** Day 7 opens for you as normal. Stopping is the safest step you take.
 
@@ -300,26 +339,37 @@ Here is your plan:
 
 **After "Find a clinic near me":** Opens the clinic and helpline list for the user's country (see "Profile tab"). Top line: "Here are places near you which help people stop smoking. Many helplines are free to call."
 
-**After "I have talked to a doctor or pharmacist":** "Great. Follow their plan. If they gave you a quit medicine, take it exactly as they told you."
+**After "I have talked to a doctor or pharmacist":** "Follow their plan. If they gave you a quit medicine, take it exactly as they told you, for the full course."
 
 **Button after "I have talked to a doctor or pharmacist":** Continue
 
-**After "Remind me later":** "No problem. We'll remind you in 3 days. Every lesson stays open for you."
+**After "Remind me later":** "Okay. We'll remind you in 3 days. Every lesson stays open for you."
 
-**After "Remind me later" for `pregnant`:** "No problem. We'll remind you tomorrow. Every lesson stays open for you."
+**After "Remind me later" for `pregnant`:** "Okay. We'll remind you tomorrow. Every lesson stays open for you."
+
+**After "Remind me later" for `stop_now`:** "Okay. We'll remind you tomorrow. Every lesson stays open for you."
 
 Dev note: push text for the reminder is under "Doctor reminder" in Push notifications. 0.4b never locks any day.
 
 ### Pregnancy flag (safety Question 1 = "Yes")
 
-One flag: `pregnant`. It covers pregnancy, trying to get pregnant and breastfeeding.
+One flag: `pregnant`. It covers pregnancy, trying to get pregnant and breastfeeding. Every line for this flag is written to be true for all three groups. No line says "you're pregnant" as a fact.
 
 1. The 0.4b top line is the `pregnant` top line above, and the body and plan step 1 use the `pregnant` versions.
-2. Every "keep smoking as normal", "keep smoking or vaping as you do now" and "no need to stop yet" line is replaced by the pregnancy line: "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]." This covers screen 1.1 scene 2, screen 1.3 card 2 and the exercise lines in exercises.md.
+2. Every "keep smoking as normal", "keep smoking or vaping as you do now" and "no need to stop yet" line is replaced by the pregnancy line: "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]." This covers screen 0.1, screen 1.1 scene 2, screen 1.3 card 2 and the exercise lines in exercises.md.
 3. Screen 1.1 scene 2 plays the variant voice-over: "Welcome to Day 1. Today, your only job is to watch, and to be honest with yourself."
 4. Day 7 always uses the no-smoke version of 7.1 and 7.3. "Do it with a last puff" never shows. 7.0 Questions 1 and 3 do not show.
 5. Screen 0.4c and screen 6.3b show the pregnancy line about medicines.
 6. The Day 6 task-card item about keeping one cigarette or vape for Day 7 is hidden, and the 6.5 message uses the no-smoke line.
+
+### Stop-now flag (safety Question 2 = "Yes")
+
+One flag: `stop_now`. It covers heart disease, and a heart attack or a stroke in the last 3 months. A user with this flag is never told to keep smoking or vaping.
+
+1. The 0.4b top line for Question 2 shows first, and plan steps 1 and 2 use the `stop_now` versions.
+2. Every "keep smoking as normal", "keep smoking or vaping as you do now" and "no need to stop yet" line is replaced by the stop-now line: "You told us about your heart or a stroke. So please don't smoke or vape. If you find it hard, tell your doctor or pharmacist this week. Nicotine replacement carries far less risk than smoking [NICE NG209]." This covers screen 0.1, screen 1.1 scene 2, screen 1.3 card 2 and the exercise lines in exercises.md.
+3. Rules 3, 4 and 6 of the pregnancy flag apply to this flag too.
+4. A user with both flags sees the pregnancy lines.
 
 ## 0.4c Medicines double your chances
 
@@ -329,35 +379,43 @@ Screen type: Read card with 3 buttons
 
 **Title:** Medicines double your chances
 
+**Line for vape-only users:** Medicines help here too
+
 **Body:**
 
-Willpower is not the only way to stop. Quit medicines ease cravings and help you stay stopped.
+Stopping has two parts. One part is in your head: the belief nicotine gives you something. The lessons deal with this part. The other part is in your body, which is used to nicotine. Quit medicines ease this part while it settles.
 
 Here are the main ones:
 
-- Nicotine replacement: a patch, gum, lozenge or mouth spray. It gives you a little nicotine without the smoke. You lower the dose over a few weeks, then stop [NHS].
-- Varenicline: a tablet from a doctor. It eases cravings and makes smoking feel less rewarding [NHS].
+- Nicotine replacement: a patch, gum, lozenge or mouth spray. It gives you nicotine without the smoke. Use enough to stop the cravings, and use it for at least 12 weeks [NHS]. Lower the dose near the end, as the leaflet says.
+- Varenicline: a tablet from a doctor. It eases cravings and makes smoking feel less rewarding [NHS]. You start it 1 to 2 weeks before your stop day [NICE NG209].
 - Cytisine: a tablet made from a plant. It works in a similar way to varenicline [Cochrane 2023]. It is not sold in every country.
+
+Some doctors also offer bupropion, a tablet. It helps fewer people than varenicline or cytisine [NICE NG209].
 
 The best ones about double your chance of stopping for good, compared with no medicine [Cochrane 2023]. A patch plus a fast one, like gum or spray, works better than one kind alone [Cochrane 2019].
 
+**Extra line for vape-only users:** Most of this research is from people who smoke. The research on stopping vaping is newer and smaller. Want to stop vaping in one step? The NHS says to ask a pharmacist about nicotine replacement [NHS].
+
+Tried a patch before and went back to smoking? A patch alone is slow. Add a fast one, like gum or spray, for the sudden cravings [Cochrane 2019]. And take the full course, even when you feel fine [NHS].
+
 With medicine and help from a stop smoking service, you are up to 3 times more likely to stop [NHS].
 
-Ask a doctor or pharmacist which one suits you.
+Ask a doctor or pharmacist this week which one suits you. Some tablets need to start before your stop day.
 
-**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So varenicline and cytisine are not for you. Nicotine replacement is an option with your midwife's or doctor's advice [NHS].
+**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So varenicline, bupropion and cytisine are not for you. Nicotine replacement is an option with your midwife's or doctor's advice [NHS]. Using a patch while pregnant? Wear it for no more than 16 hours in a day, and skip liquorice flavours [NHS].
 
 **Line for users with a score of 5 to 6 on screen 0.2:** Your pull toward nicotine is strong. A quit medicine is the best help for you. Please ask about one this week.
 
 **Small print:** Every medicine has side effects. Read the leaflet. LastPuff does not replace a doctor.
 
-**Buttons:** I'll ask about it / I already use one / Not now
+**Buttons:** I'll ask about it / I already use one / I'll try without for now
 
-**Reply after "I'll ask about it":** "Good plan. Try to ask before Day 7. Some medicines start before your quit day."
+**Reply after "I'll ask about it":** "Good plan. Ask in the next 2 days. Some tablets start 1 to 2 weeks before your stop day [NICE NG209]. If your doctor picks a later stop day, their day comes first. Keep doing the lessons, and do Day 7 on their day."
 
-**Reply after "I already use one":** "Great. Keep using it exactly as your doctor or pharmacist told you."
+**Reply after "I already use one":** "Keep using it exactly as your doctor or pharmacist told you, for the full course."
 
-**Reply after "Not now":** "Okay. You find this again on Day 6, and in your Tools tab."
+**Reply after "I'll try without for now":** "It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in your Tools tab."
 
 Dev note: store the answer as `medicines` (`will_ask`, `using`, `not_now`).
 
@@ -369,7 +427,11 @@ Screen type: Write-in
 
 **Question:** Why do you want to stop smoking or vaping? Write 1 to 3 reasons.
 
-**Helper text:** Use your own words. Short is fine. Examples: my kids, my lungs, my money, my breath, my fitness.
+**Helper text:** Use your own words. Short is fine. Examples: my kids, my lungs, my money, my breath, my fitness. Add one thing you want more of, like "running with my son" or "waking up clear".
+
+**Line for vape-only users:** Use your own words. Short is fine. Examples: my money, my freedom, my focus, my sleep, my kids, not needing it in my hand. Add one thing you want more of, like "a whole film with nothing in my hand".
+
+**Extra helper line when 0.2 Question 3 is not "Never":** Tried before? If last time's reasons did not hold, write the one you have not said out loud.
 
 **Text boxes:** Reason 1 / Reason 2 (optional) / Reason 3 (optional)
 
@@ -417,7 +479,7 @@ Screen type: Form (also in Profile)
 
 **Title:** Add an emergency contact
 
-**Body:** Pick someone you trust. LastPuff calls them when you tap "Call my emergency contact". We never message them without you.
+**Body:** Pick someone you trust. This is for any day you feel unwell or low, and want a person, not an app. LastPuff calls them only when you tap "Call my emergency contact". We never contact them without you.
 
 **Fields:** Name / Phone number
 
@@ -425,19 +487,21 @@ Screen type: Form (also in Profile)
 
 **Reply after saving:** "Saved. [contact name] is your emergency contact."
 
-**Reply after skip:** "No problem. Add one whenever you like, in Profile."
+**Reply after skip:** "Okay. Add one whenever you like, in Profile."
 
 ## 0.7 Day 0 complete
 
 Screen type: Day complete
 
-**Message:** Setup done. Day 1 opens in 12 hours. Until then, nothing changes. Go easy on yourself.
+**Message:** Setup done. Day 1 opens in 12 hours. Go easy on yourself.
 
 **Button:** Close
 
 # Day 1
 
 Goal: the user sees their own smoking or vaping pattern. No judging.
+
+**Today's truth:** The edgy feeling comes from the last puff. The next puff only ends it.
 
 ## 1.1 Video: The trap
 
@@ -450,19 +514,21 @@ Screen type: Video exercise
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
 | 1 | A small cartoon mouse walks toward a piece of cheese. The cheese sits on a wooden trap, but the trap is drawn in soft colours so it looks friendly. | (none) | Nobody sets out to get hooked. Nobody wakes up and says, "Today I will start a habit which costs me my breath and my money." Traps don't work like this. A trap never looks like a trap. It looks like a treat. | 20 |
-| 2 | Title card. Calm slate-blue background. | Day 1: The trap | Welcome to Day 1. Today, you keep smoking or vaping as normal. There is nothing to give up yet. Your only job is to watch, and to be honest with yourself. | 14 |
-| 3 | Teenagers behind a school wall. One takes a first puff and coughs, then laughs with friends. | Where it starts | Think back to your first cigarette or your first vape. Most people coughed. It tasted bad. They tried it because friends did. Because it felt grown up. Because it looked cool. Nicotine came wrapped in good moments. | 19 |
+| 2 | Title card. Calm slate-blue background. | Day 1: The trap | Welcome to Day 1. Today, you keep smoking or vaping as normal. There is nothing to change today. Your only job is to watch, and to be honest with yourself. | 14 |
+| 3 | A teenager at a table with friends, laughing, with nothing in their hand. Then the same teenager behind a school wall, taking a first puff. | Where it starts | Think back to before your first cigarette or your first vape. Did you need one to enjoy a meal? To calm down? To take a break? No. You were fine. Then nicotine came, wrapped in good moments. Friends. Feeling grown up. | 19 |
 | 4 | Same person, older. A cigarette with the morning coffee. A smoke break outside the office. A vape in the car. Months flip on a calendar. | A break = a puff | Then life got busier. A puff became part of every break. With coffee. After meals. In the car. Over months and years, your brain learned a rule. Tired, stressed or bored? Puff. | 18 |
 | 5 | Simple drawing of a brain with a see-saw inside. A puff pushes one side up. The see-saw slowly tips back the other way. | Your brain fights back | Here is what goes on inside. Nicotine reaches your brain within seconds of a puff [NIDA]. It makes your brain release dopamine, a chemical which feels like a small reward [NIDA]. Your brain pushes back to stay balanced. So as the nicotine wears off, you feel a dip. Restless. Edgy. Not quite right. | 24 |
-| 6 | The person sits at a desk, tapping their fingers, looking at the clock. A thought bubble shows a cigarette and a vape. | Smoking to feel normal | And what fixes the edgy feeling fastest? More nicotine. So the cigarette seems to help. But it only fixes the dip the last one made. This is the trap. Over time, you stop smoking to feel good. You smoke to feel normal. | 21 |
-| 7 | The mouse sits beside the cheese. A speech bubble over the trap reads "You love this." The mouse looks unsure. | The trap tells a story | The trap also tells you a story. It says you smoke because you like it. Because you choose it. Because it calms you. You believe the story because the trap wrote it. Over the next 6 days, we check each part of the story, one at a time. | 24 |
+| 6 | The person sits at a desk, tapping their fingers, looking at the clock. A thought bubble shows a cigarette and a vape, drawn at the same size. | Puffing to feel normal | And what ends the edgy feeling fastest? More nicotine. So the next puff seems to help. But it only ends the dip the last one made. This is the trap. Over time, you stop puffing to feel good. You puff to feel normal. | 21 |
+| 7 | The mouse sits beside the cheese. A speech bubble over the trap reads "You love this." The mouse looks unsure. | The trap tells a story | The trap also tells you a story. It says you smoke or vape because you like it. Because you choose it. Because it calms you. Parts of the story feel true. Over the next 6 days, we check each part, one at a time. You decide what holds up. | 24 |
 | 8 | A crowd of different people: young, old, office workers, parents, a nurse, a builder, a driver. Calm colours. No one looks sad or bad. | You are not alone | None of this means you are weak. Nicotine is highly addictive [NIDA]. Millions of smart, strong people are caught in this same trap. Most adults who smoke want to stop [CDC]. Getting caught says nothing bad about you. It says the trap works. | 21 |
-| 9 | A door in a dark wall opens. Light pours through. The person stands up and looks at it. | There is a way out | Here is the good news. Every trap has a way out. You don't need huge willpower to walk through a door. You need to see the door clearly, and you need the right tools. This week gives you both. Do one lesson a day. On Day 7, you walk out. | 24 |
+| 9 | A door in a dark wall opens. Light pours through. The person stands up and looks at it. | There is a way out | Here is the good news. Every trap has a way out. Willpower alone is the hard way. You need to see the door clearly, and you need the right tools. This week gives you both. Do one lesson a day. On Day 7, you step through the door. | 24 |
 | 10 | The door stays open. The words "Next: My triggers" fade in. | Next: My triggers | Next, let's look at when the trap catches you. Tap Done to keep going. | 7 |
 
 Total: about 192 seconds (3 min 12 s).
 
 Pregnancy flag: scene 2 uses the variant voice-over "Welcome to Day 1. Today, your only job is to watch, and to be honest with yourself." The on-screen text adds the pregnancy line (see "Pregnancy flag").
+
+Stop-now flag: scene 2 uses the same variant voice-over. The on-screen text adds the stop-now line (see "Stop-now flag").
 
 ## 1.2 Write-in: My triggers
 
@@ -486,7 +552,7 @@ Screen type: Write-in (tick boxes plus text box)
 
 **Button:** Save
 
-**Reply after saving:** "Thank you. These are your triggers. Seeing a trigger is the first step to beating it. From Day 8, we send help before your hardest time of day."
+**Reply after saving:** "Saved. These are your triggers. Look at the list. Much of your smoking or vaping runs on a timetable, not on wanting one. From Day 8, we send help before your hardest time of day."
 
 ## 1.3 Read card: The craving is a liar
 
@@ -498,9 +564,11 @@ Screen type: Read card (2 cards, swipe)
 
 A craving says: "You need this."
 
-Here is the truth. A cigarette or a vape only fixes the edgy feeling the last one left behind.
+Here is the truth. A cigarette or a vape only ends the edgy feeling the last one left behind.
 
-And the craving fades on its own, whether you smoke or not.
+Wait a few minutes, and the craving falls on its own. You don't have to smoke or vape to end it.
+
+Yes, it comes back. Over the weeks, it comes back weaker and less often [NHS].
 
 **Card 2 title:** Your task for today
 
@@ -510,6 +578,8 @@ Keep smoking or vaping as normal today.
 
 But before each one, stop for a few seconds. Notice the craving. Ask yourself: "What is this feeling?"
 
+**Line for vape-only users:** A vape has no end, so make one. Take your usual puffs, then put it down, out of your hand. Each time you pick it up again, stop for a few seconds first. Notice the craving. Ask yourself: "What is this feeling?"
+
 Is it stress? Boredom? Habit? A coffee in your hand?
 
 Give it a name. Then, as you smoke or vape, notice each puff. How does it taste? How does your chest feel? Does it give you what you hoped for?
@@ -518,7 +588,9 @@ Nothing more for today.
 
 **Card 2 body for users with the pregnancy flag:**
 
-First line: You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+First line: You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
+
+First line for users with the stop-now flag (same card body): You told us about your heart or a stroke. So please don't smoke or vape. If you find it hard, tell your doctor or pharmacist this week. Nicotine replacement carries far less risk than smoking [NICE NG209].
 
 When a craving comes, stop for a few seconds. Notice it. Ask yourself: "What is this feeling?"
 
@@ -534,7 +606,7 @@ Screen type: Day complete
 
 **Badge:** Day 1: I see the trap
 
-**Message:** Day 1 done. You saw the trap for what it is. Every way out starts here. Day 2 opens in 12 hours. Tomorrow: five things people believe about nicotine. Are they true?
+**Message:** Day 1 done. You saw the trap for what it is. Every way out starts here. Day 2 opens in 12 hours. Tomorrow: six things people believe about nicotine. Which are false, and which are half true?
 
 **Privacy line above the share button:** This card goes to whoever you share it with. Your name and smoking stay private.
 
@@ -546,55 +618,67 @@ Screen type: Day complete
 
 Goal: break the beliefs which keep people smoking and vaping.
 
+**Today's truth:** Nicotine gives one thing. It ends the dip it made.
+
 ## 2.1 Quiz: True or false?
 
 Screen type: Quiz (one myth per screen)
 
-**Intro text:** Here are 5 things people often believe about nicotine. For each one, tap True or False. There is no score. This is about the facts, not about being right.
+**Intro text:** Here are 6 things people often believe about nicotine. Each one feels true. Some are false. Some are half true. For each one, tap True or False. There is no score. Then we look at what sits behind it.
 
 **Answer options (every question):** True / False
 
 ### Myth 1: "Smoking calms me."
 
-**Answer:** False
+**Answer:** Half true
 
-**Reply if user taps False:** "Right. Between cigarettes, nicotine withdrawal makes you tense. The next one eases the tension, so it feels like calm. On average, people who stop feel less anxious and less stressed a few weeks later than people who keep smoking [Cochrane 2021]."
+**Reply if user taps False:** "Half true, and the missing half matters. A cigarette or a vape does calm you for a few minutes. But the tension it calms came from the last one wearing off. So it ends a stress it started. On average, people who stop smoking feel less anxious and less stressed a few weeks later than people who keep smoking [Cochrane 2021]."
 
-**Reply if user taps True:** "Most people think so, and it does feel true in the moment. But much of the stress comes from withdrawal between cigarettes. The next one only eases it. On average, people who stop feel less anxious and less stressed a few weeks later than people who keep smoking [Cochrane 2021]."
+**Reply if user taps True:** "It does feel true, and it is half true. A cigarette or a vape calms you for a few minutes. Then the nicotine wears off, the tension climbs, and you need the next one. So it ends a stress the last one started. On average, people who stop smoking feel less anxious and less stressed a few weeks later than people who keep smoking [Cochrane 2021]."
+
+**Extra line for vape-only users:** This research is from people who stopped smoking. Vaping has less research so far [CDC]. The nicotine loop is the same.
 
 ### Myth 2: "Nicotine helps me focus."
 
-**Answer:** False
+**Answer:** Half true
 
-**Reply if user taps False:** "Right. When nicotine wears off, your focus drops. This is withdrawal [NHS]. The next puff brings you back to normal, so it feels like a boost. A few weeks after you stop, your focus settles without it [NHS]."
+**Reply if user taps False:** "Half true. Nicotine does give a small, short lift in focus [Heishman 2010]. But most of what you feel is withdrawal ending. When nicotine wears off, your focus drops [NHS]. The next puff brings it back to normal, so it feels like a big boost. A few weeks after you stop, your focus settles without it [NHS]."
 
-**Reply if user taps True:** "It feels this way, because the next puff brings your focus back. But your focus dropped because the last one wore off. This is withdrawal [NHS]. A few weeks after you stop, your focus settles without nicotine [NHS]."
+**Reply if user taps True:** "It feels this way, and it is half true. Nicotine gives a small, short lift in focus [Heishman 2010]. But your focus dropped in the first place because the last one wore off. This is withdrawal [NHS]. The next puff mostly brings you back to normal. A few weeks after you stop, your focus settles without nicotine [NHS]."
 
 ### Myth 3: "Smoking is my only break."
 
 **Answer:** False
 
-**Reply if user taps False:** "Right. The break is the good part. The fresh air, the pause, the chat. You keep all of it. Only the nicotine goes."
+**Reply if user taps False:** "Right. The break is the good part. The fresh air, the pause, the chat. You keep all three. Here is the honest part. In the first weeks, a break with no cigarette or vape feels flat. It is the dip talking, not the break. On average, withdrawal lasts 3 to 4 weeks [NHS]. After this, a break feels like a break again."
 
-**Reply if user taps True:** "Lots of people feel this way. But look at what you love about the break. Stepping away. A breath of air. A chat with a friend. None of it needs nicotine. You keep the break. Only the nicotine goes."
+**Reply if user taps True:** "Lots of people feel this way. But look at what you love about the break. Stepping away. A breath of air. A chat with a friend. None of it needs nicotine. You keep the break. Here is the honest part. In the first weeks, a break with no cigarette or vape feels flat. It is the dip talking, not the break. On average, withdrawal lasts 3 to 4 weeks [NHS]. After this, a break feels like a break again."
 
 ### Myth 4: "Vaping is harmless."
 
 **Answer:** False
 
-**Reply if user taps False:** "Right. Vaping is far less harmful than smoking for adults who switch completely [NHS]. But it is not harmless. Vapes still give you nicotine, which is addictive. And nobody knows the long-term effects yet [NHS]."
+**Reply if user taps False:** "Right. Vaping is far less harmful than smoking for adults who switch completely [NHS]. But it is not harmless. Vape mist carries nicotine, tiny particles and metals like nickel, tin and lead [CDC]. Nicotine keeps you hooked. And nobody knows the long-term effects yet [NHS]."
 
-**Reply if user taps True:** "Many people think so. Vaping is far less harmful than smoking [NHS]. But less harmful is not the same as harmless. Vapes still give you nicotine, which keeps you hooked. And nobody knows the long-term effects yet [NHS]."
+**Reply if user taps True:** "Many people think so. Here is the fair picture. Vaping is far less harmful than smoking [NHS]. If you switched from cigarettes, you did your body a big favour. But less harmful is not the same as harmless. Vape mist carries nicotine, tiny particles and metals like nickel, tin and lead [CDC]. And nobody knows the long-term effects yet [NHS]."
 
 ### Myth 5: "Quitting means willpower and misery."
 
-**Answer:** False
+**Answer:** Half true
 
-**Reply if user taps False:** "Right. Willpower is not the only way. Quit medicines and support raise your chance of stopping [Cochrane 2023]. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. After this, many people feel happier than before [Cochrane 2021]."
+**Reply if user taps False:** "Half true. The first weeks do take some effort. But here is the part most people miss. You need willpower when you want something and hold yourself back. This week has a different aim. We check, one belief at a time, whether there is anything here to want. Less wanting means less willpower. Your body still needs time to settle. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. Quit medicines ease this part [Cochrane 2023]. After this, many people feel happier than before [Cochrane 2021]."
 
-**Reply if user taps True:** "Lots of people fear this. Here are the facts. Quit medicines and support raise your chance of stopping [Cochrane 2023]. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. After this, many people feel happier than before [Cochrane 2021]."
+**Reply if user taps True:** "Lots of people fear this, and it is half true. The first weeks do take some effort. But here is the part most people miss. You need willpower when you want something and hold yourself back. This week has a different aim. We check, one belief at a time, whether there is anything here to want. Less wanting means less willpower. Your body still needs time to settle. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. Quit medicines ease this part [Cochrane 2023]. After this, many people feel happier than before [Cochrane 2021]."
 
-**Closing card after the quiz:** "Well done. Each of these beliefs kept the trap shut. Now you know the facts. Next, a short video."
+### Myth 6: "I enjoy it."
+
+**Answer:** Half true
+
+**Reply if user taps False:** "Half true. Many people say they enjoy a few a day, often the first one or the one after a meal. Those come after the longest gaps, when the edgy feeling is strongest. So much of the good feeling is the edgy feeling going away [NIDA]. Here is a test. Today, count how many you enjoy, and how many you smoke or vape without noticing. Your own number is the answer."
+
+**Reply if user taps True:** "Fair. Some of them, you do enjoy. So test it. Think about your last 10. How many did you enjoy? And how many did you hardly notice? Many people say they enjoy a few a day, often the first one or the one after a meal. Those come after the longest gaps, when the edgy feeling is strongest. So much of the good feeling is the edgy feeling going away [NIDA]. Today, count how many you enjoy. Your own number is the answer."
+
+**Closing card after the quiz:** "Six beliefs, six answers. Don't take our word for them. Your own next cigarette or vape is the test. Next, a short video."
 
 **Button:** Watch the video
 
@@ -608,19 +692,19 @@ Screen type: Video exercise
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
-| 1 | An old brass balance scale on a plain background. The left pan says "Gives". The right pan says "Takes". Both pans are empty and level. | Gives / Takes | Welcome to Day 2. Today, let's be fair to nicotine. We won't pretend it gives you nothing. We'll put everything on a scale. What it gives on one side. What it takes on the other. Then we look at which side is heavier. | 21 |
-| 2 | A small white feather floats down onto the "Gives" pan. The label "A short lift" appears beside it. | A short lift | So, what does nicotine give you? First, a short lift. A small rush. It lasts a few minutes, and then it fades. | 11 |
-| 3 | A second feather lands on "Gives". Label: "A few minutes of calm". A small storm cloud above a head goes grey, then comes back darker. | A few minutes of calm | Second, a few minutes of calm. But as you saw in the quiz, most of the stress came from the last cigarette wearing off. The calm only fills the gap the last one made. | 16 |
-| 4 | A third feather lands on "Gives". Label: "A pause". Small pictures show a person stepping outside, then friends chatting. Then the cigarettes in their hands turn into cups of tea and bottles of water. Everyone still smiles. | A pause | Third, a pause. A step outside. A chat with a friend. These moments matter. But look closely. The pause, the fresh air, the friend. None of them need nicotine. A short walk, a glass of water or a cup of tea does the same job. | 23 |
+| 1 | An old brass balance scale on a plain background. The left pan says "Gives". The right pan says "Takes". Both pans are empty and level. | Gives / Takes | Welcome to Day 2. Today, let's be fair to nicotine. We won't pretend it gives you nothing. We'll put everything on a scale. What it gives on one side. What it takes on the other. Then we check each side closely. | 21 |
+| 2 | A small feather with a dark outline floats down onto the "Gives" pan. The label "A short lift" appears beside it. | A short lift | So, what does nicotine give you? First, a short lift. You feel a little sharper. It lasts a few minutes, and then it fades. | 11 |
+| 3 | A second feather lands on "Gives". Label: "A few minutes of calm". A small storm cloud above a head goes grey, then comes back darker. On the last line, the calm feather lifts off the pan and fades away. | A few minutes of calm | Second, a few minutes of calm. But most of the tension came from the last one wearing off. The calm only fills the gap the last one made. So this feather was never nicotine's. | 16 |
+| 4 | A third feather lands on "Gives". Label: "A pause". Small pictures show a person stepping outside, then friends chatting. Then the cigarettes and vapes in their hands turn into cups of tea and bottles of water. On the last line, the pause feather drifts off the pan and lands beside the people. | A pause | Third, a pause. A step outside. A chat with a friend. The pause, the fresh air, the friend. None of them need nicotine. In the first weeks, the pause feels flat without it. On average, this lasts 3 to 4 weeks [NHS]. The pause is yours. | 22 |
 | 5 | Coins and notes fall onto the "Takes" pan with a heavy clunk. The scale tips. | Your money | Now the other side. First, money. Pack by pack, pod by pod, it adds up to a lot. On Day 4, you'll see your own number. Most people are surprised. | 14 |
-| 6 | A pair of lungs and a flight of stairs fall onto "Takes". The scale tips further. | Your breath | Next, your breath. Smoke damages your airways and your lungs [CDC]. The stairs feel steeper. The morning cough comes back every day. | 12 |
+| 6 | A pair of lungs and a flight of stairs fall onto "Takes". The scale tips further. | Your breath | Next, your breath. Smoke damages your airways and your lungs [CDC]. For many people who smoke, the stairs feel steeper and a morning cough sets in. | 12 |
 | 7 | A simple heart and a brain shape fall onto "Takes". | Your health | Then, your health. Smoking harms nearly every organ in your body [US Surgeon General 2014]. It makes heart disease and stroke two to four times more likely [CDC]. Tomorrow, we look at this more closely, along with the good news about healing. | 20 |
-| 8 | A clock falls onto "Takes". Behind the scale, a window shows a person standing outside in the heat. | Your time | Then, your time. Five minutes here. Ten minutes there. Standing outside in the heat or the rain. On Day 4, we add it up. | 11 |
-| 9 | A framed family photo is set gently onto "Takes". The scale is now almost on the floor. | The people you love | And last, the people you love. Smoke harms the people near you too. There is no safe level of second-hand smoke [US Surgeon General 2006]. Children smell it on your clothes. Some evenings, you step outside instead of staying with your family. | 21 |
-| 10 | The scale crashes down on the "Takes" side. The three feathers float up into the air and drift away. | A bad deal | Now look at the scale. Three feathers on one side. A pile of heavy things on the other. Nicotine is not a friend. It's a bad deal. And you have been paying for it for a long time. | 18 |
-| 11 | The person from Day 1 stands beside the scale, calm, looking at it. They nod and step back. | What am I getting? What am I paying? | You don't have to do anything with this yet. But next time you light up or pick up your vape, picture this scale. Ask yourself: what am I getting, and what am I paying? Tap Done when you are ready. | 18 |
+| 8 | A clock falls onto "Takes". Behind the scale, a window shows a person standing outside in the heat. | Your time | Then, your time. Five minutes here. Ten minutes there. A hand which reaches for it all day. On Day 4, we add it up. | 11 |
+| 9 | A framed photo of people at a table is set gently onto "Takes". The scale is now almost on the floor. | The people you love | And last, the people near you. Smoke harms them too. There is no safe level of second-hand smoke [US Surgeon General 2006]. The smell stays on your clothes and your hands. And each smoke break is time away from someone. | 18 |
+| 10 | The scale crashes down on the "Takes" side. Two feathers have gone. The last feather, "A short lift", lifts off the pan. Under it, a simple chart appears: a flat line marked "Normal", and a second line which sags below it, then comes back up to the flat line. The feather sits in the sag and fills it. The "Gives" pan is empty. | A bad deal | Now look at the scale. Two feathers were never nicotine's. One is left. A short lift. Look closely. It comes right after the dip, and it ends the dip the last one made. On the other side, a pile of heavy things. This is not a friend. It's a bad deal. | 24 |
+| 11 | The person from Day 1 stands beside the scale, calm, looking at the empty "Gives" pan. They nod and step back. | Did it give? Or did it end a dip? | You don't have to do anything with this yet. But next time you light up or pick up your vape, ask yourself. Did this give me something? Or did it end the dip the last one left? Your own next one is the test. Tap Done when you are ready. | 23 |
 
-Total: about 185 seconds (3 min 5 s).
+Total: about 192 seconds (3 min 12 s).
 
 ## 2.2a Read card: The lies a craving tells
 
@@ -628,26 +712,33 @@ Screen type: Read card (one lie per card, swipe)
 
 **Title:** The lies a craving tells
 
-**Intro text:** A craving talks to you. It sounds friendly, and it sounds like your own voice. But it tells lies. Here are the most common ones, and the truth behind each.
+**Intro text:** A craving talks to you. It sounds friendly, and it sounds like your own thought. Some of what it says is false. Some is half true, and the half-true lines are the hardest to spot. Here are the most common ones, and the truth behind each.
 
 | Lie | The craving says | The truth | Source tag |
 |---|---|---|---|
-| 1 | "Smoke this one and you'll feel better." | You'll feel less edgy for a few minutes. The edgy feeling came from the last one wearing off. Smoking only fixes what smoking caused. | [NIDA] |
-| 2 | "One won't hurt." | One often leads to the next. In one study, most people who smoked in their second week of quitting were smoking again 6 months later. | [Kenford et al. 1994] |
-| 3 | "You deserve it. It's been a hard day." | A reward leaves you better off. This one costs your money and your breath. Rest, food or a call to a friend is the real reward. | [CDC] |
-| 4 | "You need it to calm down." | Much of the stress comes from withdrawal. On average, people who stop feel less anxious and less stressed a few weeks later. | [Cochrane 2021] |
-| 5 | "You need it to focus." | When nicotine wears off, your focus drops. This is withdrawal. A few weeks after you stop, your focus settles. | [NHS] |
-| 6 | "This feeling will never go away." | Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks. | [NHS] |
-| 7 | "You already slipped, so why stop now?" | One slip is not a failure. Many people slip before they stop for good. Start again now. | [CDC] |
-| 8 | "Vaping doesn't count." | A vape still gives you nicotine, and nicotine keeps you hooked. Your goal is to be free of both. | [NHS] |
-| 9 | "Now is a bad time to stop." | No time is perfect. Stopping helps your health at any age. | [CDC] |
-| 10 | "You'll put on weight." | Some people put on weight. Regular meals, water and walks help. The health gain from stopping is far bigger. | [NHS] |
+| 1 | "Smoke this one and you'll feel better." | Half true. You'll feel less edgy for a few minutes. But the edgy feeling came from the last one wearing off. Smoking only ends what smoking started. Then it sets up the next craving. | [NIDA] |
+| 2 | "One won't hurt." | One often leads to the next. In one study, most people who had even one cigarette in week 2 were smoking again 6 months later. So the rule is simple. Not one puff. | [Kenford et al. 1994] |
+| 3 | "You deserve it. It's been a hard day." | A reward leaves you better off. This one costs your money and keeps you hooked. Rest, food or a call to a friend is the real reward. | [CDC] |
+| 4 | "You need it to calm down." | Half true. It calms you for a few minutes. But much of the tension comes from the last one wearing off. On average, people who stop smoking feel less anxious and less stressed a few weeks later. | [Cochrane 2021] |
+| 5 | "You need it to focus." | Half true. Nicotine gives a small, short lift. But your focus dropped because the last one wore off. This is withdrawal. A few weeks after you stop, your focus settles. | [NHS] [Heishman 2010] |
+| 6 | "This feeling will never go away." | Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks. Some people still get a craving now and then for months. It is normal, and each one passes. | [NHS] |
+| 7 | "You already slipped, so why stop now?" | One slip is not the end. But one often leads to the next. So what you do in the next hour matters most. Throw the rest away and stop again now. | [CDC] [Kenford et al. 1994] |
+| 8 | "Vaping doesn't count." | A vape is far less harmful than a cigarette. But it still gives you nicotine, and nicotine keeps you hooked. Your goal is to say "I don't smoke or vape." | [NHS] |
+| 9 | "Now is a bad time to stop." | There is always a reason to wait. A busy week. A party. A bad day. The craving picks a new one each time. Stopping helps your health at any age. Sooner beats later. | [CDC] |
+| 10 | "You'll put on weight, so keep smoking." | Half true. Most people gain some weight after they stop smoking, about 4 to 5 kg in the first year on average. Some gain none. Meals at set times, water and walks help. The health gain from stopping is far bigger. | [Aubin 2012] [NHS] |
+| 11 | "Shisha or midwakh doesn't count." | Shisha and dokha are tobacco. In a typical shisha session of an hour, you breathe in 100 to 200 times the smoke of one cigarette. Dokha has more nicotine than cigarette tobacco. Both keep you hooked. | [WHO 2005] [Mahboub 2018] |
+| 12 | "You enjoy it. Why give up a pleasure?" | Half true. You enjoy a few. Count them. Much of the good feeling is the edgy feeling going away. The coffee, the meal and the friends all stay. You give up nothing you need. | [NIDA] |
+| 13 | "The damage is done. It's too late." | It is not too late. People who stop smoking before 40 avoid about 90% of the extra risk of dying early from smoking. Stopping later still adds years to your life. | [Jha 2013] [CDC] |
+| 14 | "You always fail. You'll fail again." | In the US, nearly 2 in 3 adults who ever smoked have stopped. An earlier try is not proof you fail. This time you have a plan and tools. | [CDC] |
+| 15 | "You're fine now. One is safe, as a test." | A test puff is still a puff. One often leads to the next. The rule stays simple. Not one puff. | [Kenford et al. 1994] |
+| 16 | "At least it's not a cigarette." | True, and it is half the story. A vape is far less harmful than a cigarette. It still keeps you hooked on nicotine, and nobody knows the long-term effects yet. | [NHS] |
+| 17 | "One cigarette is better than going back to the vape." | It is the other way round. Smoke is far more harmful than vape mist. Going back to a vape is much better than starting to smoke again. Best of all is neither. | [NHS] |
 
-**Closing card:** Next time a craving talks, name the lie. Then read the truth. The craving passes whether you smoke or not.
+**Closing card:** Next time a craving talks, name the lie. Then read the truth. The craving falls on its own. You don't have to smoke or vape to end it.
 
 **Button:** Got it
 
-Dev note: also opens from the Tools tab row "Craving lies". Show each source tag as a source link under its card.
+Dev note: also opens from the Tools tab row "Craving lies". Show each source tag as a source link under its card. Lies 1 to 15 show to everyone, except lie 8, which is hidden for vape-only users. Lies 16 and 17 show only to users who ticked "Vapes or e-cigarettes". Lie 11 shows first for users who ticked "Shisha" or "Midwakh or dokha". Hide lie 2 and lie 15 in the Tools deck for 7 days after a logged slip, so a user who slipped reads lie 7 first.
 
 ## 2.3 Day 2 complete
 
@@ -655,7 +746,7 @@ Screen type: Day complete
 
 **Badge:** Day 2: I know the truth
 
-**Message:** Day 2 done. Five beliefs checked. One bad deal seen clearly. You now know more about nicotine than most people. Day 3 opens in 12 hours. Tomorrow: what happens inside your body, and how it heals.
+**Message:** Day 2 done. Six beliefs checked against the facts. One bad deal seen clearly. Tonight, check one belief against your own day. Day 3 opens in 12 hours. Tomorrow: how your body heals, and what smoke does inside it.
 
 **Privacy line above the share button:** This card goes to whoever you share it with. Your name and smoking stay private.
 
@@ -667,39 +758,39 @@ Screen type: Day complete
 
 Goal: show the real damage, then show the body heals. Facts, not horror.
 
+**Today's truth:** A craving falls on its own. You don't have to smoke or vape to end it.
+
 ## 3.1 Video: Inside your body
 
 Screen type: Video exercise (animated)
 
 **Title:** Inside your body
-**Time label:** 5 min
+**Time label:** 4 min
 **Button:** Done
 
-Art direction: clean, friendly, medical-style drawings. No blood, no gore, no shock images, no diseased-lung photos. Damaged organs are drawn as dull grey. Healing is shown as warm colour and soft glow returning.
+Art direction: clean, friendly, medical-style drawings. No blood, no gore, no shock images, no diseased-lung photos. Damaged organs are drawn as dull grey. Healing is shown as warm colour and soft glow returning. Healing comes first, and every damage scene is followed by its healing scene.
+
+**Extra line for vape-only users:** Most of this video is about smoke. A vape has no smoke, so scenes 3 to 7 are not about your body. Scene 8 is about vapes. Watch for it.
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
-| 1 | A soft blue outline of a human body turns slowly. | Day 3: Inside your body | Welcome to Day 3. Today, we look inside your body. We'll be honest about what smoke does. But this is not a horror film. For every part of the body, we'll also show you what heals when you stop. All you do today is watch. | 22 |
-| 2 | A puff of grey smoke goes into the lungs. Tiny dots pass from the lungs into the blood, then spread out to every organ like a map of rivers. | Smoke reaches every organ | When you smoke, the smoke goes deep into your lungs. From there, nicotine and other chemicals pass into your blood. Your blood carries them all over your body [CDC]. Cigarette smoke has more than 7,000 chemicals. Hundreds are toxic, and about 70 cause cancer [CDC]. | 23 |
-| 3 | Close-up of the lungs. The tiny airways turn grey and narrow. Small air sacs lose their shape. | Your lungs | Let's start with your lungs. Smoke damages your airways and the tiny air sacs inside your lungs [CDC]. Over years, this leads to a lung disease called COPD, which makes it hard to breathe [NHS]. Smoking causes about 7 in 10 cases of lung cancer [NHS]. | 22 |
-| 4 | The lungs glow warm. The airways open up again. A person climbs stairs without stopping. | Your lungs heal | Now the good part. Three days after you stop, breathing feels easier [NHS]. Over the next months, coughing and shortness of breath ease [US Surgeon General 1990]. Ten years after you stop, your risk of dying from lung cancer is about half a smoker's [NHS]. | 21 |
-| 5 | A heart beating fast. Red blood cells carry small grey "CO" tags instead of bright oxygen bubbles. A blood vessel narrows. | Your heart and blood | Now, your heart. Smoke puts carbon monoxide into your blood. It takes the place of oxygen [NHS]. Nicotine makes your heart beat faster and raises your blood pressure [NIDA]. Smoke also damages your blood vessels [CDC]. All of this makes heart disease and stroke two to four times more likely [CDC]. | 25 |
-| 6 | The grey tags drop off. Bright oxygen bubbles return. The heartbeat slows to a steady, even line. | Your heart heals | Your heart starts to recover fast. 20 minutes after your last cigarette, your heart rate starts to come back to normal [NHS]. After 8 hours, the carbon monoxide in your blood halves, and oxygen goes back up [NHS]. After 1 year, your risk of heart disease is about half a smoker's [US Surgeon General 1990]. | 26 |
-| 7 | The body outline with small spots lighting up in amber: mouth, throat, voice box, food pipe, lungs, stomach, pancreas, kidney, bladder. A label "Known to cause cancer" appears next to a tobacco leaf. | Cancer | Here is a hard fact. Tobacco smoke causes cancer. Cancer experts at the World Health Organization put it in their highest risk group [IARC]. Smoking causes cancer in many parts of the body. These include the mouth, throat, voice box, food pipe, lungs, stomach, pancreas, kidney and bladder [CDC]. | 26 |
-| 8 | A simple graph line rises with more cigarettes. Then the cigarettes disappear and the line slowly bends down over a calendar of years. | Stop, and the risk falls | The good news: when you stop, your cancer risk starts to fall. Within 5 to 10 years, your extra risk of mouth, throat and voice box cancer drops by half [CDC]. The longer you stay free, the lower it goes. | 19 |
-| 9 | A tongue, a nose and a smile. The colours are dull. Then they brighten. | Taste, smell and smile | Smoke dulls your taste and smell [NHS]. It stains your teeth and harms your gums [CDC]. Two days after you stop, your taste and smell start to come back [NHS]. | 15 |
-| 10 | A vape and a heated tobacco stick appear on a plain table. A thin mist rises from the vape. | What about vapes? | What about vapes and heated tobacco? Vapes don't burn tobacco, so they make far fewer harmful chemicals than smoke [NHS]. But the vapour still has some. And nicotine still speeds up your heart and keeps you hooked [NIDA]. Heated tobacco still gives off harmful chemicals too [WHO 2023]. | 24 |
-| 11 | A shisha pipe and a small midwakh pipe on a low table. Smoke curls up from both. | Shisha and midwakh | Shisha and midwakh are tobacco too. The water in a shisha does not make the smoke safe [WHO 2005]. In one shisha session, you breathe in far more smoke than from one cigarette [WHO 2005]. Dokha in a midwakh is strong tobacco with a lot of nicotine [Vupputuri 2016]. | 22 |
-| 12 | A globe turns. Small dots light up across every country. | 7 million deaths a year | Put it all together, and the numbers are big. Tobacco kills more than 7 million people every year. More than 1.6 million of them did not smoke. They breathed other people's smoke [WHO 2026]. | 17 |
-| 13 | The globe fades. The person from Day 1 sits quietly, breathing slowly. A soft circle grows and shrinks. | Breathe | This is a lot to take in. Take a slow breath. (pause 3s) You are not here to feel scared. You are here to get the facts. And the facts have a second half. | 17 |
-| 14 | The body outline fills with warm light, part by part: heart, blood, nose, lungs, legs. A timeline runs along the bottom: minutes, days, weeks, months, years. | Your body heals | When you stop, your body starts to heal. Within minutes, your heart rate settles. Within days, you taste more and breathe easier. Within weeks, blood flows better to your heart and muscles [NHS]. Within months, you cough less [US Surgeon General 1990]. Over years, your risk of heart disease, stroke and cancer keeps going down [CDC]. | 25 |
-| 15 | The person stands up, tall and calm, glowing softly. | In 4 days, you give your body a break | Your body has been working hard for you this whole time. Cleaning up. Repairing. Waiting. In 4 days, you give it the break it needs. Next, you'll see what heals and when. Take a breath. Then tap Done. | 19 |
+| 1 | A soft blue outline of a human body turns slowly. Warm light starts to spread from the chest. | Day 3: Inside your body | Welcome to Day 3. Today, we look inside your body. We start with the good news. Your body heals when you stop. This is not a horror film. All you do today is watch. | 16 |
+| 2 | The body outline fills with warm light, part by part: heart, nose, lungs, legs. A timeline runs along the bottom with labels: minutes, days, weeks, years. Each label lights up as the voice reaches it. | Your body heals | Within minutes of your last puff, your heart rate starts to settle [NHS]. Within days, you taste more, and breathing often feels easier [NHS]. Within weeks, blood flows better to your heart and muscles [NHS]. | 16 |
+| 3 | A puff of grey smoke goes into the lungs. Tiny dots pass from the lungs into the blood and spread out to every organ. Then a close-up of the lungs: the tiny airways turn grey and narrow. | Smoke and your lungs | Now the hard part. Smoke goes deep into your lungs. Its chemicals pass into your blood and reach every organ [CDC]. About 70 of them cause cancer [CDC]. Smoke damages your airways and the tiny air sacs [CDC]. Over years, this leads to COPD, a lung disease which makes it hard to breathe [NHS]. | 25 |
+| 4 | Split picture. Grey lungs on the left turn warm on the right. The airways open up again. A person climbs stairs without stopping. | Your lungs heal | After 3 days, breathing often feels easier [NHS]. Over the next months, coughing and shortness of breath ease [CDC]. Ten years after you stop, your risk of dying from lung cancer is about half a smoker's [NHS]. | 17 |
+| 5 | A heart beating fast. Red blood cells pass it. Some carry a small grey tag marked "carbon monoxide" where a bright oxygen bubble should be. A blood vessel narrows. | Your heart and blood | Now, your heart. Smoke puts carbon monoxide into your blood. It takes the place of oxygen [NHS]. Smoke also damages your blood vessels [CDC]. This makes heart disease and stroke two to four times more likely [CDC]. | 17 |
+| 6 | The grey tags drop off. Bright oxygen bubbles return. The heartbeat slows to a steady, even line. | Your heart heals | Your heart recovers fast. After 8 hours, the carbon monoxide in your blood halves, and oxygen goes back up [NHS]. After 1 year, your risk of a heart attack is about half a smoker's [NHS]. | 16 |
+| 7 | The body outline with small spots lighting up in amber, from the mouth down to the bladder. Then a graph line bends down over a calendar of years, and the spots fade. | Stop, and the risk falls | Here is a hard fact. Smoking causes cancer in many parts of the body, from the mouth to the bladder [CDC]. When you stop, the risk starts to fall. Within 5 to 10 years, your extra risk of mouth, throat and voice box cancer drops by half [CDC]. | 22 |
+| 8 | A vape and a heated tobacco stick on a plain table. Beside them, a tall grey bar marked "Smoke" and a short bar marked "Vape mist". The short bar shows three small labels: "Nicotine", "Tiny particles", "Metals". | What about vapes? | What about vapes? Vapes don't burn tobacco. So the mist has no tar, no carbon monoxide, and far fewer harmful chemicals than smoke [NHS]. But it is not water. It carries nicotine, tiny particles and metals like nickel and lead [CDC]. Nicotine keeps you hooked. And nobody knows the long-term effects yet [NHS]. Heated tobacco is still tobacco [WHO 2023]. | 27 |
+| 9 | A shisha pipe and a midwakh pipe on a low table. The midwakh is drawn large, with its small bowl and a dokha tin beside it. Smoke curls up from both. | Shisha and midwakh | Shisha and midwakh are tobacco too. The water in a shisha does not clean the smoke [WHO 2005]. In a typical session of an hour, you breathe in 100 to 200 times the smoke of one cigarette [WHO 2005]. Dokha has more nicotine than cigarette tobacco [Mahboub 2018]. | 20 |
+| 10 | The person from Day 1 sits quietly, breathing slowly. A soft circle grows and shrinks. | Breathe | Take a slow breath. (pause 3s) Do you want a smoke or a vape right now? Many people do. Hard facts make you tense, and the trap offers to fix it. Notice the pull. It falls on its own. | 20 |
+| 11 | The person stands up, tall and calm, glowing softly. The healing timeline from scene 2 runs along the bottom. | It is not too late | It is not too late. People who stop smoking before 40 avoid about 90% of the extra risk of dying early from smoking [Jha 2013]. Stopping later still adds years to your life [CDC]. On Day 7, you give your body the break it needs. Tap Done. | 21 |
 
-Total: about 323 seconds (5 min 23 s). No music tail needed.
+Total: about 217 seconds (3 min 37 s). No music tail needed.
 
 ## 3.2 Fact cards: Your body after the last puff
 
-Screen type: Fact card (5 cards, swipe)
+Screen type: Fact card (5 cards, swipe. A sixth card shows only to users who smoke and vape.)
 
 **Intro line (top of first card):** Here is what gets better after your last puff. Everyone heals at their own pace.
 
@@ -708,8 +799,13 @@ Screen type: Fact card (5 cards, swipe)
 | 1 | 20 minutes | Your heart rate starts to come back to normal. | [NHS] |
 | 2 | 48 hours | Your taste and smell start to get better. | [NHS] |
 | 3 | 2 to 12 weeks | Blood flows better to your heart and muscles. Walking gets easier. | [NHS] |
-| 4 | 1 year | Your risk of heart disease is about half a smoker's. | [US Surgeon General 1990] |
-| 5 | Even one a day | One cigarette a day still carries a big part of the heart risk of 20 a day. Cutting down is not enough. Stopping is what counts. | [Hackshaw 2018] |
+| 4 | 1 year | Your risk of a heart attack is about half a smoker's. | [NHS] |
+| 5 | Why not cut down? | One cigarette a day still carries a big part of the heart risk of 20 a day. Stopping is what counts. | [Hackshaw 2018] |
+| 6 | Both is not half | Smoking a few and vaping the rest does not protect your health. On Day 7, both go. | [CDC] |
+
+**Line for vape-only users:** These cards come from studies of people who smoke. A vape has no smoke, so nobody has proved cards 1 to 5 for a vape. Here is what is known. One day after your last puff, the nicotine level in your blood drops to zero [CDC]. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS].
+
+Dev note: card 6 shows only to users who ticked "Vapes or e-cigarettes" or "Heated tobacco (like IQOS)" plus one product which burns. The vape-only line replaces the intro line on the first card.
 
 **Button on last card:** Next
 
@@ -723,11 +819,15 @@ Screen type: Write-in
 
 **Helper text:** There is no wrong answer. It might be your lungs, your heart, your teeth, your breath, or something else.
 
+**Line for vape-only users:** There is no wrong answer. It might be your heart, your lungs, being hooked, or not knowing the long-term effects.
+
 **Text box placeholder:** Write it here...
 
 **Button:** Save
 
-**Reply after saving:** "Thank you. Here is the good news about this worry. Your body starts to fix it the day you stop. You are 4 days away."
+**Reply after saving:** "Saved. Stopping is the best single step you take for this worry. For most risks from smoking, your body starts to recover the day you stop [CDC]. Some harm heals fully, and some heals in part. A doctor tells you more about yours. Day 7 is close."
+
+**Line for vape-only users:** "Saved. Here is the good news about this worry. The day you stop, the nicotine stops. And the unknown risk stops growing. Day 7 is close."
 
 ## 3.4 Day 3 complete
 
@@ -735,7 +835,7 @@ Screen type: Day complete
 
 **Badge:** Day 3: I choose my body
 
-**Message:** Day 3 done. You looked at the hard facts and the hopeful ones. Your body is ready to heal. Day 4 opens in 12 hours. Tomorrow: your own numbers. Most people are surprised.
+**Message:** Day 3 done. You looked at the hard facts and the hopeful ones. One more thing. Do you want a smoke or a vape right now? Many people do after today. Hard facts make you tense, and the trap offers to fix it. Notice the pull. It falls on its own. Day 4 opens in 12 hours. Tomorrow: your own numbers. Most people are surprised.
 
 **Privacy line above the share button:** This card goes to whoever you share it with. Your name and smoking stay private.
 
@@ -747,25 +847,32 @@ Screen type: Day complete
 
 Goal: show the user what smoking and vaping cost them in real numbers.
 
+**Today's truth:** The break, the chat and the coffee were the good part. They stay. The cost goes.
+
 ## 4.1 Calculator: What smoking costs you
 
 Screen type: Calculator (uses the numbers from Day 0, screen 0.6)
 
 **Title:** What smoking costs you
 
-**Intro text:** These numbers come from what you told us on Day 0. They are not here to make you feel bad. They show you what is about to come back to you.
+**Title for vape-only users:** What vaping costs you
+
+**Intro text:** These numbers come from what you told us on Day 0. They are not here to make you feel bad. The habit set the price, not you. They show you what is about to come back to you.
 
 **Line 1 (big number):** [money per year]
 **Label:** spent on smoking and vaping each year
 
 **Line 2 (big number):** [money in 10 years]
-**Label:** spent on smoking and vaping in 10 years
+**Label:** the cost of your next 10 years of smoking and vaping, if nothing changes
 
 **Small question under line 2:** How long does one cigarette, vape break or shisha session take you, from start to finish?
 **Answer options:** About 5 minutes / About 10 minutes / About 15 minutes / More than 15 minutes
 
 **Line 3 (big number):** [hours per year]
 **Label:** hours a year spent smoking or vaping. About [days per year] full days.
+
+**Line 3 for vape-only users (big number):** about [pick-ups per year]
+**Label for vape-only users:** times a year you reach for your vape. Each one takes seconds. Together, they show who is in charge.
 
 **Example shown under the numbers (first-time help):** Example: half a pack a day at [example price] a pack adds up to [example total] a year.
 
@@ -780,6 +887,7 @@ Dev notes:
 - Money in 10 years = money per year × 10.
 - Hours per year = uses per day × 365 × minutes per use ÷ 60. Minutes per use = 5, 10, 15 or 20 from the small question. These are team estimates, not medical facts. Show "about" before the number.
 - Days per year = hours per year ÷ 24, rounded down.
+- Vape-only users are users who ticked only "Vapes or e-cigarettes" or "Heated tobacco (like IQOS)" on screen 0.1b. For them, hide the small question, Line 3 and its label. Show "Line 3 for vape-only users" and its label instead. Pick-ups per year = uses per day × 365. Show "about" before the number.
 
 ## 4.2 Write-in: What I will do with this money
 
@@ -795,7 +903,7 @@ Screen type: Write-in
 
 **Button:** Save my goal
 
-**Reply after saving:** "Great goal. You'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward."
+**Reply after saving:** "Saved. You'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward."
 
 ## 4.3 Video: The lost minutes
 
@@ -807,16 +915,16 @@ Screen type: Video exercise
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
-| 1 | A family dinner. The person puts down their fork, stands up and walks out to the balcony with a cigarette. The chat at the table goes on without them. | (none) | Welcome to Day 4. Let's talk about minutes. (pause 1s) How many minutes has nicotine taken from you? Not the big, dramatic ones. The ordinary ones. The ones you spent somewhere else. | 15 |
-| 2 | The person stands outside an office in the heat, then in the rain, looking at their phone, alone. | (none) | You know the feeling. Stepping out in the heat. Standing in the rain. Leaving a meeting early. Waking up and reaching for it before you say good morning. Many people call this normal. It isn't. It's what nicotine asks of you. | 19 |
-| 3 | Three quick scenes, each seen through a foggy window: a child's football goal while the parent is round the corner smoking, a film paused for a smoke break, a friend telling a story to an empty chair. | Those minutes were the trap's | Think of what those minutes held. A goal you missed. A film you paused. A story you only heard half of. Those minutes were not your fault. They were the trap's. | 15 |
-| 4 | Clock faces pile up into a tall stack. Some are grey. | (none) | Add them up over a year, and it's days. Over 10 years, it's weeks of your life spent outside, alone, feeding the trap. | 10 |
-| 5 | The stack of grey clocks slowly turns to colour, one by one. | They're not gone | Here is the good news. Those minutes are not gone for good. They're waiting for you. | 8 |
-| 6 | The same person stays at the dinner table, laughing, passing a dish. They don't check the time. | Soon, every minute is yours | Picture staying at the table. No checking where your lighter is. No counting the minutes until the next break. No smell on your hands when your child hugs you. | 15 |
-| 7 | The person cheers at the child's game. Then plays with the kids at the park. Then breathes in fresh morning air on a walk. | (none) | Soon, every minute is yours again. The game. The park. The walk. And the people you love get all of you, not you minus the breaks. | 13 |
-| 8 | The person looks out the window, calm. A soft circle pulses. | Think of one moment you want back | Before you go, think of one moment you want back. Hold it in your mind. (pause 3s) This moment is 3 days away. Hold on to it. Then tap Done. | 16 |
+| 1 | A family dinner. The table is at waist height. One chair is empty. The person is seen small through a glass door, on the balcony, back to the table, with a cigarette. The chat at the table goes on without them. | (none) | Welcome to Day 4. Let's talk about minutes. (pause 1s) How many minutes has the habit taken from you? Not the big, dramatic ones. The ordinary ones. The ones you spent somewhere else. | 15 |
+| 2 | The person stands outside an office door under a hard sun, with "45°C" above the door. Then in the rain, looking at their phone, alone. Then a hand pats a pocket at the front door. | (none) | You know the feeling. Stepping out in the heat. Standing in the rain. Leaving a meeting early. Patting your pocket before you leave home. Reaching for it before you say good morning. Many people call this normal. It isn't. It's what the habit asks of you. | 23 |
+| 3 | Three quick scenes, each seen through a foggy window. A child scores a goal and looks toward an empty spot on the touchline, with only a wisp of smoke showing from behind a wall. A film paused for a smoke break. A friend telling a story to an empty chair. The person who smokes is never shown next to the child. | Those minutes were the trap's | Think of what those minutes held. A goal you missed. A film you paused. A story you only heard half of. Those minutes were not your fault. They were the trap's. | 15 |
+| 4 | Clock faces pile up into a tall stack. Some are grey. | (none) | Add them up over a year, and it's days. Over 10 years, it's weeks of your life spent feeding the trap. | 10 |
+| 5 | The grey clocks stay grey at the bottom of the stack. New clocks land on top, in full colour, one by one. | The next ones are yours | Here is the good news. The past minutes are gone. The next ones are yours. | 8 |
+| 6 | The same dinner. The chair is full now. The person stays at the table, laughing, passing a dish. They don't check the time. | Soon, every minute is yours | Picture staying at the table. No checking where your lighter or your vape is. No counting the minutes until the next break. No smell on your hands. No stepping away from people you love. | 16 |
+| 7 | The person stands on the touchline as the goal goes in, in the spot which was empty in scene 3. Then at the park with friends or family. Then breathing in fresh morning air on a walk. | (none) | Soon, every minute is yours again. The game. The park. The walk. And the people you love get all of you, not you minus the breaks. | 13 |
+| 8 | The person looks out the window, calm. A soft circle pulses. | Think of one moment you want to be there for | Before you go, think of one moment you want to be there for. Hold it in your mind. (pause 3s) From Day 7, you are there for it. You give up nothing you need to get it. Then tap Done. | 20 |
 
-Total: about 111 seconds (1 min 51 s). Add a 9-second music tail to reach 2 minutes.
+Total: about 120 seconds (2 min).
 
 ## 4.4 Day 4 complete
 
@@ -824,7 +932,7 @@ Screen type: Day complete
 
 **Badge:** Day 4: My money, my time
 
-**Message:** Day 4 done. You know what nicotine costs you, in money and in minutes. Soon, both come back to you. Day 5 opens in 12 hours. Tomorrow: what to say when someone offers you a smoke.
+**Message:** Day 4 done. You know what smoking and vaping cost you, in money and in minutes. Soon, both come back to you. And the good part of every break stays. Day 5 opens in 12 hours. Tomorrow: what to say when someone offers you a smoke or a vape.
 
 **Privacy line above the share button:** This card goes to whoever you share it with. Your name and smoking stay private.
 
@@ -836,6 +944,8 @@ Screen type: Day complete
 
 Goal: get ready for smoke breaks, shisha nights and family events.
 
+**Today's truth:** You give up nothing you need. The friends, the chat and the tea all stay.
+
 ## 5.1 Read card: Why people push you to smoke
 
 Screen type: Read card (2 cards, swipe)
@@ -844,13 +954,15 @@ Screen type: Read card (2 cards, swipe)
 
 **Card 1 body:**
 
-Most people won't care if you don't smoke. Many won't even notice.
+Most people won't care if you don't smoke or vape. Many won't even notice.
 
-But now and then, someone pushes. "Come out for a smoke." "One shisha won't hurt."
+Most offers are habit or good manners. A short no ends them.
 
-Here is why. When you say no, some people start to think about their own smoking. It makes them uneasy. So they push you to join them.
+Now and then, someone pushes. "Come out for a smoke." "One shisha won't hurt." "Try this flavour."
 
-It's about them, not you.
+Why? You don't need to know. Some people offer without thinking. Some want company. Some feel uneasy about their own smoking when you say no. None of it is about you.
+
+And look at what stays. The friends stay. The chat stays. The tea and the table stay. The smoke goes. Nothing more.
 
 **Card 2 title:** You don't owe anyone a reason
 
@@ -860,31 +972,39 @@ You don't need to explain. You don't need to argue. You don't need to make anyon
 
 A short, friendly no is enough. The calmer you are, the faster people move on.
 
+Stopped before? A friend might laugh and say, "Again?" Let them. One short line ends it: "Yes, again. This time I have a plan."
+
+Not ready to tell anyone? Then don't. Order a drink, say "I'm good, thanks", and keep it to yourself this month.
+
 **Button:** Show me how
 
 ## 5.2 Practice: Ways to say no
 
 Screen type: Swipe cards
 
-**Intro text:** Here are 4 easy ways to say no. Swipe through them. Pick your favourite. Then say it out loud 3 times. Saying it out loud makes it feel natural when the moment comes.
+**Intro text:** Here are 4 short ways to say no. Swipe through them. Pick the one which sounds like you. Then say it out loud 3 times. A line you have said out loud comes out more easily when the moment arrives.
 
 **Card 1:** "No thanks, I don't smoke."
 
-**Card 2:** "I've stopped, and I feel great."
+**Card 1 for vape-only users:** "No thanks, I don't vape."
+
+**Card 2:** "I'm good, thanks."
 
 **Card 3:** "I'll come for the chat, not the smoke."
+
+**Card 3 for vape-only users:** "I'll come for the chat, not the vape."
 
 **Card 4:** "No thanks, I'll have a tea."
 
 **Button on each card:** Make this my line
 
-**After the user picks one:** "Great choice. Now say it out loud 3 times. Smile when you say it."
+**After the user picks one:** "Now say it out loud 3 times, the way you'd say it to a friend."
 
 **Button:** I said it 3 times
 
-**Reply after tap:** "Well done. It's saved to your Tools tab, so it's always there when you need it."
+**Reply after tap:** "Saved to your Tools tab. It's there when you need it."
 
-Dev note: the default line is "No thanks, I don't smoke."
+Dev note: the default line is "No thanks, I don't smoke." For vape-only users, the default line is "No thanks, I don't vape."
 
 ## 5.3 Quiz: What would you do?
 
@@ -900,25 +1020,25 @@ Screen type: Quiz (one situation per screen, 3 answer options)
 - B. Take one so it isn't awkward.
 - C. Skip every break with your boss from now on.
 
-**Reply if A:** "Good choice. You keep the chat and the fresh air. You skip the smoke. Most people won't think twice about it."
+**Reply if A:** "You keep the chat and the fresh air. You skip the smoke. Most people won't think twice about it. Standing in the smoke feels too hard this week? Then ask your boss for a coffee instead."
 
-**Reply if B:** "Lots of people feel this pull. But a short, friendly no is far less awkward than you think. Try this: go out for the air, say 'No thanks, I've stopped', and keep talking."
+**Reply if B:** "Lots of people feel this pull. But a short, friendly no is far less awkward than it feels now. And one puff is how the trap opens again. Try this: go out for the air, say 'No thanks, I've stopped', and keep talking."
 
-**Reply if C:** "Breaks with your boss matter, and you don't have to give them up. Try this: go out for the air, say 'No thanks, I've stopped', and keep talking."
+**Reply if C:** "Breaks with your boss matter, and you keep them. Only the smoke goes. Try this: go out for the air, say 'No thanks, I've stopped', and keep talking. Or ask your boss for a coffee instead."
 
 ### Situation 2: Friends invite you to a shisha night.
 
 **Options:**
 
-- A. Go, order a fresh juice or a tea, and say "I don't smoke now." Leave early if you want to. **(best answer)**
-- B. Share the shisha, only for tonight.
-- C. Stop seeing these friends.
+- A. Skip the shisha café for the first 3 weeks. See the same friends somewhere else. **(best answer)**
+- B. Go, sit away from the pipe, order a juice or a tea, and leave after an hour.
+- C. Share the shisha, only for tonight.
 
-**Reply if A:** "Good choice. Your friends want you there, not your smoke. A drink in your hand stops most questions. And leaving early is always allowed."
+**Reply if A:** "This is the safe choice for now. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. The NHS says to stay away from your triggers most of all in the first 4 weeks [NHS]. Meet for food, a game or a drive. You keep the friends. After week 3, go back with your line ready."
 
-**Reply if B:** "It's kind to want to fit in. But one shisha is how the trap opens again. Try this: go, order a fresh juice or a tea, and say 'I don't smoke now.'"
+**Reply if B:** "This works for many people after the first weeks. In week 1, a room full of smoke is a hard test. If you go, set a leaving time before you sit down. A drink in your hand stops most questions."
 
-**Reply if C:** "Taking a break from shisha nights in the first weeks is fine. But you don't have to lose your friends. Try this: go, order a fresh juice or a tea, and say 'I don't smoke now.'"
+**Reply if C:** "It's kind to want to fit in. But one shisha is how the trap opens again. Your friends want you there, not your smoke. For the first 3 weeks, see them somewhere else."
 
 ### Situation 3: At a wedding or a majlis, someone hands you a midwakh or a cigarette.
 
@@ -928,13 +1048,13 @@ Screen type: Quiz (one situation per screen, 3 answer options)
 - B. Take it, out of respect.
 - C. Tell the whole room your full story about quitting.
 
-**Reply if A:** "Good choice. A smile and a short no is polite and clear. Most people respect it straight away."
+**Reply if A:** "A smile and a short no is polite and clear. Most people respect it straight away."
 
 **Reply if B:** "Respect matters, and it's kind to think of your host. But saying no politely is respectful too. Try this: smile, say 'No thanks, I've stopped', and pass it on."
 
 **Reply if C:** "You don't owe anyone your story. A short, friendly 'No thanks, I've stopped' is enough. You decide who hears more, and when."
 
-**Closing card after the quiz:** "You're ready. You know what to say, and you know it's about them, not you."
+**Closing card after the quiz:** "You have your line. A short, friendly no is enough. One more line, for your own head. If a thought says 'one won't hurt', you answer: 'Not one puff.'"
 
 **Button:** Finish Day 5
 
@@ -944,39 +1064,41 @@ Screen type: Day complete
 
 **Badge:** Day 5: I know how to say no
 
-**Message:** Day 5 done. You have your line, and you've practised it. When someone offers you a smoke, you'll be ready. Day 6 opens in 12 hours. Tomorrow: your tools for cravings and sleep, and the medicines which help.
+**Message:** Day 5 done. You have your line, and you've said it out loud. The friends, the chat and the tea all stay. Day 6 opens in 12 hours. Tomorrow: the medicines which help, and your tools for cravings and sleep.
 
 **Privacy line above the share button:** This card goes to whoever you share it with. Your name and smoking stay private.
 
 **Share button:** Share my progress
 
-**Share card text:** Day 5. Ready for anything.
+**Share card text:** Day 5. I have my line.
 
 # Day 6
 
 Goal: give the user tools for the hard moments after Day 7, and show the medicines which help.
+
+**Today's truth:** A craving is a wave. It rises, it peaks, and it falls on its own.
 
 ## 6.1 Video: Ride the wave
 
 Screen type: Video exercise
 
 **Title:** Ride the wave
-**Time label:** 3 min
+**Time label:** 4 min
 **Button:** Done
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
 | 1 | A calm ocean at sunrise. Small waves. | Day 6: Ride the wave | Welcome to Day 6. Tomorrow is your last puff. Today, you get ready for what comes after. Let's talk about cravings, and how to handle them. | 13 |
-| 2 | A wave starts to rise far out at sea. The person from earlier days watches from the beach. | Cravings are normal | After you stop, you'll feel cravings sometimes. It's normal. Everyone who stops smoking feels them, most of all in the first weeks. A craving is not a sign of something wrong. It's a sign of an old habit fading. | 19 |
-| 3 | The wave rises, peaks, and falls. A simple curved line traces its shape across the screen. | Rise. Peak. Fall. | A craving is like a wave. It rises. It peaks. Then it falls. It always falls, even when it feels like it won't. | 12 |
-| 4 | A kitchen timer ticks. As the hand moves, the wave shrinks. | It passes | Remember this. The craving passes whether you smoke or not. A cigarette ends this one craving. But it also teaches your brain to send the next one, and the next. | 15 |
-| 5 | The person runs into the sea and pushes against a wave. It knocks them over. They stand up, wet and tired. | Fighting doesn't work | Most people try to fight a craving. They grit their teeth and tell themselves, "Don't think about a cigarette." But fighting a wave only knocks you over. | 13 |
+| 2 | A wave starts to rise far out at sea. The person from earlier days watches from the sand, dry and calm. | Cravings are normal | After you stop, you'll feel cravings sometimes. It's normal. Nearly everyone who stops feels them, most of all in the first weeks. A craving is not a sign of something wrong. It comes from an old habit, and from nicotine leaving your body. | 20 |
+| 3 | One large wave fills the frame. It rises, peaks, and falls. A dot travels along a simple curved line, past the labels "Rise", "Peak" and "Fall". | Rise. Peak. Fall. | A craving is like a wave. It rises. It peaks. Then it falls. It always falls, even when it feels like it won't. | 12 |
+| 4 | The same curved line with a kitchen timer beside it. As the hand moves, the line flattens. | It falls on its own | Remember this. A craving falls on its own. You don't have to smoke to end it. A puff ends this one craving faster. But it also teaches your brain to send the next one, and the next. | 18 |
+| 5 | The person runs into the sea and pushes against a wave. It knocks them off their feet. They stand up, wet and tired. The wave is still there. | Fighting wears you out | Many people try to fight a craving. They grit their teeth and tell themselves, "Don't think about it." Fighting a wave wears you out. And the wave is still there. | 15 |
 | 6 | The person paddles out on a surfboard and rides the wave calmly to the shore. | Ride it | So you don't fight the wave. You ride it. Here's how. First, notice it. Say to yourself, "This is a craving. It's a wave. It will pass." | 13 |
-| 7 | Close-up of the person, eyes closed. A soft circle grows as they breathe in, holds, and shrinks as they breathe out. A small counter shows the count. | Breathe in 4. Hold 7. Out 8. | Second, breathe slowly. In through your nose for 4. Hold for 7. Out through your mouth for 8. Let's do one now. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. And out, 2, 3, 4, 5, 6, 7, 8. | 30 |
-| 8 | Three quick shots: the person drinks a glass of cold water, walks around the block, texts a friend. Then they tap the SOS button on their phone. | Move | Third, move. Drink a glass of cold water. Go for a short walk. Call or text your buddy. Tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes. | 19 |
-| 9 | Three words float above the waves: "Health", "Family", "Breath". | Remember why | Fourth, remember why. Think of the reasons you wrote on Day 0. Your health. Your family. Your breath. The craving is loud, but your reasons are stronger. | 13 |
-| 10 | A calendar runs along the bottom. Each week, the waves get smaller, until the sea is almost flat. | Each wave gets smaller | Here's what happens over time. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. Each wave you ride makes the next one smaller. And one day, you notice you haven't had one in a while. | 18 |
-| 11 | The sea goes still. A plain card appears with a red cross icon and the word "Emergency". Calm, clear design, no alarm sounds. | Cravings are not dangerous. These signs are. | One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. But some signs always need help fast. Chest pain. Trouble breathing. Signs of a stroke, like a face drooping on one side or a weak arm. A fit. These are not cravings. Call emergency services straight away. Tap SOS, then "I feel unwell", to see how. | 29 |
+| 7 | Close-up of the person, eyes closed. A soft circle grows as they breathe in, holds, and shrinks as they breathe out. The circle moves for the whole scene. A small counter shows the count. | Breathe in 4. Hold 7. Out 8. Hard to hold? Skip the hold. | Second, breathe slowly. In through your nose for 4. Hold for 7. Out through your mouth for 8. Lung or heart problems, or pregnant? Skip the hold. Breathe in for 4 and out for 6. Let's do one now. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. And out, 2, 3, 4, 5, 6, 7, 8. | 38 |
+| 8 | Four quick shots: the person takes a piece of nicotine gum from a pack, drinks a glass of cold water, walks around the block, texts a friend. Then they tap the SOS button on their phone. | Move | Third, move. Have nicotine gum, a lozenge or a spray? Use it now. This is what it is for. Drink a glass of cold water. Go for a short walk. Call or text someone you trust. Tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes. | 28 |
+| 9 | Three words float above the waves: "Health", "Family", "Breath". | Remember why | Fourth, remember what is true. The craving asks for something you don't need. And you have the reasons you wrote on Day 0. Your health. Your family. Your breath. | 14 |
+| 10 | A calendar runs along the bottom. Each week, the waves come less often, until the sea is almost flat. In a late week, one bigger wave shows up and passes. | The waves come less often | Here's what happens over time. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. Over the weeks, the waves come less often [NCI]. Some days, a big one still shows up. It passes like the rest. | 20 |
+| 11 | The sea stays calm. A plain card slides up with a phone icon and a short list which stays on screen for the whole scene: "Chest pain", "Trouble breathing", "Signs of a stroke", "A fit". No red cross. No alarm sounds. | A craving is safe. These 4 signs need a call. | One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. For these, call emergency services straight away. The full list is under SOS, then "I feel unwell". | 24 |
 | 12 | Back to the calm sea at sunrise. | Next: 4-7-8 breathing | Next, you'll practise the breathing, then get ready for sleep. Tap Done, and let's practise. | 8 |
 
 Dev note: on scene 4, when urge data exists, add this on-screen line: "Your urge went from [before] to [after] in 10 minutes."
@@ -985,7 +1107,7 @@ Dev note: on scene 4, when urge data exists, add this on-screen line: "Your urge
 
 Dev note: record the pregnancy version of scene 1 as its own file. A redo after a slip uses its own line under the Slip rule.
 
-Total: about 202 seconds (3 min 22 s).
+Total: about 223 seconds (3 min 43 s).
 
 ## 6.2 Tool: 4-7-8 breathing
 
@@ -993,7 +1115,7 @@ Screen type: Script player (breathing circle)
 
 **Title:** 4-7-8 breathing
 
-**Intro text:** This is your calm-down tool. Use it any time a craving hits. It takes about 80 seconds. Sit or stand. Let your shoulders drop.
+**Intro text:** This is your calm-down tool. Use it any time a craving hits. It takes about 80 seconds. Sit or stand. Let your shoulders drop. Lung or heart problems, or pregnant? Skip the hold. Breathe in for 4 and out for 6. Feel dizzy? Stop and breathe normally.
 
 **Button:** Start
 
@@ -1007,11 +1129,11 @@ Screen type: Script player (breathing circle)
 
 **Voice (optional, first round only):** "Breathe in through your nose. Hold it gently. Now let it out slowly through your mouth."
 
-**After round 4:** "Well done. Notice how you feel now, compared to a minute ago. This tool is always in your Tools tab, and it opens after every SOS script."
+**After round 4:** "Notice how you feel now, compared to a minute ago. This tool is always in your Tools tab, and it opens after every SOS script."
 
 **Buttons:** Do it again / Done
 
-Dev note: one round is 19 seconds. 4 rounds is 76 seconds. If the user feels dizzy, the intro on the second use adds: "Feel dizzy? Breathe more gently, or stop and breathe normally."
+Dev note: one round is 19 seconds. 4 rounds is 76 seconds. The gentler option and the dizzy line now sit in the intro text, so they show from the first use.
 
 ## 6.3 Read card: Sleep without nicotine
 
@@ -1021,7 +1143,7 @@ Screen type: Read card (2 cards, swipe)
 
 **Card 1 body:**
 
-The first nights after you stop are often hard. You might wake up a lot or have strange dreams. This is normal withdrawal [NHS].
+Some people sleep badly for the first nights after they stop. You might wake up more or have strange dreams. Others sleep as normal. If it happens to you, it is normal withdrawal [NHS].
 
 It gets better. Sleep problems after stopping pass as your body settles, usually within a few weeks [NHS].
 
@@ -1036,6 +1158,8 @@ It gets better. Sleep problems after stopping pass as your body settles, usually
 
 Source tag for card 2: [NHS] [Kroon 2007]
 
+**Habit 3 for vape-only users:** 3. No coffee, tea or energy drinks after 2 pm.
+
 **Button:** Got it
 
 **Message after 3 bad nights in a row** (sleep "Badly" in the daily check-in, or a rested score of 3 or lower in the sleep log):
@@ -1046,7 +1170,7 @@ Source tag for card 2: [NHS] [Kroon 2007]
 
 Dev note: "Start sleep reset" opens O2.1 directly.
 
-**Extra line in the first 7 days after Day 7:** Bad sleep and thoughts of hurting yourself? Tap SOS, then "I feel unwell".
+**Extra line in the first 7 days after Day 7:** Bad sleep and thoughts of hurting yourself or ending your life? Get support now. Tap SOS, then "I feel unwell".
 
 **Message after 2 weeks of poor sleep** (sleep "Badly", or a rested score of 3 or lower, on 10 of the last 14 nights):
 
@@ -1062,27 +1186,34 @@ Screen type: Read card (2 cards, swipe)
 
 **Card 1 body:**
 
-You don't have to stop on willpower alone. Quit medicines ease cravings and help you stay stopped.
+A quit medicine is strong help. With a stop smoking service, it is stronger still [NHS]. Using one is not cheating. It is treatment.
 
-- Nicotine replacement: a patch, gum, lozenge or mouth spray. It gives you a little nicotine without the smoke. You lower the dose over a few weeks, then stop [NHS].
+Stopping has two parts. One part is in your head: the belief you need a cigarette or a vape. The lessons deal with this part. The other part is in your body, which is used to nicotine. A quit medicine eases this part while it settles.
+
+Nicotine keeps you hooked. The smoke does the damage. So nicotine from a patch or gum is far safer than a cigarette [NHS].
+
+- Nicotine replacement: a patch, gum, lozenge or mouth spray. It gives you nicotine without the smoke [NHS].
 - Varenicline: a tablet from a doctor. It eases cravings and makes smoking feel less rewarding [NHS].
-- Cytisine: a tablet made from a plant. It works in a similar way to varenicline [Cochrane 2023]. It is not sold in every country.
+- Cytisine: a tablet made from a plant. It works in a similar way to varenicline [Cochrane 2023]. It is not sold in every country. It is not offered to people under 18, or aged 66 and over [NICE NG209].
+- Bupropion: a tablet from a doctor. It helps too, but less than varenicline [NICE NG209].
 
 The best ones about double your chance of stopping for good, compared with no medicine [Cochrane 2023]. A patch plus a fast one, like gum or spray, works better than one kind alone [Cochrane 2019].
+
+**Line for vape-only users:** The numbers on this card come from studies of people who smoke. The research on stopping vaping is newer. Want to stop vaping in one step? The NHS says to ask a pharmacist about nicotine replacement [NHS].
 
 **Card 2 title:** How to get them
 
 **Card 2 body:**
 
-Talk to a doctor or pharmacist. Tell them your quit day is tomorrow.
+Ask today. Talk to a doctor or pharmacist, and tell them your stop day.
 
-Some tablets start before your quit day. Your doctor tells you when [NHS].
+Tablets start before your stop day. Varenicline starts 1 to 2 weeks before it [NICE NG209]. So if your doctor gives you a tablet and a later stop day, their day comes first. Keep your lessons, and do Day 7 on their day.
 
-Nicotine replacement starts on your quit day, after your last puff. Use it every day, as the leaflet says, for the whole course [NHS].
+Nicotine replacement starts on your stop day, after your last puff. Ask a pharmacist for it today. Use enough to stop the cravings. Use it every day for at least 12 weeks [NHS]. Lower the dose near the end, as the leaflet says. Need it for longer? This is allowed [NICE NG209].
 
 A stop smoking service gives you medicine and support together. With both, you are up to 3 times more likely to stop [NHS].
 
-**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So varenicline and cytisine are not for you. Nicotine replacement is an option with your midwife's or doctor's advice [NHS].
+**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So varenicline, bupropion and cytisine are not for you. Nicotine replacement is an option with your midwife's or doctor's advice [NHS].
 
 **Small print:** Every medicine has side effects. Read the leaflet. LastPuff does not replace a doctor.
 
@@ -1116,7 +1247,7 @@ Screen type: Voice recorder
 
 **Reply after saving:** "Saved. Your voice is now your SOS script. You're ready for tomorrow."
 
-**Reply after "Use the app voice instead":** "No problem. The app voice plays your script. Record your own any time in the Tools tab."
+**Reply after "Use the app voice instead":** "Okay. The app voice plays your script. Record your own any time in the Tools tab."
 
 ## 6.5 Day 6 complete
 
@@ -1124,7 +1255,9 @@ Screen type: Day complete
 
 **Badge:** Day 6: I am ready
 
-**Message:** Day 6 done. You know how to ride a wave, calm your body and sleep better. Tomorrow is your last puff. Keep one cigarette, or your vape for one last session. Nothing more.
+**Message:** Day 6 done. You know how to ride a wave, calm your body and sleep better. A craving falls on its own. Tomorrow is your last puff. Bring one cigarette, or your vape, to tomorrow's lesson. Nothing more. Don't buy any. None left? Good. Do Day 7 without one. Spare packs, cartons or pods at home? Put them by the door tonight, ready for tomorrow's bag.
+
+**Line for vapers:** Don't buy a new pod or a new disposable for tomorrow. What is left in your vape is enough.
 
 **Message for users with the pregnancy flag:** Day 6 done. You know how to ride a wave, calm your body and sleep better. Tomorrow, you do Day 7 with your reasons, not a cigarette. Don't buy any.
 
@@ -1138,7 +1271,9 @@ Screen type: Day complete
 
 # Day 7
 
-Goal: the user has one last puff (or none), throws away everything they use to smoke or vape, and becomes a non-smoker.
+Goal: the user has one last puff (or none), clears out everything they use to smoke or vape, and becomes a person who doesn't smoke or vape.
+
+**Today's truth:** A puff ends the dip the last one made. Nothing more. You give up nothing you need.
 
 Lock rule: Day 7 is never locked. Stopping smoking is the safest step for every user, including users sent to screen 0.4b. Users sent to 0.4b see a reminder on screen 7.0.
 
@@ -1164,13 +1299,13 @@ Screen type: Quiz (yes or no, one question per screen)
 
 **Buttons for users sent to 0.4b (before the questions):** I have talked to a doctor or pharmacist / Not yet, go on
 
-**Reply after "I have talked to a doctor or pharmacist":** "Great. Follow their plan today."
+**Reply after "I have talked to a doctor or pharmacist":** "Good. Their plan comes first today."
 
-**Reply after "Not yet, go on":** "Okay. Stopping today is the safest step for you. Please talk to a doctor or pharmacist in the next 2 days. Some medicines build up in your blood after you stop smoking [Kroon 2007]. Ask them to check yours."
+**Reply after "Not yet, go on":** "Okay. Stopping today is still the right step for you. Call your doctor or pharmacist today or tomorrow. Say this: 'I stopped smoking today. Please check my medicines.' Smoke makes your body clear some medicines faster. After you stop, some doses need a check within a week [NHS SPS 2023] [NICE NG209]. Do not change a dose on your own."
 
 **Users with the pregnancy flag** do not see Questions 1 and 3. Day 7 always uses the no-smoke version for them.
 
-**Question 1:** Are you somewhere you're allowed to smoke, outside and away from children?
+**Question 1:** Are you somewhere you're allowed to smoke or vape, outside and away from children?
 
 - Reply if Yes: "Good. Next question."
 - Reply if No: "Please go outside, away from children and other people, before you start. Or do this lesson later."
@@ -1178,13 +1313,13 @@ Screen type: Quiz (yes or no, one question per screen)
 
 **Question 2:** Has a doctor or pharmacist given you a quit medicine?
 
-- Reply if Yes: "Good. Take it exactly as they told you. Using nicotine replacement? Start it after your last puff today. Taking a tablet? Keep to the days your doctor gave you. Not sure when to start? Ask your pharmacist today."
+- Reply if Yes: "Good. It's medicine, not a slip. Take it exactly as they told you, for the full course. Using nicotine replacement? Start it after your last puff today. Taking a tablet? Keep to the days your doctor gave you. Not sure when to start? Ask your pharmacist today."
 - Effect: none. The user still does the version they choose.
-- Reply if No: "Thanks. One more."
+- Reply if No: "Okay. Want help with cravings? Ask a pharmacist about nicotine replacement today. One more question."
 
 **Question 3:** Do you want to do Day 7 without a last puff?
 
-- Reply if Yes: "Good choice. You do today's lesson without a cigarette or vape."
+- Reply if Yes: "You do today's lesson without a cigarette or vape. You already know what a puff gives you."
 - Effect: the app plays the no-smoke version of 7.1 and 7.3.
 - Reply if No: "All set."
 
@@ -1200,19 +1335,24 @@ Screen type: Read card
 
 You made it to Day 7. Six days of facts. Six days of seeing the trap clearly.
 
-Today, you have one last cigarette or one last vape. Then you throw away everything you use to smoke or vape.
+Today, you test one last cigarette or one last vape, with your full attention. Then you clear out everything you use to smoke or vape.
+
+Why one last puff? You check the promise one final time, with your eyes open. Want to skip it? Tap "I don't have one".
 
 Here is what you need:
 
-- One cigarette, or your vape for one last session. Nothing more.
-- A bag for everything you throw away: lighters, packs, pods, chargers, devices, pipes.
+- One cigarette, or your vape for one last session. Nothing more. Don't buy any for this.
+- A bag for everything you clear out: lighters, packs, pipes, tobacco.
+- A second bag if you vape: for devices, pods, liquid, chargers and batteries.
 - A quiet place outside, away from children.
 - 30 minutes.
 - Your phone on silent, with other apps closed.
 
+The first bag goes in the bin outside. The second bag goes to a battery or e-waste bin, not your household bin. A vape has a battery, and in a household bin it is a fire risk [US EPA].
+
 No cigarette or vape with you? Tap "I don't have one".
 
-**Line for vapers:** Your last session is a few slow puffs, not a whole pod. With heated tobacco, use one stick. After it, your device, pods, liquid, sticks and charger all go in the bag.
+**Line for vapers:** Your last session is 3 slow puffs, not a whole pod. A vape has no end, so you give it one. With heated tobacco, use one stick. After it, your device, pods, liquid and charger go in the second bag. Take this bag to a battery or e-waste bin, or to a shop which takes vapes back. No time today? Give the bag to someone you trust until you do.
 
 **Line for shisha:** A full shisha session is too long for this lesson. Do Day 7 without a last puff. Tap "I don't have one". Then put your shisha pipe, hose, coals and tobacco in the bag.
 
@@ -1226,9 +1366,11 @@ Dev note: "I don't have one" plays the no-smoke version.
 
 You made it to Day 7. Six days of facts. Six days of seeing the trap clearly.
 
-Today, you do this lesson without a cigarette or vape. It's a strong choice.
+Today, you do this lesson without a cigarette or vape. You already know what a puff gives you. You don't need one more to check.
 
 You need a quiet place, a bag for anything you still have, and 30 minutes. Put your phone on silent.
+
+Still have a vape, pods or batteries? They go in their own bag, to a battery or e-waste bin. Not your household bin [US EPA].
 
 Dev note: the no-smoke version shows when 7.0 Question 3 was Yes, the user tapped "I don't have one", the user is redoing Day 7 after a slip, or the user has the pregnancy flag.
 
@@ -1255,52 +1397,56 @@ Dev note: skip empty reasons.
 Screen type: Video exercise (guided)
 
 **Title:** The last puff
-**Time label:** 4 min
+**Time label:** 6 min
 **Button:** Done
 
-Note: the user follows along outside with their real cigarette or vape. Leave the pauses in. Use only a soft background tone under the pauses. The visuals show one person with a cigarette. Vape users see the same scenes with a vape.
+Note: the user follows along outside with their real cigarette or vape. Leave the pauses in. Use only a soft background tone under the pauses. The visuals show one person with a cigarette. Vape users see the same scenes with a vape, and never a cigarette and a vape together. Light: scenes 1 to 11 use cool, grey-blue light with no sun. Warm light and the apricot colour arrive only in scene 12, the first smoke-free moment. The person is never drawn smiling while they hold or puff a cigarette or vape. The player shows a pause button for the whole video.
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
-| 1 | Soft morning light. A quiet balcony. The person from earlier days sits down on a chair. | Day 7: The last puff | Welcome to Day 7. This is the day you have been getting ready for. For the next few minutes, follow my voice. Do each step with your real cigarette or vape. Take your time. There's no rush. | 17 |
-| 2 | Close-up of one cigarette, or one vape, held in an open hand. Nothing else in the frame. | Look | Hold your cigarette or your vape in your hand. Look at it. (pause 2s) The shape. The colour. The brand. (pause 2s) This small thing has taken a big place in your life. Today, you see it as it is. | 22 |
-| 3 | The hand brings it close to the face. | Smell | Now bring it close and smell it. (pause 2s) Notice the smell on its own. Not the memories. Not the coffee, or the break with friends. Only the smell. (pause 2s) | 17 |
+| 1 | Cool, grey-blue early light. No sun yet. A quiet balcony. The person from earlier days sits down on a chair. Neutral face. | Day 7: The last puff | Welcome to Day 7. This is the day you have been getting ready for. For the next few minutes, follow my voice. Do each step with your real cigarette or vape. Take your time. There's no rush. Fall behind? Pause the video and catch up. | 21 |
+| 2 | Close-up of one cigarette held in an open hand. Vape users see one vape. Nothing else in the frame. Cool light. | Look | Hold your cigarette or your vape in your hand. Look at it. (pause 2s) The shape. The colour. The brand. (pause 2s) This small thing has taken a big place in your life. Today, you see it as it is. | 22 |
+| 3 | The hand brings it close to the face. Neutral face. | Smell | Now bring it close and smell it. (pause 2s) Notice the smell on its own. Not the memories. Not the coffee, or the break with friends. Only the smell. (pause 2s) | 17 |
 | 4 | Small pictures from Day 2 float past: a feather, a scale, a clock. | The old story | For years, your brain told you this meant calm. Focus. A break. On Day 2, you checked those stories one by one. Now, let's check the thing itself. | 14 |
-| 5 | The person lights the cigarette, or switches on the vape, and takes one slow puff, eyes closed. Their face is calm and curious. | One slow puff | Light it, or switch it on. Take one slow puff. (pause 3s) Notice the taste. Is it harsh? Hot? Bitter? Sweet? (pause 3s) Notice your throat and your chest. There's no right answer. Only what you notice. | 23 |
-| 6 | The person breathes out. Smoke or vapour drifts away. The camera stays on their face. Nothing changes around them. | What changed? | Now breathe out slowly. Watch it drift away. (pause 3s) Wait a moment. Notice what changes. (pause 5s) For most people, nothing big happens. A small buzz. A dry mouth. No problem solved. Whatever you felt, notice it. The promise was always bigger than the puff. | 28 |
-| 7 | The cigarette or vape rests in the person's hand. Three questions appear one by one. | What has it given me? / What has it taken? / Is it worth it? | If you want, take one more slow puff. Or don't. It's your choice. (pause 3s) Now ask yourself three questions. What has this given me? (pause 3s) What has this taken from me? (pause 3s) Is it worth it? (pause 3s) | 28 |
-| 8 | The user's reasons appear on screen, one after another, in large text. | [reason 1] / [reason 2] / [reason 3] | Read your reasons on the screen. (pause 5s) These are what you choose today. | 12 |
-| 9 | The person presses the cigarette out in an ashtray until the smoke stops, or switches the vape off. Slow motion. | Put it out | Now put it out. Press the cigarette out until the smoke stops, or switch your vape off. (pause 3s) This was your last puff. (pause 5s) Your body starts to heal from this minute. | 21 |
-| 10 | The person drops a lighter, a pack, pods, a charger and a vape into a bag. They tie it and carry it to the bin outside. The lid closes. | Throw it all away | Take your bag. Put in every lighter, pack, pod, charger, device, pipe and pinch of tobacco you have. (pause 3s) Tie the bag and put it in the bin outside. More at home, in the car or at work? Throw it away today. A clear home makes the next weeks easier. | 25 |
-| 11 | The person sits back down. A soft circle grows and shrinks with a counter. | Breathe in 4. Hold 7. Out 8. | Come back and sit down. Let's breathe together. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause 2s) | 25 |
-| 12 | Light fills the balcony. The person stands and takes a deep breath of fresh air. | You are a non-smoker | This was your last puff. (pause 2s) From this moment, you are a non-smoker. Not someone trying to stop. A person who doesn't smoke or vape. You have walked out of the trap. (pause 2s) Next, you make your promise. Tap Done when you're ready. | 25 |
+| 5 | The person lights the cigarette, or raises the vape, and takes one slow puff. Eyes open, looking at it. Neutral mouth, no smile. Cool, flat light. No glow on the cigarette or the face. | One slow puff | Light it, or bring your vape up. Take your time. (pause 8s) Now take one slow puff. (pause 4s) Notice the taste. Is it harsh? Hot? Bitter? Sweet? (pause 3s) Notice your throat and your chest. There's no right answer. Only what you notice. | 34 |
+| 6 | The person breathes out. Smoke or vapour drifts away. The camera stays on their face. Neutral face, no smile. Nothing changes around them. The light stays cool. | What changed? | Now breathe out slowly. Watch it drift away. (pause 3s) Wait a moment. What changes in your body? Notice it for yourself. (pause 8s) Did you feel relief? After a long wait, this is what to expect. The relief is real. Now look at where it comes from. It is the dip from your last one ending. This puff fixed what the last one caused. Nothing more. (pause 3s) Felt little? A small buzz, a dry mouth? Notice this too. (pause 2s) Now check one thing. Is one problem in your life solved? (pause 5s) You have your own answer. The promise was always bigger than the puff. | 68 |
+| 7 | The cigarette or vape rests in the person's hand. Three questions appear one by one, as large words. | What has it given me? / What has it taken? / Is it worth it? | If you want, take one more slow puff. Or don't. It's your choice. (pause 5s) Now ask yourself three questions. What has this given me? (pause 4s) What has this taken from me? (pause 4s) Is it worth it? (pause 4s) | 33 |
+| 8 | The user's reasons appear on screen, one after another, in large text. Each reason stays for at least 4 seconds. | [reason 1] / [reason 2] / [reason 3] | Read your reasons on the screen. (pause 12s) These are what you choose today. | 19 |
+| 9 | The person presses the cigarette out in an ashtray: a bent stub, with the last wisp of smoke fading. Vape users see a hand putting the vape down on the table. Slow motion. Cool light. | Put it out | Nobody is telling you to stop. This part is yours. (pause 3s) When you are ready, put it out. Press the cigarette out until the smoke stops. Using a vape? Put it down, out of your hand. (pause 8s) You did this. This was your last puff. (pause 5s) From this minute, no more smoke or vapour goes into your body. | 43 |
+| 10 | The person puts a lighter, a pack and a pipe into one bag. They put a vape, pods and a charger into a second, smaller bag. They tie both bags and set them by the door. No vape or battery is shown going into a household bin. | Bag it all | Take your bag. Put in every lighter, pack, pipe and pinch of tobacco you have. A vape, pods, liquid, a charger or batteries? They go in the second bag. (pause 12s) Tie the bags and put them by the door. After this lesson, the first bag goes in the bin outside. The second bag goes to a battery or e-waste bin, not your household bin. More at home, in the car or at work? Clear it out today. A clear home makes the next weeks easier. | 51 |
+| 11 | The person sits back down. A soft circle grows and shrinks with a counter. The circle moves for the whole scene. | Breathe in 4. Hold 7. Out 8. Hard to hold? Skip the hold. | Sit down again. Let's breathe together. Hard to hold your breath? Skip the hold. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause 2s) | 28 |
+| 12 | Warm light fills the balcony for the first time in this video. The cigarette and the ashtray are gone. The tied bags sit by the door. The person stands at the rail and takes a deep breath of fresh air. This is the first frame where they smile. Hold the on-screen text for 5 seconds. | You don't smoke or vape | This was your last puff. (pause 2s) From this moment, you don't smoke or vape. You are not a person who is trying to stop. You are a person who doesn't smoke or vape. You have walked out of the trap. (pause 2s) From here, one rule. Not one puff. (pause 2s) Next, you make your promise. Tap Done when you're ready. | 34 |
 
-Total: about 257 seconds (4 min 17 s).
+Total: about 384 seconds (6 min 24 s).
 
 **Line for midwakh:** Tap the pipe out.
 
 Dev note: for midwakh users, the line above replaces the scene 9 on-screen text, and the scene 9 visual shows the person tapping out a midwakh pipe.
 
+**Line for vape-only users:** Put it down
+
+Dev note: for vape-only users (users who ticked only vapes or heated tobacco on screen 0.1b), the line above replaces the scene 9 on-screen text, and the scene 9 visual shows a hand putting the vape down on the table.
+
 ### 7.3 No-smoke version
 
-Shown when 7.0 Question 3 was Yes, the user tapped "I don't have one", the user is redoing Day 7 after a slip, or the user has the pregnancy flag. It replaces scenes 1, 2, 3, 5, 6, 7, 9, 10 and 12. Scenes 4, 8 and 11 stay the same. Time label: 3 min.
+Shown when 7.0 Question 3 was Yes, the user tapped "I don't have one", the user is redoing Day 7 after a slip, or the user has the pregnancy flag or the stop-now flag. It replaces scenes 1, 2, 3, 5, 6, 7, 9, 10 and 12. Scenes 4, 8 and 11 stay the same. Time label: 4 min.
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
 | 1 | Same as above. | Day 7: The last puff | Welcome to Day 7. Today, you do this without a cigarette or vape. It's the right choice for you. Follow my voice. Take your time. | 12 |
-| 2 | An outline of a cigarette and a vape, drawn in soft grey, appears on an empty table. | Picture it | Close your eyes for a moment. Picture your cigarette or your vape in your hand. The shape. The colour. The brand. (pause 3s) | 14 |
-| 3 | The outline fades a little. | The smell | Think of the smell. Stale and strong, or sweet and fake. (pause 2s) Notice it's only a smell, without the memories wrapped around it. | 12 |
+| 2 | An outline of the user's own product, a cigarette or a vape, drawn in soft grey, appears on an empty table. One outline, never both. | Picture it | Close your eyes for a moment. Picture your cigarette or your vape in your hand. The shape. The colour. The brand. (pause 3s) | 14 |
+| 3 | The outline fades a little. | The smell | Think of the smell. (pause 3s) Notice it's only a smell, without the memories wrapped around it. | 11 |
 | 4 | Small pictures from Day 2 float past: a feather, a scale, a clock. | The old story | For years, your brain told you this meant calm. Focus. A break. On Day 2, you checked those stories one by one. Now, let's check the thing itself. | 14 |
 | 5 | The outline stays still. | The taste | Now think of the first puff. The taste. The hit in your throat. (pause 3s) Was it ever the taste you wanted? Or the feeling you hoped would come after? | 16 |
-| 6 | A wave rises and falls beside the outline. | What came after | And what came after? A short lift. Then the dip. Then the pull toward the next one. The promise was always bigger than the puff. | 13 |
-| 7 | Three questions appear one by one. | What has it given me? / What has it taken? / Is it worth it? | Open your eyes. Ask yourself three questions. What has nicotine given me? (pause 3s) What has it taken from me? (pause 3s) Is it worth it? (pause 3s) | 19 |
-| 8 | The user's reasons appear on screen, one after another, in large text. | [reason 1] / [reason 2] / [reason 3] | Read your reasons on the screen. (pause 5s) These are what you choose today. | 12 |
-| 9 | The grey outline fades away to nothing. | Let it go | Picture the cigarette or vape fading away. (pause 3s) It has no place in your life from today. | 12 |
-| 10 | A bag is tied and dropped in a bin. | Throw it all away | If there are cigarettes, vapes, pods, lighters or pipes at home, throw them away today. Or ask someone you trust to take them. A clear home makes the next weeks easier. | 14 |
-| 11 | The person sits back down. A soft circle grows and shrinks with a counter. | Breathe in 4. Hold 7. Out 8. | Come back and sit down. Let's breathe together. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause 2s) | 25 |
-| 12 | Light fills the room. The person stands at the open window. | You are a non-smoker | From this moment, you're a non-smoker. If you have a plan from your doctor or midwife, follow it every day. (pause 2s) Next, you make your promise. Tap Done when you're ready. | 17 |
+| 6 | A wave rises and falls beside the outline. | What came after | And what came after? Relief, for a few minutes. It was the dip from the last one ending. Nothing more. Then the next dip, and the pull toward the next one. The promise was always bigger than the puff. | 19 |
+| 7 | Three questions appear one by one, as large words. | What has it given me? / What has it taken? / Is it worth it? | Open your eyes. Ask yourself three questions. What has it given me? (pause 4s) What has it taken from me? (pause 4s) Is it worth it? (pause 4s) | 22 |
+| 8 | The user's reasons appear on screen, one after another, in large text. Each reason stays for at least 4 seconds. | [reason 1] / [reason 2] / [reason 3] | Read your reasons on the screen. (pause 12s) These are what you choose today. | 19 |
+| 9 | The grey outline fades away slowly, until the table is empty. | Let it go | Picture the cigarette or vape fading away. (pause 3s) It has no place in your life from today. | 12 |
+| 10 | Two tied bags by a door. One goes into the bin outside. The smaller one, with a battery mark on it, is handed to a second person. No vape or battery is shown going into a household bin. | Clear it all out | Still have cigarettes, lighters, tobacco or pipes at home? Put them in the bin outside today. Vapes, pods and batteries go to a battery or e-waste bin, not your household bin. Or ask someone you trust to take them. A clear home makes the next weeks easier. | 22 |
+| 11 | The person sits back down. A soft circle grows and shrinks with a counter. The circle moves for the whole scene. | Breathe in 4. Hold 7. Out 8. Hard to hold? Skip the hold. | Sit down again. Let's breathe together. Hard to hold your breath? Skip the hold. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause 2s) | 28 |
+| 12 | Warm light fills the room. The person stands at the open window and smiles. | You don't smoke or vape | From this moment, you don't smoke or vape. If you have a plan from your doctor or midwife, follow it every day. (pause 2s) From here, one rule. Not one puff. (pause 2s) Next, you make your promise. Tap Done when you're ready. | 24 |
 
-Total: about 180 seconds (3 min).
+Total: about 213 seconds (3 min 33 s).
 
 ## 7.4 My promise
 
@@ -1312,9 +1458,9 @@ Screen type: Write-in and sign
 
 **Promise text (large):**
 
-I am a non-smoker from today.
-I do not need nicotine to relax, to focus or to take a break.
-I choose my health, my people and my future.
+I don't smoke or vape, from today.
+I give up nothing I need. I relax, I focus and I take my breaks without a puff.
+Not one puff. I choose my health, my people and my future.
 
 **Optional text box label:** Add your own line (optional)
 
@@ -1338,15 +1484,15 @@ Dev note: scenes 2 to 9 are the Final Script (see "Craving scripts"). Scenes 2 t
 
 | Scene | Visual direction | On-screen text | Voice-over | Sec |
 |---|---|---|---|---|
-| 1 | A calm sea at sunrise, from Day 6. | Your script | This is your main craving script. From today, it plays when you tap SOS. Listen now, while you feel calm. Then it's ready when you need it. (pause 2s) | 15 |
-| 2 | The person from earlier days, standing on the beach, looking at the sea. | I am a non-smoker now. I don't smoke or vape. | I am a non-smoker now. I don't smoke or vape. (pause 2s) This feeling is a craving. It comes from an old habit. It is not a need. It's a signal, and it's fading. | 18 |
-| 3 | A single wave rises, peaks, and falls on the shore. | It rises. It peaks. It falls. | I know how waves work. This one rises, it peaks, and it falls. It falls whether I smoke or not. | 10 |
-| 4 | The balance scale from Day 2, tipped heavily on "Takes". | A bad deal | Nicotine never gave me much. A short lift. A few minutes of calm. And it took my breath, my money and my time. | 12 |
+| 1 | A calm sea at sunrise, from Day 6. The sea moves gently. | Your script | This is your main craving script. From today, it plays when you tap SOS. Listen now, while you feel calm. Then it's ready when you need it. (pause 2s) | 15 |
+| 2 | The person from earlier days, standing on the beach, looking at the sea. | I don't smoke or vape. This is who I am now. | I don't smoke or vape. This is who I am now. (pause 2s) This feeling is a craving. It comes from an old habit, and from nicotine leaving my body. It is not a need. It passes. | 19 |
+| 3 | A single wave rises, peaks, and falls on the shore. | It rises. It peaks. It falls on its own. | I know how waves work. This one rises, it peaks, and it falls. It falls on its own. I don't have to smoke to end it. | 12 |
+| 4 | The balance scale from Day 2, tipped heavily on "Takes". The "Gives" pan holds one small item, drawn as a dip being filled in. | A bad deal | The habit gave me one thing. It ended the dip it made. And it took my money, my time and my control. | 11 |
 | 5 | The user's reasons appear in large text, one by one. | [reason 1] / [reason 2] / [reason 3] | I remember why I stopped. My reasons are on my screen. They are still true, right now. (pause 3s) | 12 |
-| 6 | The body outline from Day 3, glowing warmer. | My body is healing | My body is healing every day. My breathing is getting easier. My taste and smell are coming back. | 9 |
+| 6 | The body outline from Day 3, glowing warmer. | I give up nothing I need | My body gets better every day. I give up nothing I need. | 7 |
 | 7 | Three quick shots: a glass of cold water, a person walking, the breathing circle. Then a person smiling and shaking their head at an offered cigarette. | My line: [my no line] | If the craving stays strong, then I drink cold water, walk for 5 minutes and breathe 4-7-8. If someone offers me a cigarette or a vape, then I say my line. Short and calm. | 15 |
 | 8 | The person on the beach, calm, the sea now flat. | Free since today | Every day free counts. I'm proud of each one. I am free. | 7 |
-| 9 | A tied bag drops into a bin. The lid closes. | Today I threw it all away | Today I threw it all away. I don't need it back. (pause 2s) | 7 |
+| 9 | Two tied bags leave the home. One drops into the bin outside. The other, with a battery mark on it, goes into a battery or e-waste box. The door closes. | Today I threw it all away | Today I threw it all away. I don't need it back. (pause 2s) | 7 |
 | 10 | The SOS button on the Home screen, glowing gently. | Tap SOS any time | From now on, each time you hear this, remember today. The day you had your last puff. (pause 2s) Tap Done. | 11 |
 
 Total: about 116 seconds (1 min 56 s). Add a 4-second music outro to reach 2 minutes.
@@ -1359,9 +1505,11 @@ Screen type: Day complete
 
 **Badge:** Free
 
-**Title:** You did it
+**Title:** You don't smoke or vape
 
-**Message:** You are a non-smoker. Your body starts to heal within 20 minutes of your last puff.
+**Message:** You did Day 7. You don't smoke or vape. This is who you are now. Within 20 minutes of a last cigarette, the pulse starts to settle. Within 8 hours, the carbon monoxide in the blood falls by half [NHS].
+
+**Message for vape-only users:** You did Day 7. You don't vape. This is who you are now. From this minute, no more vapour goes into your body.
 
 **Counter line:** Smoke-free and vape-free for [hours] hours
 
@@ -1381,26 +1529,40 @@ Screen type: Read card (must be read before the Home screen opens)
 
 **Body:**
 
-Most people have cravings in the first days. Many also feel grumpy, restless, hungry or low. Some find it hard to sleep or focus.
+You stopped. From here, your body gets used to life without smoke or vapour. This is recovery. Here is how it feels, so nothing surprises you.
 
-These are normal withdrawal signs. They are not dangerous [NHS]. They are worst in the first week. On average, they last 3 to 4 weeks [NHS].
+In the first days, you get cravings. Some people also feel grumpy, restless, hungry or low. Some find it hard to sleep or focus. Others feel fine.
+
+These signs mean nicotine is leaving your body. They are not dangerous [NHS]. They are worst in the first week. On average, they last 3 to 4 weeks [NHS]. Each one passes without a puff.
+
+Less common: more coughing for a while, feeling dizzy, mouth ulcers or constipation. They pass too [NHS]. Ask a pharmacist if one bothers you.
 
 What helps:
 
+- Use your quit medicine every day, if you have one. Use the full course.
 - Play your SOS script and do 4-7-8 breathing.
 - Drink water and eat regular meals.
 - Keep your hands and mouth busy.
-- Use your quit medicine every day, if you have one.
+- Have less coffee, tea and energy drinks this week. After you stop smoking, the same cup feels stronger [Kroon 2007].
+- For the first 2 weeks, drink less alcohol, or none. After a drink, saying no is harder [NCI].
 
-Low mood for more than 2 weeks? Talk to a doctor. Thoughts of hurting yourself? Tap SOS, then "I feel unwell".
+Take a medicine every day for another illness? Tell your doctor or pharmacist this week: "I stopped smoking." Smoke makes your body clear some medicines faster. After you stop, some doses need a check within a week [NHS SPS 2023] [NICE NG209]. Do not change a dose on your own.
+
+Low mood for more than 2 weeks? Talk to a doctor.
+
+**Get support now line:** Thoughts of hurting yourself or ending your life? Tap "Get support now". Or tap SOS, then "I feel unwell".
 
 Chest pain, trouble breathing, signs of a stroke or a fit are never withdrawal. Call [local emergency number] straight away.
 
-**Line for users who use nicotine replacement:** Keep using your patch, gum, lozenge or spray as planned. It's a short-term medicine, not a slip. You lower the dose over a few weeks, then stop [NHS].
+**Line for users who use nicotine replacement:** Keep using your patch, gum, lozenge or spray as planned. It's medicine, not a slip. Use enough to stop the cravings, every day, for at least 12 weeks [NHS]. Lower the dose near the end, as the leaflet says.
 
-**Extra line for users sent to 0.4b:** Keep following the plan from your doctor or pharmacist. Ask them to check your other medicines this week.
+**Line for vape-only users:** Did you vape to get off cigarettes? One rule for hard days: never swap back to cigarettes. Smoking is far more harmful than vaping [NHS]. Strong pull? Play your script, breathe 4-7-8 and use your quit medicine first.
 
-**Buttons:** Add an emergency contact / Got it
+**Extra line for users sent to 0.4b:** Keep following the plan from your doctor or pharmacist. Call them this week and say: "I stopped smoking. Please check my medicines." Some doses need a check within a week of stopping [NHS SPS 2023] [NICE NG209].
+
+**Buttons:** Add an emergency contact / Get support now / Got it
+
+Dev note: "Get support now" opens the crisis card directly. For vape-only users, hide the coffee line and the paragraph which starts "Take a medicine every day". Both are about tobacco smoke.
 
 ## 7.8 Tonight
 
@@ -1412,11 +1574,13 @@ Screen type: Read card
 
 Eat a proper meal. Drink plenty of water.
 
-Tonight, keep away from the places where you used to smoke or vape.
+Tonight, stay out of your old smoking or vaping spot. Sit somewhere new. Vaped all over your home? Change one small thing. Put a glass of water where your vape used to sit.
+
+Skip alcohol tonight. After a drink, saying no is harder [NCI].
 
 Go to bed at your usual time. Your night script plays 30 minutes before bed.
 
-Tomorrow morning, you wake up as a non-smoker. Your morning script is ready for you.
+Tomorrow morning, you wake up as a person who doesn't smoke or vape. Your morning script is ready for you.
 
 **Button:** Go to Home
 
@@ -1443,14 +1607,18 @@ The tab bar shows on every main screen: Home / Progress / Community / Tools / Pr
 |---|---|---|
 | 0 | Getting started | A few questions to keep you safe. |
 | 1 | Why do I smoke? | See how the trap works. |
-| 2 | Myths about nicotine | Five beliefs. Which ones are true? |
+| 2 | Myths about nicotine | What do you believe about nicotine? Check what is true. |
 | 3 | What smoke does to your body | See what smoke does inside you, and what heals. |
-| 4 | Money and time | What does smoking cost you each year? |
-| 5 | Saying no | Easy ways to say no to a smoke. |
+| 4 | Money and time | What does it cost you each year? |
+| 5 | Saying no | Easy ways to say no. |
 | 6 | Cravings, sleep and medicines | Set up your tools for after Day 7. |
 | 7 | The last puff | Your last puff, and your first day free. |
 
 **Day 7 day line on a redo after a slip, or with the pregnancy flag:** Your fresh start.
+
+**Day title for vape-only users (Day 1):** Why do I vape?
+
+**Day line for vape-only users (Day 3):** See what vaping does inside you, and what is known so far.
 
 ### Lesson list
 
@@ -1466,7 +1634,7 @@ The tab bar shows on every main screen: Home / Progress / Community / Tools / Pr
 - **Check-in button:** Start
 - **Check-in card after it is done:** Checked in today. See you tomorrow.
 - **Coach card:** as in "Coach card on Home" (Life coach)
-- **Hard time card (shown 2 hours before [hardest time]):** Your hard time of day is coming. Got cold water and gum ready? Your script is one tap away.
+- **Hard time card (shown 2 hours before [hardest time]):** Your hard time of day is close. Your plan: [my plan]. Your script is one tap away.
 - **Health card:** Next health win in [N] days.
 - **Health card button:** See all
 - **SOS button:** SOS
@@ -1507,7 +1675,7 @@ Dev note: "Pick a trigger script" lists the Script 6 trigger scripts, with the u
 
 **Buttons:** Better / Still strong / Surf it
 
-- After "Better": "Well done. You rode the wave." Button: Close
+- After "Better": "The wave is falling. You did not smoke or vape to end it." Button: Close
 - After "Still strong": first, when a plan exists, the line "Your plan for [trigger 1]: [trigger plan 1]". Then "Let's breathe together." Then the 4-7-8 breathing tool (screen 6.2) plays.
 - After "Surf it": opens the urge-surfing guide (ongoing exercise 1 in exercises.md).
 
@@ -1515,7 +1683,7 @@ Dev note: "Pick a trigger script" lists the Script 6 trigger scripts, with the u
 
 **Title:** Talk to someone now
 
-**Body:** Saying a craving out loud to someone often helps it pass.
+**Body:** Say the craving out loud to someone. It often helps the craving pass.
 
 **Buttons:** Message [support name] / Text my buddy / Message my coach / Call [contact name]
 
@@ -1534,7 +1702,7 @@ Dev note: "Message [support name]" shows only if ticked on 7.7b. Hide any button
 - **Story card meta:** [first name or initial] · [days] days free
 - **Button on a story:** This helped me ([count])
 - **Link:** Report this story
-- **Report reply:** "Thanks. Our team will look at it today."
+- **Report reply:** "Reported. Our team will look at it."
 - **Empty state:** "No stories yet. Check back soon."
 
 ### My buddy
@@ -1572,8 +1740,8 @@ Dev note: "Message [support name]" shows only if ticked on 7.7b. Hide any button
 | Emergency contact | [contact name], or "Add an emergency contact" | Edit |
 | Badges | [earned] of 13 earned | Open |
 | Quit medicines | Patches, gum, sprays and tablets which help. | Open |
-| Find a clinic near me | Help to stop smoking | Open |
-| I feel unwell | Chest pain, trouble breathing or a fit? Tap here. | Open |
+| Find a clinic near me | Help to stop smoking or vaping | Open |
+| I feel unwell | Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here. | Open |
 | Also quitting alcohol? | Try LastSip, our sister app. | Open |
 | Privacy policy | Read how we keep your data safe. | Open |
 | Delete my data | Removes everything you told us. | Open |
@@ -1593,8 +1761,8 @@ Dev note: "Quit medicines" opens screen 6.3b. "Also quitting alcohol?" opens Las
 
 Opens from "Find a clinic near me" (screen 0.4b, mood card, screen 6.3b, Profile, coach replies).
 
-- **Title:** Get help to stop smoking
-- **Top line:** Here are places near you which help people stop smoking. Many helplines are free to call.
+- **Title:** Get help to stop smoking or vaping
+- **Top line:** Here are places near you which help people stop. Many helplines are free to call. You vape? Ask if they help with vaping when you call.
 - **Row:** [name] · [Clinic or Helpline] · [distance or "Phone"]
 - **Row buttons:** Call / Directions
 - **Empty state:** "We don't have a list for your area yet. Please ask your own doctor or pharmacist, or call [local emergency number] in an emergency."
@@ -1620,21 +1788,21 @@ Screen type: Quiz (one question per screen, shown once a day from Day 8)
 **Question 3:** Any cravings since yesterday?
 **Options:** None / A few / Strong
 
-**Question 4:** Did you smoke or vape since your last check-in?
-**Options:** No / Yes
+**Question 4:** Still free of smoking and vaping since your last check-in?
+**Options:** Yes, still free / No, I had some
 
-**Link on every check-in screen (Days 8 to 14):** Chest pain, trouble breathing or a fit? Tap here.
+**Link on every check-in screen (Days 8 to 14):** Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here.
 
 Dev note: the link opens the "I feel unwell" screen.
 
 **Replies (the first match wins):**
 
-- Question 4 = Yes: opens the Slip flow.
-- Question 1 = Hard, or Question 3 = Strong: "Thanks for telling us. Let's ride this one together." Then the main craving script plays.
+- Question 4 = No, I had some: opens the Slip flow.
+- Question 1 = Hard, or Question 3 = Strong: "Hard days are common in the first weeks. They pass. Your script is next." Then the main craving script plays.
 - Question 2 = Badly on 10 of the last 14 nights: the screen 6.3 "2 weeks of poor sleep" message.
 - Question 2 = Badly for 3 days in a row: the screen 6.3 "3 bad nights in a row" message, with its first-week extra line.
-- Question 3 = A few: "A few cravings are normal. Each one you ride makes the next one smaller. Nice work."
-- All other answers: "Day [day X] free. Nice work. See you tomorrow."
+- Question 3 = A few: "A few cravings are normal. You rode them. Each one fell on its own."
+- All other answers: "Day [day X] free. See you tomorrow."
 
 **Button:** Done
 
@@ -1655,10 +1823,11 @@ Dev note: the link opens the "I feel unwell" screen.
 - With a goal and a price: "[goal]: [percent]% there"
 - With a goal and no price: "[goal]. Add a price to see the bar fill." Button: Add a price
 - No goal: "Add a goal to see your savings grow toward it." Button: Add a goal
-- Goal reached: "You've saved enough for [goal]. Go and enjoy it." Button: Set a new goal
+- Goal reached: "You've saved enough for [goal]. It is yours." Button: Set a new goal
 
 **Block 4 (big number):** about [cigarettes not smoked]
 **Label:** cigarettes and vapes not used
+**Label for vape-only users:** times you did not reach for a vape
 **Helper:** Based on the [uses per day] a day you told us about on Day 0.
 
 **Block 5: Body healing card**
@@ -1674,16 +1843,16 @@ Screen type: Day complete (milestone). Each opens the first time the app is open
 
 | Day | Badge | Title | Message | Button |
 |---|---|---|---|---|
-| 1 | First day free | One full day | One full day as a non-smoker. The first day is a big one. Your night script is ready for tonight. | Thanks |
-| 3 | Three days strong | Three days strong | Three days free. Your body is working hard, and cravings are often strong around now. You're riding them. Your first health wins are on the timeline. | See my body healing |
-| 7 | One week | One week free | A whole week. The first week is often the hardest, and you did it. Want to share it? | Share my week |
-| 30 | One month | One month free | 30 days. Your body has been healing every one of them. You have a new script, made for this stage. | Hear my new script |
-| 90 | Three months | Three months free | 90 days. This is who you are now. Your story helps people who are on Day 1. | Share my story |
-| 365 | One year | One year free | A full year. 365 days of clean air. You know the way out. Want to show others? | Become a mentor |
+| 1 | First day free | One full day | One full day without smoking or vaping. The first day is a big one. Your night script is ready for tonight. | Thanks |
+| 3 | Three days strong | Three days strong | Three days free. The first 3 days are often the hardest [NHS]. They are behind you. Feel rough today? It is normal, and it passes. Your wins so far are on the timeline. | See my body healing |
+| 7 | One week | One week free | A whole week free. Withdrawal is worst in the first week [NHS], and your first week is behind you. Want to share it? | Share my week |
+| 30 | One month | One month free | 30 days free. You feel fine now, and this is when a craving changes its story. It stops saying "you need one". It starts saying "one is safe now". Same craving. Same answer: not one puff. Your new script is made for this stage. | Hear my new script |
+| 90 | Three months | Three months free | 90 days free. You don't smoke or vape. This is who you are now. Your story helps people who are on Day 1. | Share my story |
+| 365 | One year | One year free | A full year free. 365 days of your own choices. You know the way out. Want to show others? | Become a mentor |
 
-**Privacy line above every share button:** This card goes to whoever you share it with. Your name and smoking stay private.
+**Privacy line above every share button:** This card goes to whoever you share it with. Your name and what you stopped stay private.
 
-**Day 7 share card text:** One week. Feeling good.
+**Day 7 share card text:** One week. Still going.
 
 **Day 30 card:**
 
@@ -1697,14 +1866,14 @@ Screen type: Day complete (milestone). Each opens the first time the app is open
 - Body: Your story helps people who are where you were. Write a few lines about how you stopped. What helped? What was hard? Our team reads every story before it goes up. We never show your full name.
 - Text box placeholder: My story...
 - Buttons: Send my story / Not now
-- Reply after sending: "Thank you. We'll let you know when it's live."
+- Reply after sending: "Sent. We'll let you know when it's live."
 
 **Mentor invite (Day 365):**
 
 - Title: Become a mentor
 - Body: Mentors share what worked for them in the Community tab. You don't give medical advice. You listen, and you share your own story. We give you a short training first.
 - Buttons: Yes, tell me more / Not now
-- Reply after "Yes, tell me more": "Great. Your coach will message you this week with the next steps."
+- Reply after "Yes, tell me more": "Noted. We'll message you with the next steps."
 
 ## Body healing timeline
 
@@ -1726,20 +1895,24 @@ Screen type: Timeline (Progress tab, "See all")
 
 **After a slip:** wins already reached stay reached. The countdown to the next one starts again.
 
+Dev note: with 1 hour left, the coming card label reads "In 1 hour". The code handles the singular. The copy above stays as it is.
+
 | When | Icon | Text on the card | Source |
 |---|---|---|---|
-| 20 minutes | Heart | Your heart rate is coming back to normal. | [NHS] |
+| 20 minutes | Heart | Your heart rate starts to come back to normal. | [NHS] |
 | 8 hours | Drop | The carbon monoxide in your blood has dropped by half. Your oxygen level is going back up. | [NHS] |
-| 48 hours | Nose | Your carbon monoxide level is now like a non-smoker's. Your taste and smell are getting better. | [NHS] |
-| 72 hours | Lungs | Breathing feels easier. Your energy is going up. | [NHS] |
-| 1 week | Shield | Withdrawal is often worst in the first week. On average, it lasts 3 to 4 weeks. Feeling low for 2 weeks or more? Talk to a doctor. | [NHS] |
+| 48 hours | Nose | Your carbon monoxide level is now like a non-smoker's. Your taste and smell start to get better. | [NHS] |
+| 72 hours | Lungs | Breathing often feels easier now, and energy often goes up. Withdrawal is often strongest in the first 3 days. Feel rough today? It is normal, and it passes. Some people cough more for a short time. It is the lungs clearing. | [NHS] |
+| 1 week | Shield | Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks. Feeling low on most days for 2 weeks or more? Talk to a doctor. | [NHS] |
 | 2 to 12 weeks | Walking | Blood flows better to your heart and muscles. Walking and running get easier. | [NHS] |
 | 1 to 9 months | Wind | Coughing and shortness of breath ease. | [US Surgeon General 1990] |
 | 9 months | Calendar | About 270 days free. [money saved] saved. | (no health claim) |
-| 1 year | Heart | Your risk of heart disease is about half a smoker's. | [US Surgeon General 1990] |
+| 1 year | Heart | Your risk of a heart attack is about half a smoker's. | [NHS] |
 | 5 years | Brain | Your risk of a stroke keeps going down. Within 5 to 10 years, your extra risk of mouth, throat and voice box cancer drops by half. | [CDC] |
 | 10 years | Ribbon | Your risk of dying from lung cancer is about half a smoker's. | [NHS] |
 | 15 years | Heart | Your risk of heart disease is close to a non-smoker's. | [CDC] |
+
+**Line for vape-only users (shown above the list):** These wins come from studies of people who stopped smoking. Vaping is far less harmful than smoking, and it is newer, so there are fewer numbers for it [NHS]. Vapour has no carbon monoxide [NHS]. So the carbon monoxide, heart and cancer cards are about smoke. They are not about you. What is true for you: stopping a vape brings the same withdrawal signs as stopping smoking, and they pass [NHS]. Your free days and your money count from day one. Did you smoke before you vaped? Those wins began the day you stopped smoking.
 
 ## Tools tab
 
@@ -1757,7 +1930,7 @@ Screen type: Timeline (Progress tab, "See all")
 | Sleep help | 4 habits for better sleep. | Open |
 | Quit medicines | Patches, gum, sprays and tablets which help. | Open |
 | I smoked or vaped | Tell us. We'll help you start again. | Open |
-| I feel unwell | Chest pain, trouble breathing or a fit? Tap here. | Open |
+| I feel unwell | Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here. | Open |
 
 ### My hard-time plan
 
@@ -1790,7 +1963,11 @@ Screen type: Read card
 
 **Title:** Thanks for telling us
 
-**Body:** A slip is not a failure. Telling us is the first step back. Let's take this one step at a time.
+**Body:** One slip is not the end. What you do in the next hour matters most. Let's take this one step at a time.
+
+**Line for users with a quit medicine:** Using a patch, gum or a tablet? Keep using it. It is safe to stay on nicotine replacement after a slip, and it helps you get back on track [NCI].
+
+**Line for users who vape:** One rule for hard days: never swap back to cigarettes. Smoke is far more harmful than a vape [NHS]. Did you stop smoking with a vape? Going back to the vape for a while is much better than going back to smoking [NHS].
 
 **Button:** Next
 
@@ -1802,8 +1979,8 @@ Screen type: Quiz
 
 **Options:** A puff or two / One cigarette or one vape session / More than one, or on more than one day
 
-- Reply if "A puff or two" or "One cigarette or one vape session": "Thanks. Let's look at what happened."
-- Reply if "More than one, or on more than one day": "Thank you for being honest. Many people slip on the way to stopping for good [CDC]. Let's look at what happened, then start again now."
+- Reply if "A puff or two" or "One cigarette or one vape session": "Noted. Let's look at what happened."
+- Reply if "More than one, or on more than one day": "Many people slip on the way to stopping for good [CDC]. Let's look at what happened, then start again now."
 - Button: Next
 
 ### Slip 3: What happened?
@@ -1833,11 +2010,11 @@ Screen type: Read card
 
 **Title:** Your progress still counts
 
-**Big line 1:** Days free: 0
+**Big line 1:** Free days so far: [total free days]
 
-**Big line 2:** Total free days so far: [total free days]
+**Big line 2:** Your new run starts now.
 
-**Body:** Those days happened. Your body healed during every one of them. Your health wins stay on your timeline.
+**Body:** Those days happened. Nothing takes them back. Your health wins stay on your timeline. One slip does not undo them. What you do next decides the rest.
 
 **Button:** Next
 
@@ -1846,6 +2023,8 @@ Screen type: Read card
 Screen type: Read card with buttons
 
 **Title:** What would help now?
+
+**Line above the buttons:** First, what is left. Cigarettes, tobacco, pods or a vape near you? Get them out of your home now, before anything else. Cigarettes and tobacco go in the outside bin. A vape goes to a battery or e-waste bin.
 
 **Buttons:**
 
@@ -1857,9 +2036,9 @@ Screen type: Read card with buttons
 
 Dev note: "Play my slip script" plays Script 5. "Redo Day 6 and Day 7" opens Day 6 now. Day 7 opens 12 hours after the user finishes it, always in the no-smoke version. "Ask about quit medicines" opens screen 6.3b.
 
-**Reply after "Redo Day 6 and Day 7":** "Good plan. Day 6 is open now. Take it at your own pace. This time, Day 7 has no last puff. You do it with your reasons."
+**Reply after "Redo Day 6 and Day 7":** "Day 6 is open now. You stay stopped while you redo them. No cigarette and no vape between now and Day 7. This time, Day 7 has no last puff. You do it with your reasons."
 
-**Reply after "I'm OK, back to Home":** "Good. Your new counter starts now. You know how to do this."
+**Reply after "I'm OK, back to Home":** "Your new run starts now. You know how to do this."
 
 ## Life coach
 
@@ -1869,7 +2048,7 @@ Dev note: "Play my slip script" plays Script 5. "Redo Day 6 and Day 7" opens Day
 - Line 1: [coach name]
 - Line 2: Next check-in: [date]
 - Button: Message your coach
-- Small print: Replies within 12 hours. In an emergency, tap SOS.
+- Small print: Replies within 12 hours. In an emergency, call [local emergency number].
 
 ### Chat screen
 
@@ -1901,25 +2080,25 @@ Dev note: "Play my slip script" plays Script 5. "Redo Day 6 and Day 7" opens Day
 
 ### Out-of-hours auto reply
 
-"Thanks for your message. [coach name] is away right now and replies within 12 hours. Having a craving? Tap SOS for your script. Chest pain, trouble breathing or a fit? Call [local emergency number]."
+"[coach name] is away right now and replies within 12 hours. Having a craving? Tap SOS for your script. Chest pain or trouble breathing? Call [local emergency number]. Thoughts of hurting yourself? Call [local crisis line]."
 
 ### Coach messages (sent by the coach, word for word)
 
-**Welcome (after Day 0):** "Hi [first name], I'm [coach name], your coach for the next few months. I'm here to help you plan for the hard moments, and to cheer you on. You don't have to change anything yet. Do Day 1 when it opens. Want to tell me a bit about why you're here? Reply any time."
+**Welcome (after Day 0):** "Hi [first name], I'm [coach name], your coach for the next few months. I help you plan for the hard moments. Do Day 1 when it opens. Already stopped? Stay stopped. What brings you here? Reply any time."
 
-**Day 3:** "Hi [first name], you're halfway through the lessons. How is it going? Has anything surprised you so far? I'd love to hear."
+**Day 3:** "Hi [first name], you're halfway through the lessons. What has surprised you so far?"
 
-**Day 6:** "Hi [first name], tomorrow is the big day. Have you asked a doctor or pharmacist about a quit medicine yet? It makes the first weeks easier. Want help finding a stop smoking service near you?"
+**Day 6:** "Hi [first name], Day 7 is next. Have you asked a doctor or pharmacist about a quit medicine yet? Nicotine replacement eases cravings and withdrawal [NHS]. Want help finding a stop smoking service near you?"
 
-**Day 7 (evening):** "[first name], today was a big day. Well done. How are you feeling tonight? The first days after stopping are often when cravings are strongest. Your SOS script is ready. And I'm here."
+**Day 7 (evening):** "[first name], you stopped today. How are you tonight? Cravings are often strongest in the first days. Each one falls on its own. Your SOS script is ready. I reply within 12 hours."
 
-**Day 14:** "Two weeks, [first name]. How have your hard times of day been? Let's look at your toughest one and make a plan for it. Want to book a short call?"
+**Day 14:** "Two weeks, [first name]. How have your hard times of day been? And how is your mood? Feeling low on most days? Tell me, and talk to a doctor. Let's make a plan for your toughest time. Want to book a short call?"
 
-**Day 30:** "One month free, [first name]. A real achievement. What has changed for you? Breath, money, taste, mood? Tell me one thing you've noticed."
+**Day 30:** "One month free, [first name]. What has changed for you? Money, time, sleep, mood? Tell me one thing. One warning for this stage: the craving now says one is safe. It is the same craving. Not one puff."
 
 **Day 90:** "Three months, [first name]. Let's plan for what's coming: holidays, weddings, stressful weeks. What's on your calendar which worries you?"
 
-**After a slip:** "Hi [first name], I saw you logged a slip. Thank you for being honest. A slip is not a failure. It shows us where the trap still has a hook. Want to talk through what happened? No judgement. I'm here."
+**After a slip:** "Hi [first name], I saw you logged a slip. One slip is not the end. It shows us where the trap still has a hook. Have you got rid of what was left? Want to talk through what happened? No judgement."
 
 ### Coach replies for set situations
 
@@ -1929,7 +2108,7 @@ Dev note: "Play my slip script" plays Script 5. "Redo Day 6 and Day 7" opens Day
 
 **Talk of self-harm:** "Thank you for telling me. You matter. Please call [local crisis line] now. They're there for you any time, day or night. If you are in danger right now, call [local emergency number]. I'm letting our lead counsellor know, so you get more support."
 
-**Many attempts to stop:** "It sounds like stopping on your own has been hard. It's not your fault. Quit medicines and a stop smoking service raise your chances a lot. Tap 'Find a clinic near me' in your Profile. Want me to stay in touch while you do this?"
+**Many attempts to stop:** "It sounds like stopping on your own has been hard. It's not your fault. With a quit medicine and a stop smoking service, people who smoke are up to 3 times more likely to stop [NHS]. Tap 'Find a clinic near me' in your Profile. Want me to stay in touch while you do this?"
 
 ## WhatsApp groups
 
@@ -1975,37 +2154,37 @@ Your moderator is [moderator name]. Message them with any problem.
 
 ### Welcome post (moderator, first day of the group)
 
-"Hi everyone, I'm [moderator name], and I'll be with you for the next few months. You all started this week, so you're on the same day. Say hi and tell us one reason you're here. Short is fine."
+"Hi everyone, I'm [moderator name], and I'll be with you for the next few months. You all started this week. Say hi and tell us one reason you're here. Short is fine."
 
 ### Morning posts (rotate, one a day, 8 am local time)
 
 1. "Good morning. Day [group day]. How did you sleep last night?"
 2. "Morning, all. Day [group day]. One word for how you feel today?"
-3. "Day [group day]. What's one thing you want to do today with clear lungs?"
-4. "Good morning. Who had their morning coffee without a cigarette today? Worth a cheer."
+3. "Day [group day]. What's one thing you want to do today with the time you got back?"
+4. "Good morning. Who had their morning coffee without a cigarette or a vape today? Tell us how it went."
 5. "Day [group day]. When is your hard time today? What's your plan?"
-6. "Morning. Quick check: has anyone noticed a change in taste, smell or breathing yet?"
+6. "Morning. Quick check: has anyone noticed a change yet? Taste, smell, breathing, sleep or money?"
 7. "Day [group day]. What helped you most yesterday? Share it. It might help someone else."
 
 ### Hard-time posts (rotate, one a day, 1 hour before the most common hard time in the group)
 
-1. "The hard time of day is coming for many of us. Got cold water and gum ready?"
-2. "Craving now? Name it. Breathe 4-7-8. It rises, it peaks, it falls."
-3. "Today's line, if someone offers you a smoke: 'No thanks, I don't smoke.' Short and calm."
+1. "The hard time of day is close for many of us. What is your plan for it? One line is fine."
+2. "Craving now? Name it. Breathe 4-7-8. It rises, it peaks, it falls on its own."
+3. "Today's line, if someone offers you one: 'No thanks, I don't smoke.' Or: 'No thanks, I don't vape.' Short and calm."
 4. "Tip: after a meal, get up from the table straight away. Wash up or go for a walk. It breaks the after-meal habit."
 5. "Feeling the pull? Tap SOS in LastPuff and play your script. About 90 seconds."
-6. "A cigarette is not a break. Rest is. What's your real break today?"
-7. "Remember: a craving passes whether you smoke or not. Ride it out."
+6. "A puff is not a break. Rest is. What's your real break today?"
+7. "Remember: a craving falls on its own. You don't have to smoke or vape to end it."
 
 ### Weekly wins post (Sunday)
 
-"Wins round. Share one good thing from this week. Big or small. Breathing easier? Saved money? Said no on a smoke break? Let's hear it."
+"Wins round. Share one good thing from this week. Big or small. Saved money? Said no on a break? Rode a strong craving? Let's hear it."
 
 ### Milestone shout-outs
 
-- Day 7 (whole group): "Today the whole group hits one week free. Look at you all. Well done."
-- Day 30 (each member, when they tell the group): "30 days for [member name]. A whole month. Huge."
-- Day 90 (each member): "90 days for [member name]. Three months of clean air. Proud of you."
+- Day 7 (whole group): "Today is one week since our Day 7. Withdrawal is worst in the first week [NHS]. What got you through it?"
+- Day 30 (each member, when they tell the group): "30 days for [member name]. A whole month. [member name], what helped most?"
+- Day 90 (each member): "90 days for [member name]. Three months free. [member name], what would you tell someone on Day 1?"
 
 ### Moderator replies for set situations
 
@@ -2017,11 +2196,11 @@ Your moderator is [moderator name]. Message them with any problem.
 
 **Someone mentions self-harm:** "[member name], thank you for telling us. Please call [local crisis line] now. I'm messaging you directly." (The moderator then follows the escalation plan and alerts the lead counsellor.)
 
-**Someone slips:** "Thanks for being honest, [member name]. A slip is not a failure. Most of us have been there. What helped others here after a slip?"
+**Someone slips:** "Thanks for telling us, [member name]. One slip is not the end. Get rid of what is left, and start again now. What helped others here after a slip?"
 
 **Removing a member:** "[member name] has been removed for breaking the group rules. If you have any worries, message me."
 
-**Group goes quiet (no posts for 2 days):** "It's quiet in here. Often a good sign. Quick round: how many days free is everyone? Reply with your number."
+**Group goes quiet (no posts for 2 days):** "It's quiet in here. How is everyone? One word is fine."
 
 # Craving scripts
 
@@ -2078,19 +2257,19 @@ Short scripts the user hears or reads when a craving hits. Scripts 1 to 5 are 60
 
 ### Version A
 
-I am a non-smoker now. I don't smoke or vape. (pause)
+I don't smoke or vape. This is who I am now. (pause)
 
-This feeling is a craving. It comes from an old habit. It is not a need. It's a signal, and it's fading. (pause)
+This feeling is a craving. It comes from an old habit, and from nicotine leaving my body. It is not a need. It passes. (pause)
 
-I know how waves work. This one rises, it peaks, and it falls. It falls whether I smoke or not. (pause)
+I know how waves work. This one rises, it peaks, and it falls. It falls on its own. I don't have to smoke to end it. (pause)
 
-Nicotine never gave me much. A short lift. A few minutes of calm. And it took my breath, my money and my time. (pause)
+The habit gave me one thing. It ended the dip it made. And it took my money, my time and my control. (pause)
 
 I remember why I stopped. My reasons are on my screen. They are still true, right now. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-My body is healing every day. My breathing is getting easier. My taste and smell are coming back. (pause)
+My body gets better every day. I give up nothing I need. (pause)
 
 If the craving stays strong, then I drink cold water, walk for 5 minutes and breathe 4-7-8. If someone offers me a cigarette or a vape, then I say my line. Short and calm. (pause)
 
@@ -2108,19 +2287,19 @@ Let me notice where I feel it. In my chest? My throat? My hands? (pause)
 
 It's only a feeling in my body. Feelings come and go. This one will go too. (pause)
 
-Here's the truth. A cigarette would not fix my day. It would quiet this craving for a while, and bring the next one sooner. (pause)
+Here's the truth. One puff would not fix my day. It would end this dip, and make the next one. (pause)
 
 I remember why I stopped. I read my reasons now. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-I remember how it feels to climb the stairs without a cough. To taste my food. To smell fresh air. All of it is worth more than any puff. (pause)
+I think of what I keep when I don't answer. My money. My time. My say over my own day. I give up nothing I need. (pause)
 
 If this craving is still here in 5 minutes, then I open the breathing tool and do 4 rounds. If I still feel stuck after this, then I text my buddy, or someone I trust. (pause)
 
 > Screen: [buddy name]
 
-I am a non-smoker. The wave is already getting smaller.
+I don't smoke or vape. This wave falls on its own.
 
 > Screen: [day X] days free
 
@@ -2132,9 +2311,9 @@ This is a craving. It is not an emergency. (pause)
 
 Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause)
 
-The craving says I need a cigarette. It's an old message from an old habit. I don't believe it anymore. (pause)
+The craving says I need a puff. It's an old message from an old habit. I don't believe it anymore. (pause)
 
-Nicotine didn't calm me. It made me tense between cigarettes. Nicotine didn't help me focus. It only fixed the dip it made. (pause)
+Smoking and vaping didn't calm me. They made me tense between puffs. They didn't help me focus. They only ended the dip they made. (pause)
 
 Today I chose my reasons. I'm still choosing them. (pause 3s)
 
@@ -2142,25 +2321,25 @@ Today I chose my reasons. I'm still choosing them. (pause 3s)
 
 If I'm at home, then I drink a glass of cold water and move to a different room. If I'm out, then I get a drink, keep my hands busy and stay with the group. (pause)
 
-My body is healing. Every hour counts. I am a non-smoker, and this wave is passing.
+Every hour free counts. I don't smoke or vape, and this wave is passing.
 
 > Screen: [day X] days free
 
 ### Version D (opens at day 30)
 
-I am a non-smoker. I've been one for over a month. (pause)
+I don't smoke or vape. I haven't for over a month. (pause)
 
-This craving is real, but it's smaller than the ones in my first week. I've ridden bigger waves than this. (pause)
+This craving is real. I have ridden many waves this month. Every one of them fell on its own. (pause)
 
-I know what's happening. My brain is still clearing out an old pattern. Every time I don't answer, the pattern gets weaker. (pause)
+I know what's happening. My brain still runs an old pattern. Over the weeks, it calls less often. Some days, it still calls loudly. It passes like the rest. (pause)
 
-A month ago, I didn't know if I'd make it this far. Now I know I'm able to. (pause)
+The craving has a new story now. It used to say I need one. Now it says one is safe. It is the same craving. My answer is the same. Not one puff. (pause)
 
 I remember why I stopped. My reasons are on my screen. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-My money stays mine now. My breath is easier. My clothes and my hands smell clean. (pause)
+My money stays mine now. My time stays mine too. I give up nothing I need. (pause)
 
 > Screen: [money saved] saved
 
@@ -2172,23 +2351,23 @@ More than a month free. I'm not going back.
 
 ### Version E (opens at day 90)
 
-Three months. I am a non-smoker, and this is who I am now. (pause)
+Three months. I don't smoke or vape, and this is who I am now. (pause)
 
-Cravings are rare these days. So when one comes, it feels like a surprise. (pause)
+Cravings come less often now. So when one comes, it surprises me. (pause)
 
 This is all it is. A surprise. An old habit. Not a need. (pause)
 
-I remember what my days used to be like. Always counting the minutes to the next one. And I know what they're like now. Calm. Clear. Mine. (pause)
+I remember what my days used to be like. Always counting the minutes to the next one. Now I don't count. My days are mine. (pause)
 
-I stopped for my reasons. They are stronger now than they were on Day 7. (pause 3s)
+I stopped for my reasons. They are still true today. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-If someone offers me a cigarette or a vape, then I say my line. If I feel low, then I talk to someone I trust. (pause)
+If someone offers me a cigarette or a vape, then I say my line. If I think one is safe now, then I say: not one puff. If I feel low, then I talk to someone I trust. (pause)
 
 > Screen: My line: [my no line]
 
-Three months of clean air. I'm proud of it. I am free.
+Three months free. I'm proud of it. I am free.
 
 > Screen: [day X] days free
 
@@ -2196,15 +2375,15 @@ Three months of clean air. I'm proud of it. I am free.
 
 ### Version A
 
-Good morning. Today is another day of my new life. (pause)
+Good morning. Another day free. (pause)
 
 > Screen: Day [day X]
 
-I woke up and I didn't reach for a cigarette or a vape. My body had a whole night of clean air. A gift nicotine never gave me. (pause)
+I woke up and I didn't reach for a cigarette or a vape. My body went the whole night without one. It did this every night, long before I stopped. Nights were never the problem. (pause)
 
 Let me take one slow breath and notice how I feel. (pause)
 
-My body is still healing. Some mornings feel great. Some feel ordinary. Both are fine. An ordinary morning without smoke is a good morning. (pause)
+Some mornings feel good. Some feel ordinary. Some feel rough. All of them are fine. A rough morning passes without a puff. (pause)
 
 Today, I remember why I'm free. My reasons are on my screen. (pause 3s)
 
@@ -2226,11 +2405,11 @@ Morning. Another day free. (pause)
 
 Before I start my day, I take a moment for me. Feet on the floor. One slow breath in. (pause) And out. (pause)
 
-My first coffee used to come with a cigarette. Today, it comes with a glass of water and a few slow breaths. (pause)
+My first coffee used to come with a puff. Today, it comes with a glass of water and a few slow breaths. (pause)
 
 What do I want from today? A walk. Time with someone I love. Good work. A calm evening. (pause)
 
-None of these need nicotine. All of them are better without it. (pause)
+None of these need a smoke or a vape. I give up nothing I need. (pause)
 
 Today has a tricky time: my old hard time. I know it's coming. So I make my plan now. If I feel the pull then, I follow my plan. (pause)
 
@@ -2240,7 +2419,7 @@ My reasons are still here. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-I am a non-smoker. I'm going to have a good day.
+I don't smoke or vape. I'm ready for today.
 
 ### Version C
 
@@ -2250,19 +2429,19 @@ Good morning. Another day free. (pause)
 
 Three things are true this morning. (pause)
 
-One. I didn't smoke or vape yesterday. My body had a whole day and night to rest and repair. (pause)
+One. I didn't smoke or vape yesterday. A whole day and a whole night, free. (pause)
 
-Two. My breathing is getting easier. My taste and smell are coming back. (pause)
+Two. Every wave I rode fell on its own. I didn't have to smoke to end one. (pause)
 
 Three. I chose this. Nobody forced me. I stopped for my reasons, and they are still worth it. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-Some days, the old habit is quiet. Some days, it's loud. Either way, it's a habit fading out. (pause)
+Some days, the old habit is quiet. Some days, it's loud. Either way, it passes. (pause)
 
 If I wake up with a craving, then I drink a big glass of water, eat breakfast, and get moving. I look after my body first. (pause)
 
-Today, I choose to stay free. One more good day.
+Today, I choose to stay free. One more day.
 
 ## Script 3: Before trigger time
 
@@ -2272,13 +2451,13 @@ It's nearly my old hard time. This is when my old habit used to wake up. (pause)
 
 > Screen: [hardest time]
 
-I know this feeling. My body learned a pattern. Same time, same place, same cigarette. The pattern is still running, even though I've stopped. (pause)
+I know this feeling. My body learned a pattern. Same time, same place, same puff. The pattern is still running, even though I've stopped. (pause)
 
 This is all it is. An old pattern. I don't have to follow it. (pause)
 
 Today, I have a plan. If I feel the pull, then I drink cold water, chew gum, or call my buddy. (pause)
 
-Every time I get through this hour without a cigarette or vape, the pattern gets weaker. My brain is learning a new rule. Breaks are for rest, not for smoking. (pause)
+Every time I get through this hour without a puff, my brain practises a new rule. Breaks are for rest, not for smoking or vaping. (pause)
 
 I remember why. My reasons are on my screen. (pause 3s)
 
@@ -2298,25 +2477,25 @@ Where will I be? Who will I be with? What will I do with my hands? (pause)
 
 I'll have cold water ready, and something to chew. And I'll eat a proper meal, so I'm not hungry. (pause)
 
-If someone offers me a cigarette, then I say my line. If I'm alone and the craving hits, then I tap SOS and play my script. (pause)
+If someone offers me a cigarette or a vape, then I say my line. If I'm alone and the craving hits, then I tap SOS and play my script. (pause)
 
 > Screen: My line: [my no line]
 
-The craving will come. It will rise. It will fall. I don't need to fear it. (pause)
+A craving might come. If it does, it rises and it falls. It falls on its own. I don't need to fear it. (pause)
 
-Nicotine used to be my way through this hour. Now I get through it another way. I follow my plan. (pause)
+I used to smoke or vape through this hour. Now I get through it my way. I follow my plan. (pause)
 
 > Screen: My plan: [my plan]
 
-I'm a non-smoker. Today is no different.
+I don't smoke or vape. Today is no different.
 
 ### Version C
 
-My hard time is here. This is when the old habit says, "You've earned a smoke." (pause)
+My hard time is here. This is when the old habit says, "You've earned one." (pause)
 
 Let me be honest about it. I have earned something. Rest. Food. Fresh air. Time with people I love. (pause)
 
-A cigarette is not a reward. It costs me. I pay with my breath, my money and my time. (pause)
+A puff is not a reward. It costs me. I pay with my money, my time and my control. (pause)
 
 So today, I give myself a real reward. I follow my plan. (pause)
 
@@ -2328,7 +2507,7 @@ I stopped for my reasons. They haven't changed since this morning. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-Each time like this one makes the next one easier. I am free, and today I stay free.
+This hour passes. I am free, and today I stay free.
 
 ## Script 4: Night (sleep)
 
@@ -2342,15 +2521,15 @@ Let me lie back and let my body get heavy. (pause)
 
 Breathe in slowly. (pause) And out. (pause)
 
-My lungs are resting now. No smoke tonight. My body gets a whole night to clean and repair. (pause)
+No smoke and no vapour tonight. My body gets a whole night of rest. (pause)
 
-Some nights, sleep comes slowly. It's normal in the first weeks, and it gets better. If I'm still awake in 20 minutes, then I get up. I sit somewhere dim and calm. I come back when I feel sleepy. (pause)
+Some nights, sleep comes slowly. It's normal in the first weeks, and it passes. If I'm still awake in 20 minutes, then I get up. I sit somewhere dim and calm. I come back when I feel sleepy. (pause)
 
-Tomorrow, I'll wake up and breathe a little easier. (pause)
+Tomorrow, I wake up with one more free day behind me. (pause)
 
 I'm proud of today. Not because it was perfect. Because I stayed free. (pause)
 
-Good night. I am a non-smoker.
+Good night. I don't smoke or vape.
 
 ### Version B
 
@@ -2360,15 +2539,15 @@ Another day is almost over. I'll put my phone down after this. (pause)
 
 Let me relax my body, one part at a time. My forehead. (pause) My jaw. (pause) My shoulders. (pause) My hands. (pause) My stomach. (pause) My legs. (pause) My feet. (pause)
 
-Today, I didn't smoke or vape. My lungs had a day off from smoke. My breathing is easier than it was a week ago. (pause)
+Today, I didn't smoke or vape. Every craving I had today passed. I didn't have to smoke to end one. (pause)
 
-If thoughts about smoking come up tonight, then I notice them and let them go. I don't have to follow them. (pause)
+If thoughts about smoking or vaping come up tonight, then I notice them and let them go. I don't have to follow them. (pause)
 
 My reasons are why I'm here. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-Sleep is coming. Each night, it comes a little easier. Good night.
+The day is done. Sleep comes when it comes. Good night.
 
 ### Version C
 
@@ -2384,11 +2563,11 @@ Whatever the answers, I got through the day without smoking or vaping. One more 
 
 > Screen: Day [day X] done
 
-I used to think I needed one last cigarette before bed. Now I know nicotine kept my body tense and awake. It was never a way to wind down. (pause)
+I used to think I needed one last puff before bed. It kept my body tense and awake. It was never a way to wind down. (pause)
 
 Tonight, my body gets real rest. (pause)
 
-If I wake up restless in the night, then I breathe 4-7-8. I remind myself this is my body healing. It passes. (pause)
+If I wake up restless in the night, then I breathe 4-7-8. I remind myself my body is getting used to the change. It passes. (pause)
 
 My savings grew again today. My goal is closer. (pause)
 
@@ -2398,15 +2577,15 @@ Good night. I am free.
 
 ## Script 5: After a slip
 
-**Note shown above every version (on screen, not read aloud):** A slip is common. Quit medicines make the next try easier. Ask a doctor or pharmacist.
+**Note shown above every version (on screen, not read aloud):** A slip is common. Quit medicines make the next try easier. Ask a doctor or pharmacist. Using a patch, gum or a tablet? Keep using it.
 
 ### Version A
 
-I smoked. (pause)
+I smoked or vaped. (pause)
 
 I'm not going to pretend I didn't. And I'm not going to be hard on myself either. (pause)
 
-One slip does not undo my progress. All my free days still happened. My body still healed in all of them. (pause)
+One slip does not undo my progress. All my free days still happened. Nothing takes them back. (pause)
 
 > Screen: Total free days: [total free days]
 
@@ -2422,7 +2601,7 @@ I stopped for my reasons. They are still true. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-I am a non-smoker. I start again now.
+I get rid of what is left. I start again now.
 
 ### Version B
 
@@ -2430,15 +2609,15 @@ Okay. It happened. I smoked or vaped. (pause)
 
 Let me take a breath before I do anything else. Breathe in. (pause) And out. (pause)
 
-The old habit is clever. It waited for a weak moment, and it found one. This doesn't make me weak. It makes me human. (pause)
+The old habit waited for a hard moment, and it found one. This doesn't make me weak. It makes me human. (pause)
 
-Here's what I know. Nicotine didn't give me what it promised. Not today. Not ever. (pause)
+Here's what I know. The puff didn't give me what it promised. It ended one dip, and it made the next. (pause)
 
 I won't use this slip as an excuse to keep going. "I've already blown it" is the trap talking. (pause)
 
-If there are still cigarettes, a vape or pods near me, then I throw them away now. If I feel like smoking more, then I tap SOS and play my main script. (pause)
+If there are still cigarettes, a vape or pods near me, then I get them out of my home now. If I feel like smoking or vaping more, then I tap SOS and play my main script. (pause)
 
-Tomorrow, I redo Day 6 and Day 7 if I want a fresh start. (pause)
+If I want a fresh start, then I redo Day 6 and Day 7. I stay stopped while I do them. (pause)
 
 Every one of my free days still counts. I know how to do this. I start again now.
 
@@ -2448,11 +2627,11 @@ Every one of my free days still counts. I know how to do this. I start again now
 
 I slipped. (pause)
 
-It's hard to admit. Thank you, me, for being honest. (pause)
+It's hard to say. I said it. (pause)
 
 Lots of people slip on the way to stopping for good [CDC]. A slip is part of learning. It's not proof I failed. (pause)
 
-Let me be curious, not cruel. What did the cigarette promise me? Did it deliver? How do I feel now? (pause)
+Let me be curious, not cruel. What did the puff promise me? Did it deliver? How do I feel now? (pause)
 
 This feeling, right now, is what I'm moving away from. (pause)
 
@@ -2464,7 +2643,7 @@ If I feel ashamed, then I talk to my buddy, or someone I trust. Saying it out lo
 
 If cravings keep pulling me back, then I ask a doctor or pharmacist about a quit medicine. (pause)
 
-I'm still a non-smoker. One slip doesn't change who I've chosen to be. I start again now.
+One slip doesn't change who I've chosen to be. I start again now.
 
 ## Script 6: Trigger scripts
 
@@ -2472,7 +2651,7 @@ Short scripts for the moments which set off cravings most. The user picks one fr
 
 ### Coffee
 
-Coffee time. My old habit says coffee and a cigarette go together. (pause)
+Coffee time. My old habit says coffee and a puff go together. (pause)
 
 They don't. The coffee was always the good part. (pause)
 
@@ -2480,43 +2659,43 @@ Let me hold the cup with both hands. Smell it. Take a slow sip. (pause)
 
 If the pull comes, then I drink a glass of water first, and I sit somewhere new. (pause)
 
-My coffee, my morning, no smoke. I am a non-smoker.
+My coffee. My morning. I don't smoke or vape.
 
 ### After meals
 
-The meal is done. This is when I used to light up. (pause)
+The meal is done. This is when I used to reach for one. (pause)
 
 My body learned this pattern. I'm teaching it a new one. (pause)
 
 If the pull comes, then I get up from the table straight away. I wash up, brush my teeth, or go for a short walk. (pause)
 
-The craving rises. It peaks. It falls. (pause)
+The craving rises. It peaks. It falls on its own. (pause)
 
-A full plate. A clean breath. I am a non-smoker.
+The meal was the good part. I don't smoke or vape.
 
 ### Stress
 
-I feel stressed. My old habit says a cigarette will calm me. (pause)
+I feel stressed. My old habit says a puff will calm me. (pause)
 
-But I know the truth. Nicotine only calmed the tension it made. (pause)
+But I know the truth. A puff only eased the tension the last one left. (pause)
 
 Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. Out, 2, 3, 4, 5, 6, 7, 8. (pause)
 
 If the stress is still here, then I step away for 5 minutes and drink water. Then I deal with one small thing at a time. (pause)
 
-The stress is real. The cigarette was never the answer. I am a non-smoker.
+The stress is real. A puff was never the answer. I don't smoke or vape.
 
 ### Driving
 
-I'm in the car. This used to be my smoking place. (pause)
+I'm in the car. This is where I used to smoke or vape. (pause)
 
 I keep my eyes on the road and my hands on the wheel. (pause)
 
 If the pull comes, then I breathe slowly, put on music I like, and chew gum. (pause)
 
-The car is clean now. It smells fresh. (pause)
+The drive is the same. I get there without a puff. (pause)
 
-I drive free. I am a non-smoker.
+I drive free. I don't smoke or vape.
 
 ### Drinking alcohol
 
@@ -2524,41 +2703,41 @@ I'm having a drink, and the old pull is louder. (pause)
 
 Alcohol makes it harder to say no. I know this, so I stay ready. (pause)
 
-If someone offers me a cigarette or a shisha, then I say my line. If the pull gets strong, then I switch to water for a while, or I go home early. (pause)
+If someone offers me a cigarette, a vape or a shisha, then I say my line. If the pull gets strong, then I switch to water for a while, or I go home early. (pause)
 
 > Screen: My line: [my no line]
 
-One drink doesn't need one smoke. I am a non-smoker.
+A drink doesn't need a puff. I don't smoke or vape.
 
 ### Breaks with colleagues
 
-Break time. My colleagues are heading out to smoke. (pause)
+Break time. My colleagues are heading out to smoke or vape. (pause)
 
-I like these people. I like the chat. I don't need the smoke. (pause)
+I like these people. I like the chat. I don't need the puff. (pause)
 
 If I go out with them, then I stand upwind, hold a drink, and say my line if someone offers. If the pull is too strong today, then I take my break somewhere else. (pause)
 
 > Screen: My line: [my no line]
 
-I keep the break. I keep the chat. I am a non-smoker.
+I keep the break. I keep the chat. I don't smoke or vape.
 
 ## Final Script
 
 Played once, at screen 7.5, the end of Day 7. The first part uses the same words as Script 1, Version A, so a Day 6 recording plays here too. The last line is for today only.
 
-I am a non-smoker now. I don't smoke or vape. (pause)
+I don't smoke or vape. This is who I am now. (pause)
 
-This feeling is a craving. It comes from an old habit. It is not a need. It's a signal, and it's fading. (pause)
+This feeling is a craving. It comes from an old habit, and from nicotine leaving my body. It is not a need. It passes. (pause)
 
-I know how waves work. This one rises, it peaks, and it falls. It falls whether I smoke or not. (pause)
+I know how waves work. This one rises, it peaks, and it falls. It falls on its own. I don't have to smoke to end it. (pause)
 
-Nicotine never gave me much. A short lift. A few minutes of calm. And it took my breath, my money and my time. (pause)
+The habit gave me one thing. It ended the dip it made. And it took my money, my time and my control. (pause)
 
 I remember why I stopped. My reasons are on my screen. They are still true, right now. (pause 3s)
 
 > Screen: [reason 1] / [reason 2] / [reason 3]
 
-My body is healing every day. My breathing is getting easier. My taste and smell are coming back. (pause)
+My body gets better every day. I give up nothing I need. (pause)
 
 If the craving stays strong, then I drink cold water, walk for 5 minutes and breathe 4-7-8. If someone offers me a cigarette or a vape, then I say my line. Short and calm. (pause)
 
@@ -2593,22 +2772,22 @@ All under 90 characters. The app rotates the lines within each group.
 | Day | Full text | Private text |
 |---|---|---|
 | 1 | Day 1 is ready. 20 minutes to see how the trap works. | You have a new message. |
-| 2 | Day 2 is ready. 5 beliefs about nicotine. Which ones are true? | You have a new message. |
-| 3 | Day 3 is ready. See what smoke does inside you, and what heals. | You have a new message. |
-| 4 | Day 4 is ready. What does smoking cost you each year? Let's count. | You have a new message. |
-| 5 | Day 5 is ready. Learn easy ways to say no to a smoke. | You have a new message. |
-| 6 | Day 6 is ready. Set up your craving tools for tomorrow. | You have a new message. |
+| 2 | Day 2 is ready. What do you believe about nicotine? Check what is true. | You have a new message. |
+| 3 | Day 3 is ready. See what happens inside your body, and what heals. | You have a new message. |
+| 4 | Day 4 is ready. What does it cost you each year? Let's count. | You have a new message. |
+| 5 | Day 5 is ready. Learn easy ways to say no. | You have a new message. |
+| 6 | Day 6 is ready. Set up your craving tools for Day 7. | You have a new message. |
 | 7 | Today is Day 7. Your last puff. Find 30 quiet minutes and open LastPuff. | You have a new message. |
 | 7 (users sent to 0.4b) | Today is Day 7. Check your doctor's plan, then open today's lesson. | You have a new message. |
 | 7 (redo after a slip) | Today is Day 7 again. Your fresh start. Find 30 quiet minutes and open LastPuff. | You have a new message. |
-| 7 (evening) | Your first night as a non-smoker. Your sleep script is ready. | You have a new message. |
+| 7 (evening) | Your first night free. Your sleep script is ready. | You have a new message. |
 
 ## Morning
 
 | # | Full text | Private text |
 |---|---|---|
-| 1 | Good morning. Day [day X] free. Your lungs had a night of clean air. | Good morning. You have a new message. |
-| 2 | Morning. Your body healed a little more last night. Day [day X]. | Good morning. You have a new message. |
+| 1 | Good morning. Day [day X] free. You woke up and did not reach for one. | Good morning. You have a new message. |
+| 2 | Morning. Day [day X] free. A whole night without one. | Good morning. You have a new message. |
 | 3 | Day [day X]. Take one slow breath before your day starts. | Good morning. You have a new message. |
 | 4 | You've saved [money saved] so far. Have a good morning. | Good morning. You have a new message. |
 | 5 | Good morning. Your morning script is ready when you are. | Good morning. You have a new message. |
@@ -2618,16 +2797,16 @@ All under 90 characters. The app rotates the lines within each group.
 | # | Full text | Private text |
 |---|---|---|
 | 1 | [hardest time] is close. Your plan is ready. Tap for your script. | You have a new message. |
-| 2 | The old habit wakes up soon. You know how to ride the wave. | You have a new message. |
-| 3 | Your hard time is coming. Got cold water and gum ready? | You have a new message. |
-| 4 | A craving later? It will pass. Your script is one tap away. | You have a new message. |
+| 2 | Your plan for the next hour is ready: [my plan]. | You have a new message. |
+| 3 | Your hard time is close. Your plan: [my plan]. | You have a new message. |
+| 4 | A craving later? It falls on its own. Your script is one tap away. | You have a new message. |
 
 ## Night
 
 | # | Full text | Private text |
 |---|---|---|
 | 1 | Day [day X] done. One more day free. Tap for your sleep script. | Time to wind down. You have a new message. |
-| 2 | Time to wind down. No smoke tonight. Your lungs get to rest. | Time to wind down. You have a new message. |
+| 2 | Time to wind down. No smoke or vapour tonight. Your body gets a night of rest. | Time to wind down. You have a new message. |
 | 3 | Phone down soon. Here's a calm script to help you sleep. | Time to wind down. You have a new message. |
 
 ## Daily check-in
@@ -2642,18 +2821,18 @@ Sent 2 hours before the bedtime from screen 0.6.
 
 | Milestone | Full text | Private text |
 |---|---|---|
-| Day 1 | 24 hours free. Your first full day as a non-smoker is done. | You reached a new goal. Tap to see. |
-| Day 3 | 3 days free. Well done. Tap to see what has healed so far. | You reached a new goal. Tap to see. |
-| Day 7 | One week free. The first week is often the hardest. Well done. | You reached a new goal. Tap to see. |
-| Day 30 | 30 days free. A whole month. Tap to see what has healed so far. | You reached a new goal. Tap to see. |
-| Day 90 | 90 days free. Three months of clean air. Huge. | You reached a new goal. Tap to see. |
-| Day 365 | One year free. 365 days of clean air. Tap to see your year. | You reached a new goal. Tap to see. |
+| Day 1 | 24 hours free. Your first full day without smoking or vaping is done. | You reached a new goal. Tap to see. |
+| Day 3 | 3 days free. The first 3 days are often the hardest. They are behind you. Tap to see your wins. | You reached a new goal. Tap to see. |
+| Day 7 | One week free. The first week is often the hardest. It is behind you. | You reached a new goal. Tap to see. |
+| Day 30 | 30 days free. A whole month. One rule for this stage: not one puff. | You reached a new goal. Tap to see. |
+| Day 90 | 90 days free. Three months. You don't smoke or vape. | You reached a new goal. Tap to see. |
+| Day 365 | One year free. 365 days of your own choices. Tap to see your year. | You reached a new goal. Tap to see. |
 
 ## Health wins
 
 | # | Full text | Private text |
 |---|---|---|
-| 1 | New health win on Day [day X]. Tap to see what your body did. | You reached a new goal. Tap to see. |
+| 1 | New win on Day [day X]. Tap to see it on your timeline. | You reached a new goal. Tap to see. |
 
 ## Doctor reminder
 
@@ -2696,22 +2875,22 @@ Sent no more than once every 3 days.
 | Badge | Name | One-line message |
 |---|---|---|
 | Day 1 | I see the trap | You saw the trap for what it is. |
-| Day 2 | I know the truth | Five beliefs checked. The facts are on your side. |
+| Day 2 | I know the truth | You checked the beliefs. The facts are on your side. |
 | Day 3 | I choose my body | You looked inside, and you chose to heal. |
 | Day 4 | My money, my time | Your money and your minutes are coming back. |
 | Day 5 | I know how to say no | You have your line, and you're ready to use it. |
 | Day 6 | I am ready | You have the tools for every wave. |
-| Day 7 | Free | You are a non-smoker. |
+| Day 7 | Free | You don't smoke or vape. You are free. |
 
 ## Milestone badges
 
 | Milestone | Name | One-line message | Opens |
 |---|---|---|---|
-| Day 1 | First day free | One full day as a non-smoker. | Night script |
-| Day 3 | Three days strong | Three days free. Your body is working hard. | Your body is healing timeline |
-| Day 7 | One week | A whole week free. The first week is done. | Share card |
-| Day 30 | One month | 30 days free. Your body has been healing every one of them. | Script 1, Version D, and the "30 days. A new start." card |
-| Day 90 | Three months | 90 days free. This is who you are now. | Script 1, Version E, and the story invite |
+| Day 1 | First day free | One full day without smoking or vaping. | Night script |
+| Day 3 | Three days strong | Three days free. Often the hardest part. | Your body is healing timeline |
+| Day 7 | One week | A whole week free. The first week is behind you. | Share card |
+| Day 30 | One month | 30 days free. Not one puff. | Script 1, Version D, and the "30 days. A new start." card |
+| Day 90 | Three months | 90 days free. You don't smoke or vape. This is who you are now. | Script 1, Version E, and the story invite |
 | Day 365 | One year | A full year free. Now you show others the way out. | Mentor badge in Community |
 
 # Emergency screen
@@ -2724,13 +2903,19 @@ Screen type: Emergency (red header, white background, large text)
 
 **Button label:** I feel unwell
 
-**Screen text:** Do you have chest pain, trouble breathing, signs of a stroke, or a fit?
+**Screen text:** Do you have any of these right now? Chest pain or tightness. Trouble breathing. A fit. Or a sign of a stroke: a drooping face, a weak arm or slurred speech [NHS].
 
 **Buttons:**
 
 - Yes: opens the Emergency screen
 - No, I have a craving: opens the main craving script
-- I'm having thoughts of hurting myself: opens the crisis card
+- I have thoughts of hurting myself or ending my life: opens the crisis card
+
+**Line under the buttons:** Thoughts of hurting yourself or ending your life? Tap the last button. It opens help straight away.
+
+**Link under the buttons:** I feel unwell in another way
+
+Dev note: the link opens the "Not an emergency, but unwell" section.
 
 ## Crisis card
 
@@ -2783,6 +2968,8 @@ Please talk to someone now. These people are trained to help, day or night. The 
 
 **If there is no last-puff date:** Tell them which signs above you have. Tell them if you smoke or vape, and about any quit medicine you take.
 
+**What to tell them, for vape-only users:** Tell them which signs above you have. Tell them: "I stopped vaping on [date of last puff]." Tell them about any quit medicine you take.
+
 **While you wait:**
 
 - Do not stay alone. Ask someone to stay with you.
@@ -2799,11 +2986,13 @@ Please talk to someone now. These people are trained to help, day or night. The 
 
 **Why this matters (small text at the bottom):** Stopping nicotine does not cause these signs. Withdrawal is not dangerous [NHS]. But smoking raises the risk of heart attack and stroke for years [CDC]. These signs need a doctor straight away. Getting help fast keeps you safe.
 
+**Why this matters, for vape-only users who never smoked:** Stopping nicotine does not cause these signs. Withdrawal is not dangerous [NHS]. These signs need a doctor straight away. Getting help fast keeps you safe.
+
 ## Not an emergency, but unwell
 
 **Heading:** Feeling unwell, but none of the signs above?
 
-**Text:** Cravings, feeling grumpy or restless, poor sleep, low mood, hunger and poor focus are common after stopping. They are not dangerous, and they pass [NHS]. Side effects from a quit medicine, like feeling sick or strange dreams? Call your pharmacist or doctor today [NHS]. Low mood for more than 2 weeks? Talk to a doctor.
+**Text:** Cravings, feeling grumpy or restless, poor sleep, low mood, hunger and poor focus are common after stopping. They are not dangerous, and they pass [NHS]. Some people cough more for a short time as the lungs clear [NHS]. Side effects from a quit medicine, like feeling sick or strange dreams? Call your pharmacist or doctor today [NHS]. On a quit tablet, and you start to feel low, angry or anxious? Call a doctor today [NHS]. Low mood on most days for more than 2 weeks? Talk to a doctor.
 
 **Buttons:** Call a helpline / Find a doctor
 
@@ -2816,12 +3005,12 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 1. Vaping is far less harmful than smoking for adults who switch completely, but not harmless, and nicotine is addictive (Notes for the team, Day 2 quiz Myth 4) [NHS].
 2. Time to first use and uses per day make up the Heaviness of Smoking Index. Score bands 0 to 2, 3 to 4, 5 to 6 (screen 0.2) [Heatherton 1989]. Confirm the bands and the use of the index for vapes and shisha.
 3. A quit medicine helps a lot when the body is used to nicotine. The best ones about double the chance of stopping for good, compared with no medicine (screen 0.2 replies, screen 0.4c, screen 6.3b, Day 2 Myth 5) [Cochrane 2023]. Confirm for varenicline and cytisine versus placebo, and for combination nicotine replacement.
-4. Many people try a few times before they stop for good. Many people slip on the way (screen 0.2 extra line, Slip flow screen 2, Script 5 Version C) [CDC].
+4. Many people try a few times before they stop for good. Many people slip on the way (screen 0.2 extra line, Slip flow screen 2, Script 5 Version C) [CDC]. Pass 1: unchanged wording. The praise line in front of it on Slip 2 is gone.
 5. PHQ-2 questions, scoring and the cut-off of 3 (screen 0.3b) [Kroenke 2003].
 6. Low mood has good treatments (screen 0.3b mood card) [NHS].
 7. Stopping smoking does not make mood worse over time. On average, people who stop feel less anxious, less low and less stressed a few weeks later than people who keep smoking (screen 0.3b mood card, screen 0.4b Question 3 line, Day 2 Myths 1 and 5) [Cochrane 2021].
 8. Nicotine withdrawal is not dangerous. Cravings, irritability, poor sleep, low mood, hunger and poor focus are normal and pass (screen 0.4a, 0.4b, Day 6 video scene 11, screen 7.7, Emergency screen) [NHS]. Confirm the source for "not dangerous": the NHS and NCI pages call the symptoms temporary but do not use the word "dangerous". Add a source which does, or the advisor signs off the line as clinical fact.
-9. Withdrawal is worst in the first week (most of all the first 3 days) and lasts 3 to 4 weeks on average (Day 2 Myth 5, Day 6 video scene 10, screen 7.7, timeline 1-week card) [NHS].
+9. Withdrawal is worst in the first week (most of all the first 3 days) and lasts 3 to 4 weeks on average (Day 2 Myth 5, Day 6 video scene 10, screen 7.7, timeline 1-week card) [NHS]. Pass 1: also in the Day 3 and Day 7 milestone messages, the Day 3 milestone push, the Day 3 milestone badge, the timeline 72-hour card and the WhatsApp Day 7 shout-out, as "Day 3 is often the hardest" and "withdrawal is often at its worst around now". Confirm the NHS page for "most of all the first 3 days". The NHS "what to expect" page read on 17 Dec 2026 gives no peak day.
 10. Nicotine replacement is an option in pregnancy and breastfeeding with the advice of a midwife or doctor (screen 0.4b, Pregnancy flag, screen 1.3, screen 0.4c, screen 6.3b) [NHS].
 11. Stopping smoking is one of the best things you do for your heart (screen 0.4b, Question 2 line) [NHS].
 12. Smoke changes how some medicines work, including some mental health medicines. When you stop, blood levels of some medicines go up. Caffeine is cleared more slowly after stopping (screen 0.4b Question 3 and 5 lines, screen 7.0 "Not yet, go on" reply, screen 6.3 card 2) [Kroon 2007]. Confirm the source, or replace with a national guideline.
@@ -2831,7 +3020,7 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 16. Varenicline eases cravings and makes smoking feel less rewarding (screen 0.4c, screen 6.3b) [NHS].
 17. Cytisine is made from a plant and works in a similar way to varenicline. It is not sold in every country (screen 0.4c, screen 6.3b) [Cochrane 2023]. Confirm for each launch country.
 18. A patch plus a fast form, like gum or spray, works better than one kind alone (screen 0.4c, screen 6.3b) [Cochrane 2019].
-19. With medicine and help from a stop smoking service, people are up to 3 times more likely to stop (screen 0.4c, screen 6.3b) [NHS].
+19. With medicine and help from a stop smoking service, people are up to 3 times more likely to stop (screen 0.4c, screen 6.3b) [NHS]. Pass 1: also in the coach reply "Many attempts to stop", worded "people who smoke", since the figure is for smoking.
 20. Varenicline and cytisine are not for pregnant or breastfeeding women (screen 0.4c, screen 6.3b, pregnancy lines) [NHS]. Confirm cytisine wording.
 21. Some tablets start before the quit day. Nicotine replacement starts on the quit day and is used every day for the whole course (screen 6.3b, screen 7.0 Question 2) [NHS].
 22. Nicotine reaches the brain within seconds of a puff and makes the brain release dopamine (Day 1 video, scene 5) [NIDA].
@@ -2845,7 +3034,7 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 30. There is no safe level of second-hand smoke (Day 2 video, scene 9) [US Surgeon General 2006].
 31. Smoke goes from the lungs into the blood and around the body. Cigarette smoke has more than 7,000 chemicals, hundreds are toxic, and about 70 cause cancer (Day 3 video, scene 2) [CDC].
 32. Smoking leads to COPD, and causes about 7 in 10 cases of lung cancer (Day 3 video, scene 3) [NHS].
-33. Breathing feels easier 72 hours after stopping (Day 3 video scene 4, timeline 72-hour card) [NHS].
+33. Breathing often feels easier 72 hours after stopping, and energy often goes up (Day 3 video scene 4, timeline 72-hour card) [NHS]. Pass 1: hedged with "often". Confirm the page: the NHS Better Health benefits page read on 17 Dec 2026 says "within days or weeks" for easier breathing and more energy, with no 72-hour step. The timed steps (20 minutes, 8 hours, 48 hours, 72 hours, 2 to 12 weeks) come from the older NHS timeline. Link the exact page for each, or reword to match the current page.
 34. Coughing and shortness of breath ease from 1 to 9 months after stopping (Day 3 video scenes 4 and 14, timeline card) [US Surgeon General 1990].
 35. Ten years after stopping, the risk of dying from lung cancer is about half a smoker's (Day 3 video scene 4, timeline 10-year card) [NHS].
 36. Smoke puts carbon monoxide in the blood, which takes the place of oxygen (Day 3 video, scene 5) [NHS].
@@ -2853,7 +3042,7 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 38. Smoke damages blood vessels (Day 3 video, scene 5) [CDC].
 39. 20 minutes after the last cigarette, heart rate starts to come back to normal (Day 3 video scene 6, fact card 1, timeline, screen 7.6) [NHS].
 40. After 8 hours, carbon monoxide in the blood halves and oxygen goes back up (Day 3 video scene 6, timeline) [NHS].
-41. After 1 year, the risk of heart disease is about half a smoker's (Day 3 video scene 6, fact card 4, timeline) [US Surgeon General 1990].
+41. After 1 year, the risk of a heart attack is about half a smoker's (Day 3 video scene 6, fact card 4, timeline) [NHS]. Pass 1: the timeline 1-year card now says "heart attack" and cites [NHS], checked on the NHS Better Health benefits page on 17 Dec 2026. Day 3 video scene 6 and fact card 4 need the same wording and tag.
 42. Tobacco smoke is in the IARC Group 1, known to cause cancer (Day 3 video, scene 7) [IARC].
 43. Smoking causes cancer of the mouth, throat, voice box, food pipe, lungs, stomach, pancreas, kidney and bladder (Day 3 video, scene 7) [CDC].
 44. Within 5 to 10 years of stopping, the extra risk of mouth, throat and voice box cancer drops by half, and the risk of stroke keeps going down (Day 3 video scene 8, timeline 5-year card) [CDC].
@@ -2870,12 +3059,12 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 55. Sleep habits: same wake time, no screens 1 hour before bed, no caffeine after 2 pm, get up after 20 minutes awake (screen 6.3) [NHS].
 56. Poor sleep has good treatments, and most don't need sleeping pills (screen 6.3, 2-week message) [AASM 2017].
 57. Your body starts to heal within 20 minutes of the last puff (screen 7.6). Covered by item 39.
-58. Body healing timeline: all 12 cards, in time order from 20 minutes to 15 years (After Day 7, Body healing timeline) [NHS] [US Surgeon General 1990] [CDC].
+58. Body healing timeline: all 12 cards, in time order from 20 minutes to 15 years (After Day 7, Body healing timeline) [NHS] [US Surgeon General 1990] [CDC]. Pass 1: changed cards are 20 minutes ("starts to"), 48 hours ("start to get better"), 72 hours (see items 33 and 79), 1 week (shared withdrawal wording) and 1 year (see item 41). A new line for vape-only users sits under the table (see items 75 and 76).
 59. Fifteen years after stopping, the risk of heart disease is close to a non-smoker's (timeline 15-year card) [CDC].
-60. Signs of a stroke: face drooping, weak arm, slurred speech (Emergency screen, Day 6 video scene 11) [NHS].
+60. Signs of a stroke: face drooping, weak arm, slurred speech (Emergency screen, Day 6 video scene 11) [NHS]. Pass 1: the three signs are now also on the "I feel unwell" entry screen.
 61. Fit first aid steps (Emergency screen) [NHS].
 62. Smoking raises the risk of heart attack and stroke for years (Emergency screen, small text) [CDC].
-63. Quit medicines have side effects, like feeling sick or strange dreams (Emergency screen, not an emergency) [NHS].
+63. Quit medicines have side effects, like feeling sick or strange dreams (Emergency screen, not an emergency) [NHS]. Pass 1: see item 80 for the new mood line.
 64. Alcohol and drugs make thoughts of self-harm stronger and acting on them more likely (crisis card) [NICE NG225] [WHO 2014].
 65. Smoking only eases the edgy feeling the last one left behind. Withdrawal drives the next use (screen 2.2a, lie 1) [NIDA].
 66. In one study, most people who smoked at all in week 2 of a quit attempt were smoking 6 months later (83% and 97% in two patch studies) (screen 2.2a, lie 2) [Kenford et al. 1994]. Confirm the wording "most people".
@@ -2887,3 +3076,16 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 72. Vapes give nicotine, and nicotine is addictive (screen 2.2a, lie 8). Covered by item 1 [NHS].
 73. Stopping smoking helps your health at any age (screen 2.2a, lie 9) [CDC].
 74. Some people put on weight after stopping. Regular meals, water and activity help. The health gain from stopping is far bigger than the risk of the weight gain (screen 2.2a, lie 10) [NHS]. Confirm the NHS page; NIH News in Health (Framingham data, about 5 to 10 lb) supports the same point.
+75. Vapour has no carbon monoxide. Vaping is far less harmful than smoking, and newer, so there are fewer numbers (timeline, line for vape-only users) [NHS]. Checked on the NHS "Vaping to quit smoking" page on 17 Dec 2026.
+76. Stopping a vape brings the same withdrawal signs as stopping smoking: cravings, feeling irritable or low, poor focus, hunger and poor sleep (timeline, line for vape-only users) [NHS]. Checked on the NHS "How to quit vaping" page. The page gives no length for the signs, so the line gives none.
+77. Never swap back to cigarettes. Smoke is far more harmful than a vape. Going back to vaping is much better than starting to smoke again (Slip 1, line for users who vape) [NHS]. Checked on the NHS "How to quit vaping" page. Confirm the wording for each launch country, and the UAE position on vapes.
+78. It is safe to stay on nicotine replacement after a slip, and it helps a person get back on track (Slip 1 line for users with a quit medicine, Script 5 on-screen note) [NCI]. Checked on smokefree.gov, "Busting NRT myths". The source covers nicotine replacement. Confirm the same advice for tablets, or cut "or a tablet".
+79. Some people cough more for a short time after stopping, as the lungs clear (timeline 72-hour card, Emergency screen "Not an emergency") [NHS]. Checked on the NHS "What to expect when you quit smoking" page.
+80. On a quit tablet, a person who starts to feel low, angry or anxious should call a doctor the same day (Emergency screen "Not an emergency") [NHS]. Checked on the NHS varenicline side effects page. Confirm the same line for bupropion and cytisine.
+81. Nicotine replacement eases cravings and withdrawal (coach message, Day 6) [NHS]. Covered by item 15. Confirm the wording.
+82. After 15 years, the timeline card says heart disease risk is "close to a non-smoker's" [CDC]. The NHS page gives the same step for heart attack. No change in pass 1. Confirm which wording the advisor wants, so the 1-year and 15-year cards match.
+83. Not a health fact, a promise to check: the copy says a coach replies within 12 hours, a team checks every story, a trained person runs each group, and a lead counsellor is told after talk of self-harm. Each needs a real person behind it at launch, or the feature stays hidden.
+
+## New facts from pass 1 (to merge)
+
+Facts from the other parts go here. Keep the numbers above as they are. Give each merged fact the next free number.

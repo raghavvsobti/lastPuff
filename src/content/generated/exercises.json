@@ -145,7 +145,11 @@
     },
     {
      "indent": 0,
-     "text": "**Pregnancy flag.** One flag, `pregnant`, from safety Question 1 on screen 0.3. Every line telling the user to keep smoking or vaping as normal has a replacement, marked \"Line for users with the pregnancy flag\". The replacement is always: \"You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].\" Day 7 always uses the no-smoke version for her. \"Do it with a last puff\" never shows."
+     "text": "**Pregnancy flag.** One flag, `pregnant`, from safety Question 1 on screen 0.3. Every line telling the user to keep smoking or vaping as normal has a replacement, marked \"Line for users with the pregnancy flag\". The replacement is always: \"You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].\" Day 7 always uses the no-smoke version for her. \"Do it with a last puff\" never shows."
+    },
+    {
+     "indent": 0,
+     "text": "**Stop-now flag.** One flag, `stop_now`, from safety Question 2. These users get every task text, reply and Day 7 rule written for the pregnancy flag. Where the pregnancy line shows, they see this line instead: \"You told us about your heart or a stroke. So please don't smoke or vape. If you find it hard, tell your doctor or pharmacist this week. Nicotine replacement carries far less risk than smoking [NICE NG209].\" A user with both flags sees the pregnancy lines."
     },
     {
      "indent": 0,
@@ -320,11 +324,15 @@
     },
     {
      "label": "Reply if \"No\"",
-     "value": "\"Thanks for logging. A gap is fine. Keep things as they are this week. There's no need to cut down yet. Day 7 is your stop day.\""
+     "value": "\"Thanks for logging. You went without. Your body got through it. Want to stay stopped from now? Go ahead. Staying stopped is fine, and sooner is always fine. Nicotine withdrawal is not dangerous. [NHS] If you smoke or vape again this week, log it here. No blame.\""
+    },
+    {
+     "label": "Reply if \"No\", extra line for users sent to 0.4b",
+     "value": "\"Staying stopped? Tell your doctor or pharmacist this week. Some medicine doses need a check after you stop smoking. [NICE NG209]\""
     },
     {
      "label": "Reply if \"No\", for users with the pregnancy flag",
-     "value": "\"Thanks for logging. A day without smoking is the best step for you and your baby. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]\""
+     "value": "\"Thanks for logging. A day without smoking or vaping is the best step right now. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]\""
     },
     {
      "label": "Button after \"No\"",
@@ -364,7 +372,7 @@
     },
     {
      "label": "Picture text",
-     "value": "One time is one cigarette. Or one vape session, a few puffs in a row. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe."
+     "value": "One time is one cigarette. Or one vape pick-up: each time you pick it up and take a few puffs. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe."
     },
     {
      "label": "Stepper range",
@@ -376,7 +384,7 @@
     },
     {
      "label": "Line for vapers, under the helper text",
-     "value": "Lost count of your vape? Give your best guess. A guess is fine."
+     "value": "A vape has no end, so count pick-ups. Each time you pick it up and puff is one. Lost count of your vape? Give your best guess. A guess is fine."
     }
    ],
    "bullets": [],
@@ -405,6 +413,10 @@
     {
      "label": "Chips, row 1",
      "value": "Home / Car / Work / Outside a café or restaurant / A friend's home / Other"
+    },
+    {
+     "label": "Line for vapers, under the row 1 label",
+     "value": "A vape goes where a cigarette doesn't: your bed, your desk, the sofa, with your phone in your hand. Pick the place where you picked it up most."
     },
     {
      "label": "Chips, row 2 label",
@@ -437,6 +449,10 @@
     {
      "label": "Body",
      "value": "Think about your last cigarette or vape."
+    },
+    {
+     "label": "Body for vapers (replaces the body above)",
+     "value": "Think about the last time you picked up your vape after a gap."
     },
     {
      "label": "Slider 1 label",
@@ -498,15 +514,15 @@
     },
     {
      "indent": 0,
-     "text": "Slider 2 is lower than slider 1: \"Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. Nicotine eases the stress of needing nicotine. Between cigarettes, the stress climbs back. People who stop often feel less stress after a few weeks. [Taylor et al. 2014 BMJ]\""
+     "text": "Slider 2 is lower than slider 1: \"Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. The nicotine ended a dip the last one made. [Parrott 1999] Before the next one, the stress climbs back. On average, people who stop feel less stress after a few weeks. [Taylor et al. 2014 BMJ]\""
     },
     {
      "indent": 0,
-     "text": "Slider 2 is the same as slider 1, or higher: \"Saved. Your stress went from [slider 1] to [slider 2]. It didn't bring the calm you expected. Keep an eye on this. We come back to it.\""
+     "text": "Slider 2 is the same as slider 1, or higher: \"Saved. Your stress went from [slider 1] to [slider 2]. No calm from this one. Watch these two numbers each day. Your own log is the test.\""
     },
     {
      "indent": 0,
-     "text": "All other answers: \"Saved. Thanks for being honest. It's the hardest part of any log.\""
+     "text": "All other answers: \"Saved. One more day in your log. A week of logs shows you your own pattern.\""
     }
    ],
    "paragraphs": [
@@ -549,7 +565,7 @@
     },
     {
      "label": "Body for users with the pregnancy flag (replaces the first paragraph above)",
-     "value": "You're pregnant, so please call your midwife or doctor today. Don't wait."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please call your midwife or doctor today. Don't wait."
     },
     {
      "label": "Buttons for users with the pregnancy flag",
@@ -594,8 +610,12 @@
      "value": "Find a clinic near me / Got it"
     },
     {
+     "label": "Line for vape-only users (replaces the second paragraph)",
+     "value": "Day 7 doesn't need extra puffs before it. Your normal amount is enough."
+    },
+    {
      "label": "Line for users with the pregnancy flag (replaces the third paragraph)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     }
    ],
    "bullets": [],
@@ -603,7 +623,7 @@
     "Screen type: Read card with buttons",
     "Your log shows more than your normal amount. Lots of people do this before a quit day. It feels like a last chance.",
     "Day 7 doesn't need extra cigarettes before it. Each extra cigarette adds harm to your body. [US Surgeon General 2014]",
-    "Please go back to your normal amount. You don't need to cut down. Day 7 is your stop day."
+    "Please don't add extra. Your normal amount, or less, is fine. Day 7 is your stop day."
    ],
    "tables": []
   },
@@ -618,7 +638,7 @@
     },
     {
      "label": "Body",
-     "value": "You've felt low on two logs in a row. Thank you for being honest about it. We'd like to check in."
+     "value": "You've felt low on two logs in a row. We'd like to check in."
     },
     {
      "label": "Question",
@@ -634,7 +654,7 @@
     },
     {
      "label": "Reply if \"No\"",
-     "value": "\"Thanks for telling us. Mood often gets better in the weeks after stopping smoking. If low mood stays for more than 2 weeks, please talk to a doctor. [Taylor et al. 2021 Cochrane]\""
+     "value": "\"Thanks for telling us. Mood often gets better in the weeks after stopping smoking. [Taylor et al. 2021 Cochrane] Feeling low now is not a sign of failing. If low mood stays for more than 2 weeks, please talk to a doctor.\""
     },
     {
      "label": "Reply if \"I'd rather not say\"",
@@ -773,7 +793,7 @@
     },
     {
      "label": "Question (importance 0)",
-     "value": "Thanks for being honest. What would have to change for it to be a 1?"
+     "value": "What would have to change for it to be a 1?"
     },
     {
      "label": "Helper text",
@@ -809,7 +829,7 @@
     },
     {
      "label": "Line for users with the pregnancy flag (replaces the third paragraph)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]. Log anything you use. It helps you and them."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]. Log anything you use. It helps you and them."
     },
     {
      "label": "Switch label",
@@ -851,8 +871,12 @@
      "value": "Today, count each cigarette or vape session as you have it. Notice the time of your first one after you wake up. Next time, you log it in 1 minute."
     },
     {
+     "label": "Line for vapers",
+     "value": "For a vape, count pick-ups. A vape has no end, so each time you pick it up and puff is one. Notice where it happens: bed, desk, sofa, phone in hand."
+    },
+    {
      "label": "Line under the task text",
-     "value": "Keep smoking or vaping as normal. Counting is all we ask."
+     "value": "No need to cut down or change anything today. Counting is all we ask."
     },
     {
      "label": "Task text for users with the pregnancy flag (replaces the task text above)",
@@ -860,7 +884,7 @@
     },
     {
      "label": "Line for users with the pregnancy flag (replaces the line under the task text)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     },
     {
      "label": "Extra line for users sent to 0.4b",
@@ -892,19 +916,19 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Nice work. Counting is a skill. You've started.\""
+     "text": "**Reply if \"Yes\":** \"You counted. Now you have a real number, not a guess. Notice which ones came without thinking. Those are habit, not choice.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Partly is a good start. Lots of people lose count. Try a mark on your phone or a note each time.\""
+     "text": "**Reply if \"Partly\":** \"Half a count still shows your pattern. Lots of people lose count. Try a mark on your phone or a note each time.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"No problem. Try it today. Count each one as you have it.\""
+     "text": "**Reply if \"Not yet\":** \"Try it today. Count each one as you have it. A mark on your phone each time works well.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\", for users with the pregnancy flag:** \"No problem. Try it today. Notice each urge.\""
+     "text": "**Reply if \"Not yet\", for users with the pregnancy flag:** \"Try it today. Notice each urge, and the time it comes.\""
     },
     {
      "indent": 0,
@@ -1215,11 +1239,15 @@
     },
     {
      "label": "Task text",
-     "value": "Today, the first time you want to smoke or vape, rate the urge from 0 to 10. Then wait 10 minutes. Drink a glass of water or step outside. Then rate it again. After the wait, smoke or vape if you want to."
+     "value": "Today, the first time you want to smoke or vape, rate the urge from 0 to 10 in your head. Then wait 10 minutes. Drink a glass of water or step outside. Watch what the urge does on its own. Then rate it again. After the wait, smoke or vape if you want to."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "For a vape, put it in another room for the 10 minutes. Out of your hand, out of reach."
     },
     {
      "label": "Task text for users with the pregnancy flag (replaces the task text above)",
-     "value": "Today, the first time you want to smoke or vape, rate the urge from 0 to 10. Then wait 10 minutes. Drink a glass of water or step outside. Then rate it again. Notice what happened to the urge."
+     "value": "Today, the first time you want to smoke or vape, rate the urge from 0 to 10 in your head. Then wait 10 minutes. Drink a glass of water or step outside. Watch what the urge does on its own. Then rate it again."
     },
     {
      "label": "Button on the task card",
@@ -1231,11 +1259,11 @@
     },
     {
      "label": "Line under the task text",
-     "value": "This is a short wait, not a cut-down. After 10 minutes, smoke or vape as you normally do."
+     "value": "This is a short wait, not a cut-down. After 10 minutes, the choice is yours."
     },
     {
      "label": "Line for users with the pregnancy flag (replaces the line under the task text)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     },
     {
      "label": "Safety note for the team",
@@ -1267,15 +1295,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Well done. You watched an urge for 10 minutes. Did it change? Lots of people find the urge rises, then fades. Day 6 builds on this.\""
+     "text": "**Reply if \"Yes\":** \"You watched an urge for 10 minutes. Did the number change? A craving usually lasts a few minutes. [NHS] It rises, it peaks, and it falls on its own. You don't have to smoke to end it. Day 6 builds on this.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Good effort. Even 3 minutes counts. You watched an urge, and you chose what came next.\""
+     "text": "**Reply if \"Partly\":** \"Even 3 minutes counts. You watched an urge, and you chose what came next. Try the full 10 minutes with the next one, and compare your two numbers.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"No problem. Try it today. Tap the timer on Home when the first urge comes.\""
+     "text": "**Reply if \"Not yet\":** \"Try it today. When the first urge comes, check the clock and wait 10 minutes. Rate the urge before and after.\""
     },
     {
      "indent": 0,
@@ -1362,7 +1390,7 @@
     },
     {
      "label": "Reply if \"None of these\"",
-     "value": "\"Great. Then let's test the most common one: 'Nicotine calms me down.'\""
+     "value": "\"Then let's test the most common one: 'Nicotine calms me down.'\""
     },
     {
      "label": "Dev note",
@@ -1475,7 +1503,7 @@
     },
     {
      "label": "Reply after saving",
-     "value": "\"Saved. These are your reasons. They matter more than a few minutes of calm.\""
+     "value": "\"Saved. These are your reasons. Stopping gives you every one of them. You give up nothing you need.\""
     }
    ],
    "bullets": [
@@ -1613,11 +1641,11 @@
     },
     {
      "label": "Task text",
-     "value": "Today, smoke or vape one with your full attention. No phone. No talking. Go slowly. Notice each puff: the taste, the smell, the feel in your mouth, throat and chest. Right after, rate it in the app."
+     "value": "Today, smoke or vape one with your full attention. No phone. No talking. Go slowly. Notice each puff: the taste, the smell, the feel in your mouth, throat and chest. Then keep two counts for the rest of today. How many did you enjoy? How many did you hardly notice? Bring both numbers to tomorrow's lesson."
     },
     {
      "label": "Line for vapers",
-     "value": "For a vape, take your usual number of puffs, one at a time, and notice each one."
+     "value": "For a vape, take your usual number of puffs, one at a time, and notice each one. Then put it down, out of your hand. For your two counts, count pick-ups."
     },
     {
      "label": "Line for shisha",
@@ -1625,7 +1653,7 @@
     },
     {
      "label": "Line under the task text",
-     "value": "Keep smoking or vaping as normal today. This one is about noticing."
+     "value": "No need to cut down today. This one is about noticing. Your own two numbers are the test."
     },
     {
      "label": "Button on the task card",
@@ -1649,7 +1677,7 @@
     },
     {
      "label": "Line for users with the pregnancy flag",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     },
     {
      "label": "Dev note for users with the pregnancy flag",
@@ -1674,6 +1702,10 @@
      "value": "Notice each puff"
     },
     {
+     "label": "Dev note",
+     "value": "the plain reply for \"Yes\" below shows when no test numbers are saved (the rating screen is not built yet, or the user skipped it). When test numbers exist, use the two replies with a condition. Users with the pregnancy flag get the three pregnancy replies above, never the plain ones."
+    },
+    {
      "label": "Results body",
      "value": ""
     },
@@ -1689,31 +1721,35 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\", for users with the pregnancy flag:** \"Well done. Each urge wants something. Now you know what. Day 5 gives you other ways to get it.\""
+     "text": "**Reply if \"Yes\", for users with the pregnancy flag:** \"Each urge wants something: calm, a break, focus. Now you know which. Day 5 gives you other ways to get it.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\", for users with the pregnancy flag:** \"Good start. One urge noticed still counts.\""
+     "text": "**Reply if \"Partly\", for users with the pregnancy flag:** \"One urge noticed still tells you something. Notice the next one too, and what it wants.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\", for users with the pregnancy flag:** \"No problem. Try it today. Stop for a moment before the next urge.\""
+     "text": "**Reply if \"Not yet\", for users with the pregnancy flag:** \"Try it today. Stop for a moment before the next urge, and ask what it wants.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\", when [actual after] is lower than [actual during]:** \"Thank you for testing it. Look at the second number. The good feeling faded fast. Then the next craving starts. This is the trap.\""
+     "text": "**Reply if \"Yes\":** \"You tested it. Now look at your two numbers. How many did you enjoy? How many did you hardly notice? Think about the ones you enjoyed. Did they come after a long gap, like the first of the day? A long gap means a deeper dip. A lot of the good feeling is the dip ending. [Parrott 1999] Keep both counts going this week.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\", in every other case:** \"Thank you for testing it. Keep noticing. One cigarette is one test, and the pattern shows over a week.\""
+     "text": "**Reply if \"Yes\", when [actual after] is lower than [actual during]:** \"You tested it. Look at the second number. The good feeling faded fast. Then the next craving starts. This is the trap.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"One number is still useful. Keep noticing what each one gives you. Your own notes show your pattern.\""
+     "text": "**Reply if \"Yes\", in every other case:** \"You tested it. Keep noticing. One cigarette or vape is one test, and the pattern shows over a week.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"No problem. Try it today. One cigarette or vape, with full attention.\""
+     "text": "**Reply if \"Partly\":** \"One number is still useful. Count again today: the ones you enjoy, and the ones you hardly notice. Your own count shows your pattern.\""
+    },
+    {
+     "indent": 0,
+     "text": "**Reply if \"Not yet\":** \"Try it today. One cigarette or vape, with full attention. Then count how many you enjoy, and how many you hardly notice.\""
     },
     {
      "indent": 0,
@@ -1864,7 +1900,7 @@
     },
     {
      "label": "Reply if \"Nobody comes to mind\"",
-     "value": "\"Thanks for being honest. Lots of people feel this way. Your LastPuff buddy and coach are on your side. Want to tell your coach instead?\""
+     "value": "\"Lots of people feel this way. Your LastPuff buddy and coach are on your side. Want to tell your coach instead?\""
     },
     {
      "label": "Buttons after \"Nobody comes to mind\"",
@@ -1989,7 +2025,15 @@
     },
     {
      "label": "Task text",
-     "value": "Tell [support name] you're stopping on Day 7. Tell them one way they're able to help."
+     "value": "Tell one person you trust you're stopping on Day 7. Tell them one way they are able to help."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "Say it plainly: \"I'm stopping vaping on Day 7.\" Ask them not to offer you a puff."
+    },
+    {
+     "label": "Line under the task text",
+     "value": "Told people before, and it went badly? Keeping it quiet this time is fine. Tell one person after your first free week, if you want to."
     },
     {
      "label": "Safety note for the team",
@@ -2021,15 +2065,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Telling someone takes courage. Now someone knows. [support name] is now part of your team.\""
+     "text": "**Reply if \"Yes\":** \"Now one person knows your stop day. Support from people around you is linked to stopping. [Westmaas et al. 2010] Ask them to check in on you in your first week.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Good start. Hinting at it still counts. Try saying the full message before Day 7.\""
+     "text": "**Reply if \"Partly\":** \"Hinting at it still counts. Before Day 7, try saying it in full: 'I'm stopping on Day 7.'\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"It's okay. It's a big step. You have until Day 7. Want to start with your coach?\""
+     "text": "**Reply if \"Not yet\":** \"You have until Day 7. Not ready to tell anyone? Keeping it private for now is fine too. Tell one person when you have a free week behind you, if you want to.\""
     },
     {
      "indent": 0,
@@ -2097,6 +2141,22 @@
     {
      "label": "Body",
      "value": "Tick every place where you keep cigarettes, lighters, ashtrays, a vape, pods, chargers, a shisha pipe or a midwakh. Add the shop where you buy them."
+    },
+    {
+     "label": "Title for vape-only users",
+     "value": "Where are your vapes?"
+    },
+    {
+     "label": "Body for vape-only users",
+     "value": "Tick every place where you keep a vape, pods, liquid or a charger. Add the shop or the website where you buy them."
+    },
+    {
+     "label": "Checklist for vape-only users",
+     "value": "Bedside table / Desk / Sofa / Car / Coat pockets / Bag / Bathroom / A spare in a drawer / The shop near me / A website or delivery app / Other (text box: \"Write your own\")"
+    },
+    {
+     "label": "Helper text for vape-only users, under \"A website or delivery app\"",
+     "value": "Delete the saved basket and the app today. It takes one minute."
     },
     {
      "label": "Checklist",
@@ -2233,23 +2293,35 @@
    "fields": [
     {
      "label": "Task title",
-     "value": "Clear one place"
+     "value": "A break without nicotine"
     },
     {
      "label": "Task text",
-     "value": "Today, clear [place]. Move everything into your one box. Throw away spare lighters and ashtrays. Then put one thing from your list there instead."
+     "value": "Today, take one of your normal breaks without nicotine. Step outside, breathe, drink some water. After 5 minutes, ask yourself: was it still a break? Then smoke or vape if you want to."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "For a vape, leave it at your desk or in another room for the 5 minutes. Notice what your hand reaches for."
     },
     {
      "label": "Line under the task text",
-     "value": "This is about where you keep things, not how much you smoke. Keep smoking or vaping as normal until Day 7."
+     "value": "This is one short test, not a cut-down. The air, the pause and the quiet are yours. Today you check what the nicotine adds."
+    },
+    {
+     "label": "Task text for users with the pregnancy flag (replaces the task text above)",
+     "value": "Today, take one break the way you used to, with no nicotine. Step outside, breathe, drink some water. After 5 minutes, ask yourself: was it still a break?"
+    },
+    {
+     "label": "Dev note",
+     "value": "this task replaces \"Clear one place\" until screens 4.3b to 4.3d are built, because the old task text needed [place] from screen 4.3c. Clearing things away now sits in the Day 6 task. When 4.3b to 4.3d are built, the owner decides which task Day 4 shows."
     },
     {
      "label": "Line for users with the pregnancy flag (replaces the line under the task text)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     },
     {
      "label": "Safety note for the team",
-     "value": "the copy never asks the user to smoke less on Days 1 to 6, and never says \"finish them\" or \"use them up\"."
+     "value": "the copy never asks the user to smoke less on Days 1 to 6, and never says \"finish them\" or \"use them up\". The 5-minute break is one short test, like the 10-minute wait. A user who wants to smoke or vape less, or to stop early, is never told to smoke more."
     }
    ],
    "bullets": [],
@@ -2263,7 +2335,7 @@
    "fields": [
     {
      "label": "Task shown",
-     "value": "Clear one place"
+     "value": "A break without nicotine"
     },
     {
      "label": "What the app saves",
@@ -2277,15 +2349,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Great. One place is clear. It's a small step, and it makes Day 7 easier. On Day 7, you clear the rest.\""
+     "text": "**Reply if \"Yes\":** \"You took a break with no nicotine. Was it still a break? The air, the pause and the quiet were all there. Those parts stay with you after Day 7. You give up nothing you need.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Moving things is a good start. Even out of sight helps. Finish it on Day 7.\""
+     "text": "**Reply if \"Partly\":** \"A short try still tells you something. Next time, stay for the full 5 minutes. Watch what the break gives you on its own.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"It's fine. Some people find this one hard. Try a tiny version: take the ashtray out of the car.\""
+     "text": "**Reply if \"Not yet\":** \"Try it today. Pick one normal break. Leave your cigarettes or your vape behind, and take 5 minutes with a glass of water.\""
     },
     {
      "indent": 0,
@@ -2566,15 +2638,19 @@
     },
     {
      "label": "Task text",
-     "value": "Today, when your top trigger comes, do your \"then\" step first. After it, smoke or vape as you normally would, if you still want to."
+     "value": "Today, when your top trigger comes, do one small thing first. Drink a glass of cold water, or take 3 slow breaths. Made an if-then plan? Use its \"then\" step. After it, smoke or vape if you still want to."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "For a vape, keep it out of your hand until your first step is done."
     },
     {
      "label": "Task text for users with the pregnancy flag (replaces the task text above)",
-     "value": "Today, when your top trigger comes, do your \"then\" step first. Notice what happens to the urge."
+     "value": "Today, when your top trigger comes, do one small thing first. Drink a glass of cold water, or take 3 slow breaths. Made an if-then plan? Use its \"then\" step. Notice what happens to the urge."
     },
     {
      "label": "Line for users with the pregnancy flag (under the task text)",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     }
    ],
    "bullets": [],
@@ -2602,15 +2678,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Nice. Your hands and your head learned a new first step. You take the same step from Day 7.\""
+     "text": "**Reply if \"Yes\":** \"Your hands and your head learned a new first step. Did the urge change while you did it? You take the same step from Day 7.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Good start. Next time the trigger comes, try the full plan.\""
+     "text": "**Reply if \"Partly\":** \"Half a step still counts as practice. Next time the trigger comes, finish your first step before anything else.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"No problem. Try it today. Keep gum or water close for the moment it comes.\""
+     "text": "**Reply if \"Not yet\":** \"Try it today. Keep gum or water close for the moment your trigger comes.\""
     },
     {
      "indent": 0,
@@ -2785,6 +2861,10 @@
      "value": "After you stop smoking, your body clears caffeine more slowly. The same coffee feels stronger, and it keeps you awake. [Benowitz et al. 1989 BMJ] [Swanson et al. 1994]"
     },
     {
+     "label": "Dev note for vape-only users",
+     "value": "hide the item \"Half my usual coffee and tea in the first week.\" and its helper text. The caffeine change comes from tobacco smoke, not from nicotine [Benowitz et al. 1989 BMJ]. It is not true for a user who only vapes."
+    },
+    {
      "label": "Buttons",
      "value": "Try 4-7-8 now / Save my day"
     },
@@ -2897,11 +2977,19 @@
     },
     {
      "label": "Task text",
-     "value": "Get tomorrow ready. Buy gum, mints or a snack you like. Put a bottle of water where you used to smoke. Tell [support name] the time of your hard hour, so they know when to check in."
+     "value": "Get tomorrow ready. Buy gum, mints or a snack you like. Put a bottle of water where you smoke or vape most. Put your lighters, ashtrays and spares in one bag, ready to go tomorrow. Tell one person you trust the time of your hard hour, and ask them to message you then."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "For a vape, order nothing new. Delete the saved basket in the shop app today. It takes one minute."
+    },
+    {
+     "label": "Line under the task text",
+     "value": "Don't buy a new pack, pod or disposable today. If you chose a last puff for Day 7, what you have is enough."
     },
     {
      "label": "Checklist on the task card",
-     "value": "Gum, mints or snacks / Water ready / Told [support name] my hard hour / My quit medicine is ready / Only one cigarette or one vape session kept for Day 7"
+     "value": "Gum, mints or snacks / Water ready / Told one person my hard hour / My quit medicine is ready / Only one cigarette or one vape session kept for Day 7"
     },
     {
      "label": "Dev note",
@@ -2913,7 +3001,7 @@
     },
     {
      "label": "Line for users with the pregnancy flag",
-     "value": "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."
+     "value": "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."
     }
    ],
    "bullets": [],
@@ -2941,15 +3029,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"You're ready. Today is planned, and someone knows. This is how people make it through the first day.\""
+     "text": "**Reply if \"Yes\":** \"Today is set up. Gum and water are in place, and one person knows your hard hour. When the hard hour comes, you already know your first step.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"Good. Finish the rest before your hardest time of day. The gum or mints matter most.\""
+     "text": "**Reply if \"Partly\":** \"Finish the rest before your hardest time of day. The gum or mints matter most. They give your mouth and hands a job.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"It's okay. You have time today. Before your hardest time of day, get gum or mints and a bottle of water.\""
+     "text": "**Reply if \"Not yet\":** \"You have time today. Before your hardest time of day, get gum or mints and a bottle of water.\""
     },
     {
      "indent": 0,
@@ -3046,7 +3134,7 @@
     },
     {
      "label": "Body",
-     "value": "Fill this in now. It takes 5 minutes. Then the hardest day is planned."
+     "value": "Fill this in now. It takes 5 minutes. Then your first free day is planned."
     },
     {
      "label": "Section 1 label",
@@ -3074,7 +3162,11 @@
     },
     {
      "label": "Line under the checklist",
-     "value": "Throw away every lighter, ashtray, pack, pod, charger, vape, shisha pipe and midwakh. Today."
+     "value": "Throw away every lighter, ashtray and pack. Give away or throw out your shisha pipe and midwakh. Today."
+    },
+    {
+     "label": "Line for vapers, under the checklist",
+     "value": "A vape has a battery, so it doesn't go in your home bin. Take your vape, pods and charger to a battery or e-waste bin, or to a shop which takes them back. Today."
     },
     {
      "label": "Section 3 label",
@@ -3083,6 +3175,10 @@
     {
      "label": "Checklist",
      "value": ""
+    },
+    {
+     "label": "Dev note for vape-only users",
+     "value": "hide \"Less coffee and tea than usual\". See the dev note on 6.4c."
     },
     {
      "label": "Section 4 label",
@@ -3098,7 +3194,7 @@
     },
     {
      "label": "Field label",
-     "value": "One thing I'll do tomorrow morning in place of the first cigarette"
+     "value": "One thing I'll do tomorrow morning in place of my first one"
     },
     {
      "label": "Placeholder",
@@ -3122,7 +3218,7 @@
     },
     {
      "label": "Reply after saving",
-     "value": "\"Saved. Your 24-hour plan is on Home until tomorrow night. You've planned the hardest day. Now live it.\""
+     "value": "\"Saved. Your 24-hour plan is on Home until tomorrow night. Your first free day is planned.\""
     },
     {
      "label": "Line for users who use a quit medicine",
@@ -3186,7 +3282,15 @@
     },
     {
      "label": "Task text",
-     "value": "Follow your plan today. Throw away anything left. Send [support name] a quick message before your hard hour. Tomorrow morning, do your one thing in place of the first cigarette: [morning thing]."
+     "value": "Today, clear out what is left. Packs, lighters and ashtrays go in the bin. Send one person you trust a quick message before your hard hour. If someone offers you one, say: \"I don't smoke or vape.\" Tomorrow morning, do one new thing in place of your first one: a glass of water, a shower or a walk."
+    },
+    {
+     "label": "Line for vapers",
+     "value": "A vape has a battery, so it doesn't go in your home bin. Take your vape, pods and charger to a battery or e-waste bin, or to a shop which takes them back. No time today? Give the bag to someone you trust until you do."
+    },
+    {
+     "label": "Line under the task text",
+     "value": "A craving today is normal. It falls on its own. You don't have to smoke to end it."
     }
    ],
    "bullets": [],
@@ -3218,15 +3322,15 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "**Reply if \"Yes\":** \"Your first 24 hours, done to plan. Huge. You planned it, and you did it.\""
+     "text": "**Reply if \"Yes\":** \"Your first 24 hours are behind you. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks. [NHS] The same steps work again today.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Partly\":** \"You got through it. It's what counts. Which part was hardest? Your coach would love to hear.\""
+     "text": "**Reply if \"Partly\":** \"You got through the day, and it counts. Which part was hardest? Plan one thing for it today.\""
     },
     {
      "indent": 0,
-     "text": "**Reply if \"Not yet\":** \"It's okay. Today is a new 24 hours. Pick one thing from your plan and do it before lunch.\""
+     "text": "**Reply if \"Not yet\":** \"Today is a new 24 hours. Pick one thing from the task and do it before lunch.\""
     },
     {
      "indent": 0,
@@ -3416,11 +3520,11 @@
     "If it gets stronger, it's okay. Waves rise before they fall. Keep breathing. Stay on top of it. (pause 8s)",
     "Breathe in. (pause 3s) And out. (pause 3s)",
     "Notice the edges of the feeling. Has it changed shape? Has it moved? (pause 8s)",
-    "Thoughts will come. \"I need a cigarette.\" \"This won't stop.\" Notice them as thoughts. Let them go. (pause 8s)",
+    "Thoughts will come. \"I need one.\" \"This won't stop.\" Notice them as thoughts. Let them go. (pause 8s)",
     "Breathe in. (pause 3s) And out. (pause 3s)",
     "Check the wave again. Is it at the top, or starting to fall? (pause 8s)",
     "Stay with it a little longer. (pause 10s)",
-    "Every wave you ride shows you the urge passes. (pause 3s)",
+    "Every urge falls on its own in the end. You don't have to smoke to end it. (pause 3s)",
     "When you're ready, open your eyes."
    ],
    "tables": []
@@ -3462,11 +3566,11 @@
     },
     {
      "indent": 0,
-     "text": "After is lower than before: \"It went from [before] to [after]. You rode it. Each wave you ride teaches your brain the urge passes.\""
+     "text": "After is lower than before: \"It went from [before] to [after]. You rode it. The urge fell on its own. You didn't have to smoke to end it.\""
     },
     {
      "indent": 0,
-     "text": "After is the same or higher: \"Some waves take longer. It's okay. Let's do 4-7-8 breathing, then check again.\""
+     "text": "After is the same or higher: \"Some waves take longer. A strong one doesn't mean you're failing. Let's do 4-7-8 breathing, then check again.\""
     }
    ],
    "paragraphs": [
@@ -3532,6 +3636,10 @@
     {
      "label": "Checklist",
      "value": "Phone away 1 hour before bed / No caffeine after 2 pm / Less coffee than when I smoked / 4 rounds of 4-7-8 breathing in bed / Dim lights after 9 pm / No naps longer than 20 minutes"
+    },
+    {
+     "label": "Dev note for vape-only users",
+     "value": "hide \"Less coffee than when I smoked\". See the dev note on 6.4c."
     },
     {
      "label": "Line for users who use a quit medicine",
@@ -4119,7 +4227,7 @@
     },
     {
      "label": "Reply if \"Went to plan\"",
-     "value": "\"Well done. You planned it and you did it.\""
+     "value": "\"You planned it and you did it. The same plan works for the next event.\""
     },
     {
      "label": "Buttons after \"Went to plan\"",
@@ -4443,7 +4551,7 @@
     },
     {
      "label": "Reply if \"Done\"",
-     "value": "\"Great. What's the next step?\""
+     "value": "\"Done. What's the next step?\""
     },
     {
      "label": "Reply if \"Partly\"",
@@ -4557,7 +4665,7 @@
     },
     {
      "label": "Reply (most lines the same or worse)",
-     "value": "\"Some changes take longer. Thank you for being honest. Let's talk to someone about it.\""
+     "value": "\"Some changes take longer. Let's talk to someone about it.\""
     },
     {
      "label": "Buttons after this reply",
@@ -4782,7 +4890,7 @@
     },
     {
      "label": "Option on the \"I feel unwell\" screen",
-     "value": "I'm having thoughts of hurting myself"
+     "value": "I have thoughts of hurting myself or ending my life"
     },
     {
      "label": "Title",
@@ -4850,7 +4958,7 @@
     },
     {
      "indent": 0,
-     "text": "Smoking does not lower stress overall. Nicotine eases the stress of withdrawal, and stress climbs back between cigarettes (smoking diary D.4) [Parrott 1999]."
+     "text": "Smoking does not lower stress overall. Nicotine eases the stress of withdrawal, and stress climbs back between cigarettes (smoking diary D.4, Day 3 check-in) [Parrott 1999]."
     },
     {
      "indent": 0,
@@ -4866,7 +4974,7 @@
     },
     {
      "indent": 0,
-     "text": "Nicotine withdrawal is not dangerous. Cravings, irritability, poor sleep, low mood, hunger and poor focus are normal, peak in the first week (most in the first 3 days), and last about 3 to 4 weeks on average (notes, D.5, 2.2e, Day 1 task, 6.4c, 7.7b, ongoing 2) [NHS]."
+     "text": "Nicotine withdrawal is not dangerous. Cravings, irritability, poor sleep, low mood, hunger and poor focus are normal, peak in the first week (most in the first 3 days), and last about 3 to 4 weeks on average (notes, D.1, D.5, 2.2e, Day 1 task, 6.4c, 7.7b, Day 8 check-in, ongoing 2) [NHS]."
     },
     {
      "indent": 0,
@@ -4898,7 +5006,7 @@
     },
     {
      "indent": 0,
-     "text": "Support from people around you is linked to quitting (Day 3) [Westmaas et al. 2010]."
+     "text": "Support from people around you is linked to quitting (Day 3, Day 4 check-in) [Westmaas et al. 2010]."
     },
     {
      "indent": 0,
@@ -4914,7 +5022,7 @@
     },
     {
      "indent": 0,
-     "text": "Most cravings pass within a few minutes, so delaying and keeping busy helps (Day 5) [NHS]."
+     "text": "Most cravings pass within a few minutes, so delaying and keeping busy helps (Day 5, Day 2 check-in) [NHS, \"Understand your smoking triggers and cravings\": \"Cravings usually only last a few minutes\"]."
     },
     {
      "indent": 0,
@@ -4926,7 +5034,7 @@
     },
     {
      "indent": 0,
-     "text": "After stopping smoking, the body clears caffeine more slowly, so the same amount of coffee gives higher caffeine levels and a stronger effect (6.4c) [Benowitz et al. 1989 BMJ] [Swanson et al. 1994]."
+     "text": "After stopping smoking, the body clears caffeine more slowly, so the same amount of coffee gives higher caffeine levels and a stronger effect. This is an effect of tobacco smoke, not nicotine, so it is hidden for vape-only users (6.4c, 7.7b, O2.1) [Benowitz et al. 1989 BMJ] [Swanson et al. 1994] [advisor to confirm for vape-only users]."
     },
     {
      "indent": 0,
@@ -4962,7 +5070,7 @@
     },
     {
      "indent": 0,
-     "text": "Stopping smoking changes how some medicines work, such as clozapine and olanzapine, so doses need a check (doctor card) [NICE NG209] [BNF]."
+     "text": "Stopping smoking changes how some medicines work, such as clozapine and olanzapine, so doses need a check (D.1 extra line for 0.4b users, doctor card) [NICE NG209] [BNF]."
     },
     {
      "indent": 0,
@@ -4983,6 +5091,10 @@
     {
      "indent": 0,
      "text": "Cytisine is not licensed in every country (doctor card team note) [advisor to confirm for each launch country]."
+    },
+    {
+     "indent": 0,
+     "text": "A vape has a battery and does not go in a home bin. It goes to a battery or e-waste bin, or back to a shop (Day 7 task, 7.7b) [advisor and owner to confirm the rule for each launch country]."
     }
    ],
    "paragraphs": [

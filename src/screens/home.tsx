@@ -24,9 +24,9 @@ import { Art, DAY_ART } from '@/illustrations';
 import { fill, reasonsStrip } from '@/logic/copy';
 import { dayStatus, timeUntil, type ProgramDay, type ProgramState } from '@/logic/program';
 import { DAY, localDateKey, parseClock } from '@/logic/time';
-import { pendingMilestones } from '@/logic/timeline';
+import { comingLabel, pendingMilestones } from '@/logic/timeline';
 import { getState, useApp } from '@/store';
-import { dayLine, derive } from '@/store/derived';
+import { dayLine, dayTitle, derive } from '@/store/derived';
 import { devActions } from '@/store/dev-actions';
 import { radius, shadows, spacing, useColors } from '@/theme';
 
@@ -144,11 +144,11 @@ function ProgramHome({ now, onDevOpen }: { now: number; onDevOpen: (d: ProgramDa
       {day > 0 ? <DayStrip current={day} program={d.program} now={now} onDevOpen={onDevOpen} /> : null}
 
       <Animated.View entering={FadeIn.duration(320)} style={{ backgroundColor: c.surface, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', boxShadow: shadows.raised }}>
-        <PressableScale scaleTo={0.99} onPress={() => router.push(`/day/${day}`)} accessibilityRole="button" accessibilityLabel={`${card.title}. ${dayLine(card, s)} ${fill(app.homeProgram.todayMeta, { steps: activeSteps(day).length, minutes: dayMinutes(day) })}`}>
+        <PressableScale scaleTo={0.99} onPress={() => router.push(`/day/${day}`)} accessibilityRole="button" accessibilityLabel={`${dayTitle(card, s)}. ${dayLine(card, s)} ${fill(app.homeProgram.todayMeta, { steps: activeSteps(day).length, minutes: dayMinutes(day) })}`}>
           {day === 0 ? <HeroArt height={180} /> : <Art name={DAY_ART[day]} />}
           <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.xs }}>
             <Txt variant="title" style={{ fontSize: 26, lineHeight: 31 }}>
-              {card.title}
+              {dayTitle(card, s)}
             </Txt>
             <Txt variant="body" tone="soft">
               {dayLine(card, s)}
@@ -259,7 +259,7 @@ function AfterHome({ now }: { now: number }) {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="bodyStrong" style={{ color: c.onPrimaryTint }}>
-              {fill(app.homeAfter.health, { N: d.nextWin.inDays })}
+              {comingLabel(d.nextWin, { days: app.homeAfter.health, hours: after.timeline.comingHours })}
             </Txt>
             <Txt variant="caption" style={{ color: c.onPrimaryTint }} numberOfLines={2}>
               {d.nextWin.win.text}

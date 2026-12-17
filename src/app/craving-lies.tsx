@@ -10,7 +10,7 @@ export default function CravingLies() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <Screen stepLayout topBar={<TopBar />}>
-      <Lies day={2} step={step} onNext={back} onExit={back} />
+      <Lies day={2} step={step} onNext={back} onExit={back} tools />
     </Screen>
   );
 }

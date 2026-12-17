@@ -91,7 +91,7 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
   // Doctor reminder: 3 days after "Remind me later", then every 3 days until they update.
   // With the pregnancy flag: after 1 day, then daily.
   if (p.route === 'doctor' && !input.doctorSeen && input.doctorRemindLaterAt !== undefined) {
-    const gap = p.pregnancy === 'pregnant' ? DAY : 3 * DAY;
+    const gap = p.pregnancy === 'pregnant' || p.pregnancy === 'stop_now' ? DAY : 3 * DAY;
     let at = input.doctorRemindLaterAt + gap;
     while (at <= now) at += gap;
     for (let i = 0; i < 3; i++) add(`doctor-${i}`, at + i * gap, texts.doctor[0], {}, '/medicines');

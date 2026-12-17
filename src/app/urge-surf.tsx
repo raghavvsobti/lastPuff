@@ -36,7 +36,10 @@ export default function UrgeSurf() {
 
   const save = () => {
     if (before === null || after === null) return;
-    setState((s) => ({ urgeWaits: [...(s.urgeWaits ?? []), { before, after, memory, at: Date.now() }].slice(-100) }));
+    setState((s) => ({
+      urgeWaits: [...(s.urgeWaits ?? []), { before, after, memory, at: Date.now() }].slice(-100),
+      cravingsRidden: (s.cravingsRidden ?? 0) + (after < before ? 1 : 0),
+    }));
     setTries((t) => t + 1);
     setStage('result');
   };

@@ -12,14 +12,14 @@ PIPER_VOICE=/path/en_US-lessac-medium.onnx python3 scripts/video/render.py trap 
 
 Each scene lasts its `Sec` value. Captions show the sentence being spoken. Source tags are never spoken or shown. Personal placeholders are never drawn; the app overlays them. The art is flat illustration (`scripts/video/motifs.py`, `scenes.py`), with no shock images. They are good enough to test and to launch a pilot; replace them with produced animation and a recorded voice when the budget allows (same file names).
 
-The eight lesson videos are **bundled in the app** from `assets/videos/` (720 x 1280, H.264 CRF 30, mono AAC 64k, about 23 MB in total), so they play offline with no hosting needed. Posters (`assets/posters/*.jpg`) are bundled too.
+The eight lesson videos are **bundled in the app** from `assets/videos/` (720 x 1280, H.264 CRF 30, mono AAC 40k, about 23 MB in total), so they play offline with no hosting needed. Posters (`assets/posters/*.jpg`) are bundled too.
 
 Optional: set `EXPO_PUBLIC_VIDEO_BASE_URL` to stream full-quality versions from a host instead (steps below). The app falls back to bundled video if streaming fails.
 
 To refresh a bundled video, compress it the same way and replace the file in `assets/videos/` (new build or OTA update):
 
 ```bash
-ffmpeg -i in.mp4 -vf scale=720:1280 -c:v libx264 -preset veryfast -crf 30 -tune animation -pix_fmt yuv420p -c:a aac -b:a 64k -ac 1 -movflags +faststart assets/videos/Day1_The_trap.mp4
+ffmpeg -i in.mp4 -vf scale=720:1280 -c:v libx264 -preset veryfast -crf 30 -tune animation -pix_fmt yuv420p -c:a aac -b:a 40k -ac 1 -movflags +faststart assets/videos/Day1_The_trap.mp4
 ```
 
 ## File names the app expects

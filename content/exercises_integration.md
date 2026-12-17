@@ -34,11 +34,21 @@ Lesson list step type labels to add: Diary / Slider / Chips / Rank / Timer / Che
 
 **Redo after a slip.** When the user picks "Redo Day 6 and Day 7" in the Slip flow: set `slip.redo = true`. On those two days, skip the diary and "Yesterday's task", use the redo lines listed under the Slip rule in the main file, and always play the no-smoke versions of 7.1 and 7.3. Hide "Do it with a last puff" and the Day 6 item "Only one cigarette or one vape session kept for Day 7". Clear `slip.redo` when Day 7 is done.
 
-**Pregnancy flag.** `safety.pregnant = true` when safety Question 1 on 0.3 is "Yes". One flag only. LastSip's `pregnantStopNow`, `pregnantDependent` and `safety.route` do not exist in LastPuff. The flag swaps every "keep smoking or vaping as normal" line for the single pregnancy line ("You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]."), switches D.1 "No", D.5, D.6, the Day 0, 1, 2, 4, 5 and 6 tasks to their pregnancy versions, hides "Do it with a last puff" and the "one cigarette" checklist item, and makes Day 7 always the no-smoke version. Never reverse it automatically. The user changes it in Profile only by answering the safety check again. Open for the owner: Question 1 also covers "trying to get pregnant" and "breastfeeding", and the line says "You're pregnant". Owner and medical advisor to decide the wording for those two groups.
+**Pregnancy flag.** `safety.pregnant = true` when safety Question 1 on 0.3 is "Yes". One flag only. LastSip's `pregnantStopNow`, `pregnantDependent` and `safety.route` do not exist in LastPuff. The flag swaps every "keep smoking or vaping as normal" line for the single pregnancy line ("You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]."), switches D.1 "No", D.5, D.6, the Day 0, 1, 2, 4, 5 and 6 tasks to their pregnancy versions, hides "Do it with a last puff" and the "one cigarette" checklist item, and makes Day 7 always the no-smoke version. Never reverse it automatically. The user changes it in Profile only by answering the safety check again. Open for the owner: Question 1 also covers "trying to get pregnant" and "breastfeeding", and the line says "You're pregnant". Owner and medical advisor to decide the wording for those two groups.
 
 **Medicines.** `medicines` (from 0.4c: `will_ask`, `already_use`, `not_now`) and 7.0 Question 2 decide where medicine lines and chips show: the 6.4b chip "Use my nicotine replacement or medicine", the Day 6 checklist item "My quit medicine is ready", the 7.7b "Line for users who use a quit medicine", and the O2.1 patch line.
 
-**Product lines.** `products` (from 0.1b) decides "Line for vapers", "Line for shisha" and "Line for midwakh". Users who ticked only vapes get "vaping" in the 3.3e messages.
+**Product lines.** `products` (from 0.1b) decides "Line for vapers", "Line for shisha" and "Line for midwakh". Users who ticked only vapes get "vaping" in the 3.3e messages. Every "Today in real life" task for Days 0 to 7 now has a "Line for vapers". The diary has three: D.2 (under the helper text), D.3 (under the row 1 label) and D.4 ("Body for vapers", replaces the body). Fields marked "for vape-only users" (D.6, 4.3b, and the dev notes on 6.4c, 7.7b and O2.1) show only when vapes is the one product ticked (`vapeOnly`). A user who also smokes keeps the cigarette wording there.
+
+**Counting a vape.** One "time" for a vape is one pick-up: each time the user picks it up and takes a few puffs. `diary[].count` keeps its range. "More than 60" is likely for heavy vapers, so never show it as an error.
+
+**Task cards need no saved data.** The task texts for Days 3, 4, 5, 6 and 7 carry no placeholders. They read "one person you trust" where [support name] was, and name a stand-in where [place] and [morning thing] were. `TaskCard` shows them as written. When 3.3c to 3.3e and 7.7b are built, the owner decides whether to bring the names back.
+
+**Day 4 task.** The Day 4 task is "A break without nicotine" (`break_no_nicotine`). "Clear one place" (`clear_one`) is parked until 4.3b to 4.3d are built. Its clearing step now sits in the Day 6 task text.
+
+**Stopping early.** D.1 "No" tells the user staying stopped is fine. Users sent to 0.4b also get the "extra line for users sent to 0.4b" under it. Never show a "keep smoking" line to a user whose last diary log was "No".
+
+**Day 3 check-in replies.** The plain `Reply if "Yes"` shows when `beliefTest.actualDuring` is null. With the pregnancy flag, use the three pregnancy replies (Yes, Partly, Not yet) on this day.
 
 ## 2. Data saved (field names and types)
 
@@ -83,7 +93,7 @@ Use one local store keyed by user. Types: `int` (0 to 10 unless noted), `string`
 
 | Field | Type | Notes |
 |:--|:--|:--|
-| `tasks[day].id` | enum | count_today, wait_10, notice_puff, tell_one, clear_one, plan_first, set_up_tomorrow, first_24h (pregnancy flag: notice_urge in place of notice_puff) |
+| `tasks[day].id` | enum | count_today, wait_10, notice_puff, tell_one, break_no_nicotine, plan_first, set_up_tomorrow, first_24h (pregnancy flag: notice_urge in place of notice_puff). clear_one is parked, see "Day 4 task" in section 1 |
 | `tasks[day].status` | enum | yes, partly, not_yet, skipped |
 | `tasks[day].answeredAt` | datetime | |
 | `tasks[day].carriedToToday` | bool | "Do it today" |

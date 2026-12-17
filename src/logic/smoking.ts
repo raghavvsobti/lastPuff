@@ -86,3 +86,11 @@ export function isAdult(dob: { day: number; month: number; year: number }, now: 
   if (!hadBirthday) age -= 1;
   return age >= 18;
 }
+
+/** Vape-only users: every product they ticked is a vape or heated tobacco (screen 0.1b). */
+export const isVapeOnly = (products: readonly string[]) =>
+  products.length > 0 && products.every((p) => p === 'vapes' || p === 'heated');
+
+/** 0.1c answer order: switched from smoking, never smoked, still smokes now and then. */
+export const EVER_SMOKED = ['switched', 'never', 'both'] as const;
+export type EverSmoked = (typeof EVER_SMOKED)[number];

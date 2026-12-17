@@ -17,6 +17,7 @@ import { setState, useApp } from '@/store';
 import { actions } from '@/store/actions';
 import { derive, programState } from '@/store/derived';
 import { noSmokeDay7 } from '@/logic/safety';
+import { isVapeOnly } from '@/logic/smoking';
 import { useNow } from '@/hooks/use-now';
 import { currentRegion } from '@/config/countries';
 import { Art } from '@/illustrations';
@@ -147,10 +148,11 @@ export function GetReady({ onNext }: StepProps) {
     return (
       <StepLayout illustration="lastPuffNoSmoke" footer={<Button title={g.buttons.ready} onPress={onNext} />}>
         <Title>{g.title}</Title>
-        <Paragraphs lines={g.noSmokeBody} />
+        <Paragraphs lines={g.noSmokeBody.map(stripSources)} />
       </StepLayout>
     );
   }
+  const vaper = products.includes('vapes') || products.includes('heated');
   const lines = [
     ...(products.includes('vapes') || products.includes('heated') ? [g.lineVapers] : []),
     ...(products.includes('shisha') ? [g.lineShisha] : []),
@@ -177,8 +179,9 @@ export function GetReady({ onNext }: StepProps) {
       <Paragraphs lines={g.body} />
       <Card style={{ gap: spacing.sm }}>
         <Txt variant="heading">{g.needIntro}</Txt>
-        <Bullets items={g.need} variant="body" />
+        <Bullets items={g.need.filter((_, i) => i !== g.needVapeOnlyIndex || vaper)} variant="body" />
       </Card>
+      <Txt variant="body">{stripSources(vaper ? g.afterNeed : g.afterNeed.split('. ')[0] + '.')}</Txt>
       {lines.map((l) => (
         <Reply key={l} text={l} />
       ))}
@@ -299,6 +302,8 @@ export function Celebration({ onNext }: StepProps) {
   const k = days.day7.celebration;
   const now = useNow(60_000);
   const hours = useApp((s) => derive(s, now).hoursFree);
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
+  const message = vapeOnly ? k.messageVapeOnly : k.message;
   useEffect(() => {
     haptics.success();
   }, []);
@@ -309,8 +314,9 @@ export function Celebration({ onNext }: StepProps) {
         {k.title}
       </Txt>
       <Txt variant="bodyLarge" style={{ textAlign: 'center' }}>
-        {k.message}
+        {stripSources(message)}
       </Txt>
+      <SourceLinks tags={sourcesOf(message)} />
       <Txt variant="heading" tone="primary" style={{ textAlign: 'center', fontVariant: ['tabular-nums'] }}>
         {fill(k.counter, { hours })}
       </Txt>
@@ -326,13 +332,16 @@ export function StaySafe({ onNext }: StepProps) {
   const usesNrt = useApp((st) => st.medicines === 'using');
   const c = useColors();
   const emergency = currentRegion().emergency;
-  const all = [...s.body, ...s.after, ...(usesNrt ? [s.nrtLine] : [])];
+  const vapeOnly = isVapeOnly(useApp((st) => st.products ?? []));
+  const helps = s.helps.filter((_, i) => !(vapeOnly && i === s.coffeeIndex));
+  const all = [...s.body, ...helps, ...(vapeOnly ? [s.lineVapeOnly] : [s.medicineCheck]), ...(usesNrt ? [s.nrtLine] : []), ...(route === 'doctor' ? [s.doctorLine] : [])];
   return (
     <StepLayout
       footer={
         <>
           <Button title={s.buttons.ok} onPress={onNext} />
-          <Button title={s.buttons.contact} variant="secondary" onPress={() => router.push('/contact')} />
+          <Button title={s.buttons.support} variant="secondary" onPress={() => router.push('/crisis')} />
+          <Button title={s.buttons.contact} variant="ghost" onPress={() => router.push('/contact')} />
         </>
       }
     >
@@ -340,19 +349,22 @@ export function StaySafe({ onNext }: StepProps) {
       <Paragraphs lines={s.body.map(stripSources)} />
       <Card style={{ gap: spacing.sm }}>
         <Txt variant="heading">{s.helpsIntro}</Txt>
-        <Bullets items={s.helps} variant="body" />
+        <Bullets items={helps.map(stripSources)} variant="body" />
       </Card>
+      {vapeOnly ? null : <Txt variant="body">{stripSources(s.medicineCheck)}</Txt>}
       <Txt variant="body">{s.after[0]}</Txt>
+      <Txt variant="bodyStrong">{s.supportLine}</Txt>
       <Card tone="sos">
         <Txt variant="bodyStrong" style={{ color: c.onSosSoft }}>
-          {fill(s.after[1], { 'local emergency number': emergency })}
+          {fill(s.emergencyLine, { 'local emergency number': emergency })}
         </Txt>
       </Card>
       {usesNrt ? <Reply tone="win" text={stripSources(s.nrtLine)} /> : null}
+      {vapeOnly ? <Reply text={stripSources(s.lineVapeOnly)} /> : null}
       {route === 'doctor' ? (
         <Card tone="win">
           <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>
-            {s.doctorLine}
+            {stripSources(s.doctorLine)}
           </Txt>
         </Card>
       ) : null}

@@ -7,6 +7,7 @@ import { app, generated } from '@/content';
 import { pending } from '@/content/app-strings';
 import { useNow } from '@/hooks/use-now';
 import { fill } from '@/logic/copy';
+import { pluralCount } from '@/logic/timeline';
 import { useApp } from '@/store';
 import { derive } from '@/store/derived';
 import { radius, spacing, useColors } from '@/theme';
@@ -42,7 +43,7 @@ export default function Badges() {
               .map((x) => {
                 const earned = d.earned.has(x.id);
                 const lockedLabel =
-                  group === 'milestone' && d.afterMode ? fill(b.locked, { N: Math.max(1, x.day - d.daysFree) }) : pending.a11y.badgeLocked;
+                  group === 'milestone' && d.afterMode ? fill(b.locked, { N: pluralCount(x.day - d.daysFree) }) : pending.a11y.badgeLocked;
                 return (
                   <View
                     key={x.id}

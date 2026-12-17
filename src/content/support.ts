@@ -8,7 +8,7 @@ export const coach = {
     title: 'Your coach',
     nextCheckIn: 'Next check-in: [date]',
     button: 'Message your coach',
-    smallPrint: 'Replies within 12 hours. In an emergency, tap SOS.',
+    smallPrint: 'Replies within 12 hours. In an emergency, call [local emergency number].',
   },
   chat: {
     header: '[coach name], your coach',
@@ -37,20 +37,20 @@ export const coach = {
     reply: 'Thanks. This helps us help you.',
   },
   outOfHours:
-    'Thanks for your message. [coach name] is away right now and replies within 12 hours. Having a craving? Tap SOS for your script. Chest pain, trouble breathing or a fit? Call [local emergency number].',
+    '[coach name] is away right now and replies within 12 hours. Having a craving? Tap SOS for your script. Chest pain or trouble breathing? Call [local emergency number]. Thoughts of hurting yourself? Call [local crisis line].',
   messages: {
     welcome:
-      "Hi [first name], I'm [coach name], your coach for the next few months. I'm here to help you plan for the hard moments, and to cheer you on. You don't have to change anything yet. Do Day 1 when it opens. Want to tell me a bit about why you're here? Reply any time.",
-    day3: "Hi [first name], you're halfway through the lessons. How is it going? Has anything surprised you so far? I'd love to hear.",
-    day6: "Hi [first name], tomorrow is the big day. Have you asked a doctor or pharmacist about a quit medicine yet? It makes the first weeks easier. Want help finding a stop smoking service near you?",
-    day7: '[first name], today was a big day. Well done. How are you feeling tonight? The first days after stopping are often when cravings are strongest. Your SOS script is ready. And I\'m here.',
+      "Hi [first name], I'm [coach name], your coach for the next few months. I help you plan for the hard moments. Do Day 1 when it opens. Already stopped? Stay stopped. What brings you here? Reply any time.",
+    day3: "Hi [first name], you're halfway through the lessons. What has surprised you so far?",
+    day6: 'Hi [first name], Day 7 is next. Have you asked a doctor or pharmacist about a quit medicine yet? Nicotine replacement eases cravings and withdrawal [NHS]. Want help finding a stop smoking service near you?',
+    day7: '[first name], you stopped today. How are you tonight? Cravings are often strongest in the first days. Each one falls on its own. Your SOS script is ready. I reply within 12 hours.',
     day14:
-      "Two weeks, [first name]. How have your hard times of day been? Let's look at your toughest one and make a plan for it. Want to book a short call?",
+      "Two weeks, [first name]. How have your hard times of day been? And how is your mood? Feeling low on most days? Tell me, and talk to a doctor. Let's make a plan for your toughest time. Want to book a short call?",
     day30:
-      "One month free, [first name]. A real achievement. What has changed for you? Breath, money, taste, mood? Tell me one thing you've noticed.",
+      'One month free, [first name]. What has changed for you? Money, time, sleep, mood? Tell me one thing. One warning for this stage: the craving now says one is safe. It is the same craving. Not one puff.',
     day90:
       "Three months, [first name]. Let's plan for what's coming: holidays, weddings, stressful weeks. What's on your calendar which worries you?",
-    slip: "Hi [first name], I saw you logged a slip. Thank you for being honest. A slip is not a failure. It shows us where the trap still has a hook. Want to talk through what happened? No judgement. I'm here.",
+    slip: 'Hi [first name], I saw you logged a slip. One slip is not the end. It shows us where the trap still has a hook. Have you got rid of what was left? Want to talk through what happened? No judgement.',
   },
 } as const;
 
@@ -109,10 +109,12 @@ export const crisis = {
 export const emergency = {
   entry: {
     label: 'I feel unwell',
-    question: 'Do you have chest pain, trouble breathing, signs of a stroke, or a fit?',
+    question: 'Do you have any of these right now? Chest pain or tightness. Trouble breathing. A fit. Or a sign of a stroke: a drooping face, a weak arm or slurred speech [NHS].',
     yes: 'Yes',
     no: 'No, I have a craving',
-    crisis: "I'm having thoughts of hurting myself",
+    crisis: 'I have thoughts of hurting myself or ending my life',
+    lineUnder: 'Thoughts of hurting yourself or ending your life? Tap the last button. It opens help straight away.',
+    linkUnder: 'I feel unwell in another way',
   },
   title: 'Get help now',
   lead: 'If you have any of these signs, call [local emergency number] now.',
@@ -126,6 +128,8 @@ export const emergency = {
   callContact: 'Call my emergency contact ([contact name])',
   addContact: 'Add an emergency contact',
   tell: 'Tell them which signs above you have. Tell them: "I stopped smoking on [date of last puff]." Tell them about any quit medicine you take.',
+  tellVapeOnly: 'Tell them which signs above you have. Tell them: "I stopped vaping on [date of last puff]." Tell them about any quit medicine you take.',
+  whyVapeOnlyNeverSmoked: 'Stopping nicotine does not cause these signs. Withdrawal is not dangerous [NHS]. These signs need a doctor straight away. Getting help fast keeps you safe.',
   tellNoDate: 'Tell them which signs above you have. Tell them if you smoke or vape, and about any quit medicine you take.',
   waitTitle: 'While you wait:',
   wait: [
@@ -144,7 +148,7 @@ export const emergency = {
   why: 'Stopping nicotine does not cause these signs. Withdrawal is not dangerous [NHS]. But smoking raises the risk of heart attack and stroke for years [CDC]. These signs need a doctor straight away. Getting help fast keeps you safe.',
   notEmergency: {
     heading: 'Feeling unwell, but none of the signs above?',
-    text: 'Cravings, feeling grumpy or restless, poor sleep, low mood, hunger and poor focus are common after stopping. They are not dangerous, and they pass [NHS]. Side effects from a quit medicine, like feeling sick or strange dreams? Call your pharmacist or doctor today [NHS]. Low mood for more than 2 weeks? Talk to a doctor.',
+    text: 'Cravings, feeling grumpy or restless, poor sleep, low mood, hunger and poor focus are common after stopping. They are not dangerous, and they pass [NHS]. Some people cough more for a short time as the lungs clear [NHS]. Side effects from a quit medicine, like feeling sick or strange dreams? Call your pharmacist or doctor today [NHS]. On a quit tablet, and you start to feel low, angry or anxious? Call a doctor today [NHS]. Low mood on most days for more than 2 weeks? Talk to a doctor.',
     helpline: 'Call a helpline',
     doctor: 'Find a doctor',
   },

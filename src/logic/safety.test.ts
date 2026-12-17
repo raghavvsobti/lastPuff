@@ -24,7 +24,12 @@ describe('route and pregnancy flag', () => {
   it('any Yes is doctor', () => [1, 2, 3, 4, 5, 6].forEach((q) => expect(routeKind({ answers: yes(q) })).toBe('doctor')));
   it('question 1 sets the single pregnancy flag', () => {
     expect(pregnancyFlag({ answers: yes(1) })).toBe('pregnant');
-    expect(pregnancyFlag({ answers: yes(2) })).toBe('none');
+    expect(pregnancyFlag({ answers: yes(3) })).toBe('none');
+  });
+  it('question 2 sets the stop-now flag, and pregnancy wins when both are yes', () => {
+    expect(pregnancyFlag({ answers: yes(2) })).toBe('stop_now');
+    expect(pregnancyFlag({ answers: no6.map((_, i) => i < 2) })).toBe('pregnant');
+    expect(noSmokeDay7({ flag: 'stop_now' })).toBe(true);
   });
   it('rejects the wrong number of answers', () => expect(() => pregnancyFlag({ answers: [true] })).toThrow(RangeError));
 });

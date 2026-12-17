@@ -6,13 +6,18 @@
  * Nicotine withdrawal is not dangerous [NHS], so nothing here locks a day.
  * Pure functions only, so every path is covered by Jest.
  */
-import { isPregnant, safetyRoute, SAFETY_QUESTION_COUNT } from './smoking';
+import { isPregnant, Q_HEART, safetyRoute, SAFETY_QUESTION_COUNT } from './smoking';
 
 export const SAFETY_QUESTIONS = SAFETY_QUESTION_COUNT;
 
 /** 0.4a ("Good news") or 0.4b ("Talk to a doctor first"). */
 export type RouteKind = 'safe' | 'doctor';
-export type PregnancyFlag = 'none' | 'pregnant';
+/**
+ * The stop-now flags. 'pregnant' (Question 1) and 'stop_now' (Question 2: heart disease, or a recent
+ * heart attack or stroke). A user with either flag is never told to keep smoking or vaping.
+ * A user with both sees the pregnancy lines.
+ */
+export type PregnancyFlag = 'none' | 'pregnant' | 'stop_now';
 
 export interface SafetyInput {
   /** Six yes/no answers, true = Yes. */
@@ -25,7 +30,8 @@ export function routeKind({ answers }: SafetyInput): RouteKind {
 
 export function pregnancyFlag({ answers }: SafetyInput): PregnancyFlag {
   if (answers.length !== SAFETY_QUESTIONS) throw new RangeError(`Expected ${SAFETY_QUESTIONS} safety answers, got ${answers.length}`);
-  return isPregnant(answers) ? 'pregnant' : 'none';
+  if (isPregnant(answers)) return 'pregnant';
+  return answers[Q_HEART - 1] ? 'stop_now' : 'none';
 }
 
 /* ---------- PHQ-2 (screen 0.3b) ---------- */

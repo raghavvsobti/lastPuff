@@ -14,6 +14,7 @@ import { day0, exercises } from '@/content';
 import { haptics } from '@/lib/haptics';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { diaryNext, type DiaryNext, type PregnancyFlag } from '@/logic/safety';
+import { isVapeOnly } from '@/logic/smoking';
 import { DAY } from '@/logic/time';
 import { getState, useApp } from '@/store';
 import { actions } from '@/store/actions';
@@ -55,6 +56,8 @@ export function Diary(props: StepProps) {
   const { pregnancy = 'none' } = useApp(programState);
   const products = useApp((s) => s.products ?? []);
   const vaper = products.includes('vapes') || products.includes('heated');
+  const vapeOnly = isVapeOnly(products);
+  const doctor = useApp((s) => s.route) === 'doctor';
   const [phase, setPhase] = useState<Phase>('d1');
   const [used, setUsed] = useState<boolean | null>(null);
   const [types, setTypes] = useState<string[]>([]);
@@ -81,7 +84,7 @@ export function Diary(props: StepProps) {
   if (phase === 'task') return <TaskCheckInStep {...props} onNext={onNext} />;
 
   if (phase === 'd1') {
-    const reply = pregnancy !== 'none' ? D.d1.replyNoPregnant : D.d1.replyNo;
+    const reply = pregnancy === 'pregnant' ? D.d1.replyNoPregnant : doctor ? `${D.d1.replyNo}\n\n${D.d1.replyNoDoctor}` : D.d1.replyNo;
     return (
       <StepLayout
         footer={
@@ -150,6 +153,11 @@ export function Diary(props: StepProps) {
         {day < 4 || !where.length || !who.length ? (
           <>
             <Txt variant="label">{D.d3.whereLabel}</Txt>
+            {vaper ? (
+              <Txt variant="callout" tone="soft">
+                {D.d3.lineVapers}
+              </Txt>
+            ) : null}
             <Chips options={D.d3.where} selected={where} onToggle={(o) => setWhere(one(where, o))} />
             <Txt variant="label">{D.d3.withLabel}</Txt>
             <Chips options={D.d3.with} selected={who} onToggle={(o) => setWho(toggle(who, o))} />
@@ -197,7 +205,7 @@ export function Diary(props: StepProps) {
       <StepLayout footer={<Button title={D.d4.save} disabled={before === null || after === null || mood === null || !flags.length} onPress={save} />}>
         <Title>{D.d4.title}</Title>
         <Txt variant="callout" tone="soft">
-          {D.d4.body}
+          {vapeOnly ? D.d4.bodyVapers : D.d4.body}
         </Txt>
         <Slider label={D.d4.slider1} ends={D.d4.stressEnds} value={before} onChange={setBefore} />
         <Slider label={D.d4.slider2} ends={D.d4.stressEnds} value={after} onChange={setAfter} />
@@ -208,15 +216,15 @@ export function Diary(props: StepProps) {
     );
   }
 
-  return <DiaryResult next={next} before={before} after={after} pregnancy={pregnancy} onNext={toTask} />;
+  return <DiaryResult next={next} before={before} after={after} pregnancy={pregnancy} vapeOnly={vapeOnly} onNext={toTask} />;
 }
 
-function DiaryResult({ next, before, after, pregnancy, onNext }: { next: DiaryNext; before: number | null; after: number | null; pregnancy: PregnancyFlag; onNext: () => void }) {
+function DiaryResult({ next, before, after, pregnancy, vapeOnly, onNext }: { vapeOnly: boolean; next: DiaryNext; before: number | null; after: number | null; pregnancy: PregnancyFlag; onNext: () => void }) {
   const c = useColors();
   const [answer, setAnswer] = useState<'yes' | 'no' | 'rather' | null>(null);
   const [passed, setPassed] = useState<boolean | null>(null);
   const [later, setLater] = useState(false);
-  const pregnant = pregnancy !== 'none';
+  const pregnant = pregnancy === 'pregnant';
 
   if (next === 'D5') {
     const d = D.d5;
@@ -264,7 +272,8 @@ function DiaryResult({ next, before, after, pregnancy, onNext }: { next: DiaryNe
 
   if (next === 'D6') {
     const d = D.d6;
-    const lines = pregnant ? [d.body[0], d.body[1], day0.PREGNANCY_LINE] : [...d.body];
+    const second = vapeOnly ? d.lineVapeOnly : d.body[1];
+    const lines = pregnancy !== 'none' ? [d.body[0], second, day0.flagLine(pregnancy)] : [d.body[0], second, d.body[2]];
     return (
       <StepLayout
         footer={

@@ -17,7 +17,9 @@ import { VideoExercise } from '@/components/video-exercise';
 import { day0, days, generated } from '@/content';
 import type { VideoId } from '@/content/generated-modules';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
-import { daysPerYear, exampleTotal, hoursPerYear, moneyInTenYears, moneyPerYear } from '@/logic/money';
+import { liesFor } from '@/logic/lies';
+import { isVapeOnly } from '@/logic/smoking';
+import { daysPerYear, exampleTotal, hoursPerYear, moneyInTenYears, moneyPerYear, pickUpsPerYear } from '@/logic/money';
 import { getState, setState, useApp } from '@/store';
 import { money, programState } from '@/store/derived';
 import { currentRegion } from '@/config/countries';
@@ -68,8 +70,18 @@ export function Cards({ step, onNext }: StepProps) {
   const [page, setPage] = useState(0);
   const last = page === set.cards.length - 1;
   const card = set.cards[page];
-  const body: readonly string[] = pregnant && 'bodyPregnant' in card ? card.bodyPregnant : card.body;
-  const extra = last && 'linePregnant' in set && pregnant ? set.linePregnant : null;
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
+  const body: readonly string[] =
+    pregnant && 'bodyPregnant' in card && card.bodyPregnant
+      ? card.bodyPregnant.map((l) => day0.forFlag(l, pregnancy))
+      : vapeOnly && 'bodyVapeOnly' in card
+        ? card.body.map((l, i) => (i === 1 ? card.bodyVapeOnly : l))
+        : vapeOnly && 'habit3VapeOnly' in card
+          ? card.body.map((l, i) => (i === 2 ? card.habit3VapeOnly : l))
+          : vapeOnly && 'bodyVapeOnlyExtra' in card
+          ? [...card.body, card.bodyVapeOnlyExtra]
+          : card.body;
+  const extra = last && 'linePregnant' in set && pregnancy === 'pregnant' ? set.linePregnant : null;
   const tags = [...('tags' in card && card.tags ? card.tags : []), ...body.flatMap(sourcesOf), ...(extra ? sourcesOf(extra) : [])];
   return (
     <StepLayout
@@ -150,6 +162,7 @@ export function Myths({ onNext }: StepProps) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<'true' | 'false' | null>(null);
   const [closing, setClosing] = useState(false);
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
   if (closing) {
     return (
       <StepLayout illustration="safe" footer={<Button title={m.button} onPress={onNext} />}>
@@ -198,7 +211,8 @@ export function Myths({ onNext }: StepProps) {
             {item.answer}
           </Txt>
           <Reply text={stripSources(reply)} />
-          <SourceLinks tags={sourcesOf(reply)} />
+          {vapeOnly && 'extraVapeOnly' in item ? <Reply text={stripSources(item.extraVapeOnly)} /> : null}
+          <SourceLinks tags={[...sourcesOf(reply), ...(vapeOnly && 'extraVapeOnly' in item ? sourcesOf(item.extraVapeOnly) : [])]} />
         </Animated.View>
       ) : null}
     </StepLayout>
@@ -206,11 +220,14 @@ export function Myths({ onNext }: StepProps) {
 }
 
 /** 2.2a The lies a craving tells: one lie per card, the truth under it, then the closing card. Also Tools. */
-export function Lies({ onNext }: StepProps) {
+export function Lies({ onNext, tools }: StepProps & { tools?: boolean }) {
   const L = generated.cravingLies;
   const [i, setI] = useState(0);
-  const closing = i >= L.items.length;
-  const item = L.items[i];
+  const products = useApp((s) => s.products ?? []);
+  const lastSlipAt = useApp((s) => s.slips[s.slips.length - 1]?.at);
+  const [order] = useState(() => liesFor(L.items.length, { products, tools, lastSlipAt }));
+  const closing = i >= order.length;
+  const item = L.items[(order[i] ?? 1) - 1];
   return (
     <StepLayout
       key={i}
@@ -229,7 +246,7 @@ export function Lies({ onNext }: StepProps) {
         <Reply tone="win" text={L.closing} />
       ) : (
         <>
-          <QuestionCount n={i + 1} of={L.items.length} />
+          <QuestionCount n={i + 1} of={order.length} />
           <Card style={{ padding: spacing.lg, gap: spacing.xs }}>
             <Txt variant="title" style={{ fontSize: 24, lineHeight: 30 }}>{`"${item.says}"`}</Txt>
           </Card>
@@ -247,14 +264,20 @@ export function Lies({ onNext }: StepProps) {
 export function Facts({ onNext }: StepProps) {
   const f = days.day3.facts;
   const c = useColors();
+  const products = useApp((s) => s.products ?? []);
+  const vapeOnly = isVapeOnly(products);
+  const dual = (products.includes('vapes') || products.includes('heated')) && products.some((p) => p !== 'vapes' && p !== 'heated' && p !== 'none');
+  const cards = f.cards.filter((card) => !card.dualOnly || dual);
+  const intro = vapeOnly ? f.introVapeOnly : f.intro;
   return (
     <StepLayout illustration="today" footer={<Button title={f.button} onPress={onNext} />}>
-      <Txt variant="bodyLarge">{f.intro}</Txt>
-      {f.cards.map((card, i) => (
+      <Txt variant="bodyLarge">{stripSources(intro)}</Txt>
+      {vapeOnly ? <SourceLinks tags={sourcesOf(intro)} /> : null}
+      {cards.map((card, i) => (
         <View key={card.big} style={{ flexDirection: 'row', gap: spacing.md }}>
           <View style={{ alignItems: 'center' }}>
             <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < 4 ? c.primary : c.win, marginTop: 6 }} />
-            {i < f.cards.length - 1 ? <View style={{ flex: 1, width: 2, backgroundColor: c.border, marginTop: 4 }} /> : null}
+            {i < cards.length - 1 ? <View style={{ flex: 1, width: 2, backgroundColor: c.border, marginTop: 4 }} /> : null}
           </View>
           <View style={{ flex: 1, gap: 4, paddingBottom: spacing.md }}>
             <Txt variant="heading" style={{ color: i < 4 ? c.primary : c.winIcon }}>
@@ -272,6 +295,8 @@ export function Facts({ onNext }: StepProps) {
 /** 3.3 What worries me most. */
 export function Worry({ onNext }: StepProps) {
   const w = days.day3.worry;
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
+  const worryReply = vapeOnly ? w.replyVapeOnly : w.reply;
   const [text, setText] = useState(getState().worry ?? '');
   const [done, setDone] = useState(false);
   return (
@@ -295,10 +320,11 @@ export function Worry({ onNext }: StepProps) {
       <Title>{w.title}</Title>
       <Txt variant="bodyLarge">{w.question}</Txt>
       <Txt variant="callout" tone="soft">
-        {w.helper}
+        {vapeOnly ? w.helperVapeOnly : w.helper}
       </Txt>
       <Field multiline placeholder={w.placeholder} value={text} onChangeText={(value) => { setDone(false); setText(value); }} maxLength={500} />
-      {done ? <Reply text={w.reply} tone="win" /> : null}
+      {done ? <Reply text={stripSources(worryReply)} tone="win" /> : null}
+      {done ? <SourceLinks tags={sourcesOf(worryReply)} /> : null}
     </StepLayout>
   );
 }
@@ -326,22 +352,29 @@ export function Calculator({ onNext }: StepProps) {
   const upd = numbers?.usesPerDay ?? 0;
   const cost = numbers?.costPerWeek ?? 0;
   const hours = Math.round(hoursPerYear(upd, minutes));
+  const vapeOnly = isVapeOnly(useApp((st) => st.products ?? []));
   return (
     <StepLayout illustration="money" footer={<Button title={k.button} onPress={onNext} />}>
-      <Title>{k.title}</Title>
+      <Title>{vapeOnly ? k.titleVapeOnly : k.title}</Title>
       <Txt variant="callout" tone="soft">
         {k.intro}
       </Txt>
       <Big tone="win" value={money(moneyPerYear(cost))} label={k.perYearLabel} />
       <Big value={money(moneyInTenYears(cost))} label={k.tenYearsLabel} />
-      <Txt variant="label">{k.minutesQuestion}</Txt>
-      <Chips
-        options={k.minutesOptions}
-        selected={minutes === undefined ? [] : [k.minutesOptions[minutes]]}
-        onToggle={(o) => setState({ minutesAnswer: (k.minutesOptions as readonly string[]).indexOf(o) })}
-      />
-      {/* "Show 'about' before the number": the label says "about [days per year] full days". */}
-      <Big value={`${hours}`} label={fill(k.hoursLabel, { 'days per year': daysPerYear(hours) })} />
+      {vapeOnly ? (
+        <Big value={fill(k.pickUpsVapeOnly, { 'pick-ups per year': pickUpsPerYear(upd).toLocaleString() })} label={k.pickUpsLabelVapeOnly} />
+      ) : (
+        <>
+          <Txt variant="label">{k.minutesQuestion}</Txt>
+          <Chips
+            options={k.minutesOptions}
+            selected={minutes === undefined ? [] : [k.minutesOptions[minutes]]}
+            onToggle={(o) => setState({ minutesAnswer: (k.minutesOptions as readonly string[]).indexOf(o) })}
+          />
+          {/* "Show 'about' before the number": the label says "about [days per year] full days". */}
+          <Big value={`${hours}`} label={fill(k.hoursLabel, { 'days per year': daysPerYear(hours) })} />
+        </>
+      )}
       <Txt variant="caption" tone="soft">
         {fill(k.example, { 'example price': money(region.examplePrice), 'example total': money(exampleTotal(region.examplePrice)) })}
       </Txt>
@@ -394,6 +427,7 @@ export function SayNo({ onNext }: StepProps) {
   const { width } = useWindowDimensions();
   const [picked, setPicked] = useState<string | null>(null);
   const [said, setSaid] = useState(false);
+  const vapeOnly = isVapeOnly(useApp((st) => st.products ?? []));
   const gutter = width < 370 ? spacing.md : spacing.lg;
   const cardWidth = Math.max(160, Math.min(width - gutter * 2 - 32, 320));
   return (
@@ -417,7 +451,7 @@ export function SayNo({ onNext }: StepProps) {
         style={{ marginHorizontal: -gutter }}
         contentContainerStyle={{ paddingHorizontal: gutter, gap: spacing.sm }}
       >
-        {s.lines.map((line) => {
+        {(vapeOnly ? s.linesVapeOnly : s.lines).map((line) => {
           const on = picked === line;
           return (
             <View
@@ -569,6 +603,7 @@ const COMPLETE = {
 export function DayComplete({ day, onExit }: StepProps) {
   const route = useApp((s) => s.route);
   const redo = useApp((s) => Boolean(s.slipRedo));
+  const vaper = useApp((s) => Boolean(s.products?.includes('vapes') || s.products?.includes('heated')));
   const { pregnancy = 'none' } = useApp(programState);
   const c = useColors();
   useEffect(() => {
@@ -595,6 +630,11 @@ export function DayComplete({ day, onExit }: StepProps) {
       <Txt variant="bodyLarge" style={{ textAlign: 'center' }}>
         {day === 6 && redo ? days.day6.complete.messageRedo : day === 6 && pregnancy !== 'none' ? days.day6.complete.messagePregnant : d.message}
       </Txt>
+      {day === 6 && !redo && pregnancy === 'none' && vaper ? (
+        <Txt variant="callout" tone="soft" style={{ textAlign: 'center' }}>
+          {days.day6.complete.lineVapers}
+        </Txt>
+      ) : null}
       {day === 6 && route === 'doctor' ? (
         <Card tone="win">
           <Txt variant="bodyStrong" style={{ color: c.onWinSoft }}>

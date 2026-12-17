@@ -15,6 +15,7 @@ import { useNow } from '@/hooks/use-now';
 import { Art } from '@/illustrations';
 import { fill } from '@/logic/copy';
 import { goalState } from '@/logic/money';
+import { isVapeOnly } from '@/logic/smoking';
 import { useApp } from '@/store';
 import { derive } from '@/store/derived';
 import { radius, shadows, spacing, useColors } from '@/theme';
@@ -24,14 +25,19 @@ export default function ProgressTab() {
   const now = useNow();
   const { width, fontScale } = useWindowDimensions();
   const s = useApp((x) => x);
+  const vapeOnly = isVapeOnly(s.products ?? []);
   const d = derive(s, now);
   const p = after.progress;
   const goal = goalState(s.goal, d.saved);
   const upd = s.numbers?.usesPerDay ?? 0;
 
-  const nextWinLine = d.nextWin
-    ? fill(p.healing.line, { N: d.nextWin.inDays, 'next win title': fill(d.nextWin.win.text, { 'money saved': d.savedText }) })
-    : undefined;
+  // The copy's line counts in days only. Less than a day away, show the timeline's hours line, then the win.
+  const nextWinTitle = d.nextWin ? fill(d.nextWin.win.text, { 'money saved': d.savedText }) : undefined;
+  const nextWinLines = !d.nextWin
+    ? []
+    : d.nextWin.inHours !== undefined
+      ? [fill(after.timeline.comingHours, { hours: d.nextWin.inHours }), nextWinTitle]
+      : [fill(p.healing.line, { N: d.nextWin.inDays, 'next win title': nextWinTitle })];
 
   return (
     <Screen contentStyle={{ paddingBottom: spacing.xxl }}>
@@ -62,7 +68,7 @@ export default function ProgressTab() {
               <Txt variant="heading" tone="primary" style={{ fontVariant: ['tabular-nums'] }}>
                 {fill(p.uses.value, { 'cigarettes not smoked': d.usesNotTaken })}
               </Txt>
-              <Txt variant="callout" tone="soft">{p.uses.label}</Txt>
+              <Txt variant="callout" tone="soft">{vapeOnly ? p.uses.labelVapeOnly : p.uses.label}</Txt>
             </View>
           </View>
           <Txt variant="caption" tone="soft">
@@ -94,7 +100,7 @@ export default function ProgressTab() {
         scaleTo={0.99}
         onPress={() => router.push('/timeline')}
         accessibilityRole="button"
-        accessibilityLabel={[p.healing.title, nextWinLine, p.healing.button].filter(Boolean).join('. ')}
+        accessibilityLabel={[p.healing.title, ...nextWinLines, p.healing.button].filter(Boolean).join('. ')}
         style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.surface, boxShadow: shadows.raised }}
       >
         <Art name="today" />
@@ -103,9 +109,13 @@ export default function ProgressTab() {
           {d.nextWin ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
               <Icon name={TIMELINE_ICONS[d.nextWin.win.icon] ?? 'heart'} color={c.primary} />
-              <Txt variant="callout" tone="soft" style={{ flex: 1 }}>
-                {nextWinLine}
-              </Txt>
+              <View style={{ flex: 1 }}>
+                {nextWinLines.map((line) => (
+                  <Txt key={line} variant="callout" tone="soft">
+                    {line}
+                  </Txt>
+                ))}
+              </View>
             </View>
           ) : null}
           <Txt variant="label" tone="primary">

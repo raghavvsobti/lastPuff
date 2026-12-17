@@ -9,7 +9,8 @@ This file adds one "Daily exercise" to each day from Day 0 to Day 7, a daily smo
 - **New placeholders** are listed in "exercises_integration.md". Empty-state rules are there too.
 - **Time.** Each exercise takes 10 minutes or less. The time budget for each whole day is in the table below. No day goes over 35 minutes.
 - **Keep using as normal before Day 7.** On Days 0 to 6, the user keeps smoking or vaping as they do now. No screen in this file asks for a cut-down before Day 7. Nicotine withdrawal is not dangerous [NHS], so the reason is focus, not safety: the program does the work, and Day 7 is the stop.
-- **Pregnancy flag.** One flag, `pregnant`, from safety Question 1 on screen 0.3. Every line telling the user to keep smoking or vaping as normal has a replacement, marked "Line for users with the pregnancy flag". The replacement is always: "You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]." Day 7 always uses the no-smoke version for her. "Do it with a last puff" never shows.
+- **Pregnancy flag.** One flag, `pregnant`, from safety Question 1 on screen 0.3. Every line telling the user to keep smoking or vaping as normal has a replacement, marked "Line for users with the pregnancy flag". The replacement is always: "You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]." Day 7 always uses the no-smoke version for her. "Do it with a last puff" never shows.
+- **Stop-now flag.** One flag, `stop_now`, from safety Question 2. These users get every task text, reply and Day 7 rule written for the pregnancy flag. Where the pregnancy line shows, they see this line instead: "You told us about your heart or a stroke. So please don't smoke or vape. If you find it hard, tell your doctor or pharmacist this week. Nicotine replacement carries far less risk than smoking [NICE NG209]." A user with both flags sees the pregnancy lines.
 - **Users sent to screen 0.4b** (talk to a doctor first) get extra lines in some exercises. They are marked "Extra line for users sent to 0.4b". These lines are about quit medicines and a check-up. Day 7 is never locked for them.
 - **Product lines.** Lines marked "Line for vapers", "Line for shisha" or "Line for midwakh" show only when the user ticked the matching product on screen 0.1b (`products`).
 - **Sources.** Every health fact needs a source: WHO, NHS, NICE, NIH (including NIDA and NCI), CDC, the US Surgeon General, a Cochrane review, a national clinical guideline (AASM, BNF), or a peer-reviewed study.
@@ -58,9 +59,11 @@ Screen type: Quiz (one question)
 
 **Options:** Yes / No
 
-**Reply if "No":** "Thanks for logging. A gap is fine. Keep things as they are this week. There's no need to cut down yet. Day 7 is your stop day."
+**Reply if "No":** "Thanks for logging. You went without. Your body got through it. Want to stay stopped from now? Go ahead. Staying stopped is fine, and sooner is always fine. Nicotine withdrawal is not dangerous. [NHS] If you smoke or vape again this week, log it here. No blame."
 
-**Reply if "No", for users with the pregnancy flag:** "Thanks for logging. A day without smoking is the best step for you and your baby. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]"
+**Reply if "No", extra line for users sent to 0.4b:** "Staying stopped? Tell your doctor or pharmacist this week. Some medicine doses need a check after you stop smoking. [NICE NG209]"
+
+**Reply if "No", for users with the pregnancy flag:** "Thanks for logging. A day without smoking or vaping is the best step right now. Keep it going. Your midwife or doctor helps, and nicotine replacement is an option with their advice. [NHS]"
 
 **Button after "No":** Next
 
@@ -78,13 +81,13 @@ Screen type: Multi-select chips plus a number stepper
 
 **Helper text:** Count each cigarette as one. Tap the picture to check the rest.
 
-**Picture text:** One time is one cigarette. Or one vape session, a few puffs in a row. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe.
+**Picture text:** One time is one cigarette. Or one vape pick-up: each time you pick it up and take a few puffs. Or one heated tobacco stick. Or one shisha session. Or one midwakh pipe.
 
 **Stepper range:** 1 to 60. A "More than 60" option sits under the stepper.
 
 **Button:** Next
 
-**Line for vapers, under the helper text:** Lost count of your vape? Give your best guess. A guess is fine.
+**Line for vapers, under the helper text:** A vape has no end, so count pick-ups. Each time you pick it up and puff is one. Lost count of your vape? Give your best guess. A guess is fine.
 
 ### D.3 When and where?
 
@@ -97,6 +100,8 @@ Screen type: Time picker plus two rows of chips
 **Chips, row 1 label:** Where were you most?
 
 **Chips, row 1:** Home / Car / Work / Outside a café or restaurant / A friend's home / Other
+
+**Line for vapers, under the row 1 label:** A vape goes where a cigarette doesn't: your bed, your desk, the sofa, with your phone in your hand. Pick the place where you picked it up most.
 
 **Chips, row 2 label:** Who were you with most?
 
@@ -111,6 +116,8 @@ Screen type: Three sliders plus chips
 **Title:** How did you feel?
 
 **Body:** Think about your last cigarette or vape.
+
+**Body for vapers (replaces the body above):** Think about the last time you picked up your vape after a gap.
 
 **Slider 1 label:** Your stress right before it
 
@@ -135,9 +142,9 @@ Screen type: Three sliders plus chips
 - "Chest pain or trouble breathing" is ticked: show screen D.5 (are you okay?).
 - From Day 4, the times logged since Day 0 are more than one and a half times the user's normal amount from screen 0.6: show screen D.6 (using more before Day 7).
 - Slider 3 is 2 or lower, or "Felt low" is ticked, on two logs in a row: show screen D.7 (how is your mood?).
-- Slider 2 is lower than slider 1: "Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. Nicotine eases the stress of needing nicotine. Between cigarettes, the stress climbs back. People who stop often feel less stress after a few weeks. [Taylor et al. 2014 BMJ]"
-- Slider 2 is the same as slider 1, or higher: "Saved. Your stress went from [slider 1] to [slider 2]. It didn't bring the calm you expected. Keep an eye on this. We come back to it."
-- All other answers: "Saved. Thanks for being honest. It's the hardest part of any log."
+- Slider 2 is lower than slider 1: "Saved. Your stress went from [slider 1] to [slider 2]. Here's the catch. The nicotine ended a dip the last one made. [Parrott 1999] Before the next one, the stress climbs back. On average, people who stop feel less stress after a few weeks. [Taylor et al. 2014 BMJ]"
+- Slider 2 is the same as slider 1, or higher: "Saved. Your stress went from [slider 1] to [slider 2]. No calm from this one. Watch these two numbers each day. Your own log is the test."
+- All other answers: "Saved. One more day in your log. A week of logs shows you your own pattern."
 
 **Dev note:** never show a total, chart or comparison ranking the user against other people.
 
@@ -163,7 +170,7 @@ If it comes back and doesn't go away, call [local emergency number] now. Call no
 
 **Buttons:** Find a clinic near me / I have seen a doctor / Remind me tomorrow
 
-**Body for users with the pregnancy flag (replaces the first paragraph above):** You're pregnant, so please call your midwife or doctor today. Don't wait.
+**Body for users with the pregnancy flag (replaces the first paragraph above):** You told us you're pregnant, trying for a baby or breastfeeding. So please call your midwife or doctor today. Don't wait.
 
 **Buttons for users with the pregnancy flag:** Find a clinic near me / I have seen a doctor / Remind me in 3 hours
 
@@ -185,11 +192,13 @@ Your log shows more than your normal amount. Lots of people do this before a qui
 
 Day 7 doesn't need extra cigarettes before it. Each extra cigarette adds harm to your body. [US Surgeon General 2014]
 
-Please go back to your normal amount. You don't need to cut down. Day 7 is your stop day.
+Please don't add extra. Your normal amount, or less, is fine. Day 7 is your stop day.
 
 **Buttons:** Find a clinic near me / Got it
 
-**Line for users with the pregnancy flag (replaces the third paragraph):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line for vape-only users (replaces the second paragraph):** Day 7 doesn't need extra puffs before it. Your normal amount is enough.
+
+**Line for users with the pregnancy flag (replaces the third paragraph):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 ### D.7 How is your mood?
 
@@ -197,7 +206,7 @@ Screen type: Quiz (one question) with buttons
 
 **Title:** How is your mood?
 
-**Body:** You've felt low on two logs in a row. Thank you for being honest about it. We'd like to check in.
+**Body:** You've felt low on two logs in a row. We'd like to check in.
 
 **Question:** In the last two weeks, have you had thoughts you'd be better off dead, or of hurting yourself?
 
@@ -205,7 +214,7 @@ Screen type: Quiz (one question) with buttons
 
 **Reply if "Yes":** opens the "You're not alone" crisis card (see "When to see a doctor").
 
-**Reply if "No":** "Thanks for telling us. Mood often gets better in the weeks after stopping smoking. If low mood stays for more than 2 weeks, please talk to a doctor. [Taylor et al. 2021 Cochrane]"
+**Reply if "No":** "Thanks for telling us. Mood often gets better in the weeks after stopping smoking. [Taylor et al. 2021 Cochrane] Feeling low now is not a sign of failing. If low mood stays for more than 2 weeks, please talk to a doctor."
 
 **Reply if "I'd rather not say":** "It's okay. If dark thoughts come, help is here any time."
 
@@ -267,7 +276,7 @@ Screen type: Short text field
 
 **Question (importance 1 to 10):** Why [importance], and not a lower number?
 
-**Question (importance 0):** Thanks for being honest. What would have to change for it to be a 1?
+**Question (importance 0):** What would have to change for it to be a 1?
 
 **Helper text:** A few words is enough. This is your reason, in your voice.
 
@@ -289,7 +298,7 @@ You log what you used, how many times, when, where, and your stress before and a
 
 You don't need to change anything. Only notice. Lots of people learn something about themselves in the first 3 days.
 
-**Line for users with the pregnancy flag (replaces the third paragraph):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS]. Log anything you use. It helps you and them.
+**Line for users with the pregnancy flag (replaces the third paragraph):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS]. Log anything you use. It helps you and them.
 
 **Switch label:** Remind me to log each morning at [wake-up time]
 
@@ -305,11 +314,13 @@ You don't need to change anything. Only notice. Lots of people learn something a
 
 **Task text:** Today, count each cigarette or vape session as you have it. Notice the time of your first one after you wake up. Next time, you log it in 1 minute.
 
-**Line under the task text:** Keep smoking or vaping as normal. Counting is all we ask.
+**Line for vapers:** For a vape, count pick-ups. A vape has no end, so each time you pick it up and puff is one. Notice where it happens: bed, desk, sofa, phone in hand.
+
+**Line under the task text:** No need to cut down or change anything today. Counting is all we ask.
 
 **Task text for users with the pregnancy flag (replaces the task text above):** Today, notice each time you want to smoke or vape. Next time, you log it in 1 minute.
 
-**Line for users with the pregnancy flag (replaces the line under the task text):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line for users with the pregnancy flag (replaces the line under the task text):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 **Extra line for users sent to 0.4b:** Book a time with your doctor or pharmacist before Day 7. Ask which quit medicine suits you.
 
@@ -317,10 +328,10 @@ You don't need to change anything. Only notice. Lots of people learn something a
 
 **Task shown:** Count today
 
-- **Reply if "Yes":** "Nice work. Counting is a skill. You've started."
-- **Reply if "Partly":** "Partly is a good start. Lots of people lose count. Try a mark on your phone or a note each time."
-- **Reply if "Not yet":** "No problem. Try it today. Count each one as you have it."
-- **Reply if "Not yet", for users with the pregnancy flag:** "No problem. Try it today. Notice each urge."
+- **Reply if "Yes":** "You counted. Now you have a real number, not a guess. Notice which ones came without thinking. Those are habit, not choice."
+- **Reply if "Partly":** "Half a count still shows your pattern. Lots of people lose count. Try a mark on your phone or a note each time."
+- **Reply if "Not yet":** "Try it today. Count each one as you have it. A mark on your phone each time works well."
+- **Reply if "Not yet", for users with the pregnancy flag:** "Try it today. Notice each urge, and the time it comes."
 
 **What the app saves:** importance (0 to 10), the importance reason (text), confidence (0 to 10), the "what would help" chips, the diary reminder switch.
 
@@ -461,17 +472,19 @@ This is your map. On Day 5, you make a plan for each one. After Day 7, LastPuff 
 
 **Task title:** The 10-minute wait
 
-**Task text:** Today, the first time you want to smoke or vape, rate the urge from 0 to 10. Then wait 10 minutes. Drink a glass of water or step outside. Then rate it again. After the wait, smoke or vape if you want to.
+**Task text:** Today, the first time you want to smoke or vape, rate the urge from 0 to 10 in your head. Then wait 10 minutes. Drink a glass of water or step outside. Watch what the urge does on its own. Then rate it again. After the wait, smoke or vape if you want to.
 
-**Task text for users with the pregnancy flag (replaces the task text above):** Today, the first time you want to smoke or vape, rate the urge from 0 to 10. Then wait 10 minutes. Drink a glass of water or step outside. Then rate it again. Notice what happened to the urge.
+**Line for vapers:** For a vape, put it in another room for the 10 minutes. Out of your hand, out of reach.
+
+**Task text for users with the pregnancy flag (replaces the task text above):** Today, the first time you want to smoke or vape, rate the urge from 0 to 10 in your head. Then wait 10 minutes. Drink a glass of water or step outside. Watch what the urge does on its own. Then rate it again.
 
 **Button on the task card:** Start a 10-minute timer
 
 **Timer screen:** Screen type: Timer. Title: "The 10-minute wait". Slider before: "How strong is the urge now?" (0 = none / 10 = the strongest). Timer: 10:00 counting down. Line under the timer: "Notice it. Don't fight it. Watch what it does." At 0:00, slider after: "How strong is it now?" Reply: "The urge went from [before] to [after]. Whatever happened, you watched it. You use this skill on Day 6."
 
-**Line under the task text:** This is a short wait, not a cut-down. After 10 minutes, smoke or vape as you normally do.
+**Line under the task text:** This is a short wait, not a cut-down. After 10 minutes, the choice is yours.
 
-**Line for users with the pregnancy flag (replaces the line under the task text):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line for users with the pregnancy flag (replaces the line under the task text):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 **Safety note for the team:** the 10-minute wait is a delay only. It never asks the user to skip or cut down before Day 7. Waiting is safe. Nicotine withdrawal is not dangerous [NHS].
 
@@ -479,9 +492,9 @@ This is your map. On Day 5, you make a plan for each one. After Day 7, LastPuff 
 
 **Task shown:** The 10-minute wait
 
-- **Reply if "Yes":** "Well done. You watched an urge for 10 minutes. Did it change? Lots of people find the urge rises, then fades. Day 6 builds on this."
-- **Reply if "Partly":** "Good effort. Even 3 minutes counts. You watched an urge, and you chose what came next."
-- **Reply if "Not yet":** "No problem. Try it today. Tap the timer on Home when the first urge comes."
+- **Reply if "Yes":** "You watched an urge for 10 minutes. Did the number change? A craving usually lasts a few minutes. [NHS] It rises, it peaks, and it falls on its own. You don't have to smoke to end it. Day 6 builds on this."
+- **Reply if "Partly":** "Even 3 minutes counts. You watched an urge, and you chose what came next. Try the full 10 minutes with the next one, and compare your two numbers."
+- **Reply if "Not yet":** "Try it today. When the first urge comes, check the clock and wait 10 minutes. Rate the urge before and after."
 
 **What the app saves:** strength for each trigger (0 to 10), the ranked order, the "when", "feeling" and "what next" chips for the top 3, and the 10-minute wait results (urge before, urge after, date).
 
@@ -527,7 +540,7 @@ Screen type: Single-select cards
 
 **Button:** Next
 
-**Reply if "None of these":** "Great. Then let's test the most common one: 'Nicotine calms me down.'"
+**Reply if "None of these":** "Then let's test the most common one: 'Nicotine calms me down.'"
 
 **Dev note:** after "None of these", the app picks "Nicotine calms me down."
 
@@ -578,7 +591,7 @@ Screen type: Multi-select chips plus short text field
 
 **Button:** Save
 
-**Reply after saving:** "Saved. These are your reasons. They matter more than a few minutes of calm."
+**Reply after saving:** "Saved. These are your reasons. Stopping gives you every one of them. You give up nothing you need."
 
 ### 2.2e What worries you about stopping?
 
@@ -611,13 +624,13 @@ Screen type: Multi-select chips
 
 **Task title:** Notice each puff
 
-**Task text:** Today, smoke or vape one with your full attention. No phone. No talking. Go slowly. Notice each puff: the taste, the smell, the feel in your mouth, throat and chest. Right after, rate it in the app.
+**Task text:** Today, smoke or vape one with your full attention. No phone. No talking. Go slowly. Notice each puff: the taste, the smell, the feel in your mouth, throat and chest. Then keep two counts for the rest of today. How many did you enjoy? How many did you hardly notice? Bring both numbers to tomorrow's lesson.
 
-**Line for vapers:** For a vape, take your usual number of puffs, one at a time, and notice each one.
+**Line for vapers:** For a vape, take your usual number of puffs, one at a time, and notice each one. Then put it down, out of your hand. For your two counts, count pick-ups.
 
 **Line for shisha:** For shisha, notice the first 10 puffs, one at a time.
 
-**Line under the task text:** Keep smoking or vaping as normal today. This one is about noticing.
+**Line under the task text:** No need to cut down today. This one is about noticing. Your own two numbers are the test.
 
 **Button on the task card:** Rate it now
 
@@ -629,7 +642,7 @@ Screen type: Multi-select chips
 
 **Task text for users with the pregnancy flag (replaces the task text and the line under it):** Today, each time you want to smoke or vape, stop for a moment. Ask yourself what you want from it: calm, a break, focus, or something else. Next time, you tick the top one in your diary.
 
-**Line for users with the pregnancy flag:** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 **Dev note for users with the pregnancy flag:** no rating screen and no push. A one-question chips screen titled "What did you want from it?" shows at the top of the next diary, with the chips: Calm / A break / Focus / Something to do / Other. It saves to `beliefTest.urgeWant`.
 
@@ -637,13 +650,15 @@ Screen type: Multi-select chips
 
 **Dev note for users with the pregnancy flag:** the task shown is "Notice each urge". Use the three replies below. Hide the results card.
 
-- **Reply if "Yes", for users with the pregnancy flag:** "Well done. Each urge wants something. Now you know what. Day 5 gives you other ways to get it."
-- **Reply if "Partly", for users with the pregnancy flag:** "Good start. One urge noticed still counts."
-- **Reply if "Not yet", for users with the pregnancy flag:** "No problem. Try it today. Stop for a moment before the next urge."
+- **Reply if "Yes", for users with the pregnancy flag:** "Each urge wants something: calm, a break, focus. Now you know which. Day 5 gives you other ways to get it."
+- **Reply if "Partly", for users with the pregnancy flag:** "One urge noticed still tells you something. Notice the next one too, and what it wants."
+- **Reply if "Not yet", for users with the pregnancy flag:** "Try it today. Stop for a moment before the next urge, and ask what it wants."
 
 **Task shown:** Notice each puff
 
 Screen type: Read card (results), shown after the yes, partly or not-yet question when data exists
+
+**Dev note:** the plain reply for "Yes" below shows when no test numbers are saved (the rating screen is not built yet, or the user skipped it). When test numbers exist, use the two replies with a condition. Users with the pregnancy flag get the three pregnancy replies above, never the plain ones.
 
 **Results body:**
 
@@ -653,10 +668,11 @@ What happened: [actual during] while smoking, [actual after] 30 minutes later. T
 
 It gave you: [it gave].
 
-- **Reply if "Yes", when [actual after] is lower than [actual during]:** "Thank you for testing it. Look at the second number. The good feeling faded fast. Then the next craving starts. This is the trap."
-- **Reply if "Yes", in every other case:** "Thank you for testing it. Keep noticing. One cigarette is one test, and the pattern shows over a week."
-- **Reply if "Partly":** "One number is still useful. Keep noticing what each one gives you. Your own notes show your pattern."
-- **Reply if "Not yet":** "No problem. Try it today. One cigarette or vape, with full attention."
+- **Reply if "Yes":** "You tested it. Now look at your two numbers. How many did you enjoy? How many did you hardly notice? Think about the ones you enjoyed. Did they come after a long gap, like the first of the day? A long gap means a deeper dip. A lot of the good feeling is the dip ending. [Parrott 1999] Keep both counts going this week."
+- **Reply if "Yes", when [actual after] is lower than [actual during]:** "You tested it. Look at the second number. The good feeling faded fast. Then the next craving starts. This is the trap."
+- **Reply if "Yes", in every other case:** "You tested it. Keep noticing. One cigarette or vape is one test, and the pattern shows over a week."
+- **Reply if "Partly":** "One number is still useful. Count again today: the ones you enjoy, and the ones you hardly notice. Your own count shows your pattern."
+- **Reply if "Not yet":** "Try it today. One cigarette or vape, with full attention. Then count how many you enjoy, and how many you hardly notice."
 
 **What the app saves:** the chosen belief, the two predictions, the taste and [belief word] ratings, the "it gave me" chips, the 30-minute rating, the "stopping gives me" chips and the top one with its reason, the worry chips.
 
@@ -714,7 +730,7 @@ Screen type: Multi-select chips
 
 **Button:** Next
 
-**Reply if "Nobody comes to mind":** "Thanks for being honest. Lots of people feel this way. Your LastPuff buddy and coach are on your side. Want to tell your coach instead?"
+**Reply if "Nobody comes to mind":** "Lots of people feel this way. Your LastPuff buddy and coach are on your side. Want to tell your coach instead?"
 
 **Buttons after "Nobody comes to mind":** Message my coach / Next
 
@@ -765,7 +781,11 @@ Screen type: Single-select cards plus an edit box
 
 **Task title:** Tell one person
 
-**Task text:** Tell [support name] you're stopping on Day 7. Tell them one way they're able to help.
+**Task text:** Tell one person you trust you're stopping on Day 7. Tell them one way they are able to help.
+
+**Line for vapers:** Say it plainly: "I'm stopping vaping on Day 7." Ask them not to offer you a puff.
+
+**Line under the task text:** Told people before, and it went badly? Keeping it quiet this time is fine. Tell one person after your first free week, if you want to.
 
 **Safety note for the team:** a user in a home where telling someone feels unsafe (for example, a controlling or violent partner) should not be pushed. The task card has a small link: "Don't feel safe telling anyone at home?" It opens: "It's okay. Your safety comes first. Tell your coach instead, or a friend outside your home. If you are in danger, call [local emergency number]."
 
@@ -773,9 +793,9 @@ Screen type: Single-select cards plus an edit box
 
 **Task shown:** Tell one person
 
-- **Reply if "Yes":** "Telling someone takes courage. Now someone knows. [support name] is now part of your team."
-- **Reply if "Partly":** "Good start. Hinting at it still counts. Try saying the full message before Day 7."
-- **Reply if "Not yet":** "It's okay. It's a big step. You have until Day 7. Want to start with your coach?"
+- **Reply if "Yes":** "Now one person knows your stop day. Support from people around you is linked to stopping. [Westmaas et al. 2010] Ask them to check in on you in your first week."
+- **Reply if "Partly":** "Hinting at it still counts. Before Day 7, try saying it in full: 'I'm stopping on Day 7.'"
+- **Reply if "Not yet":** "You have until Day 7. Not ready to tell anyone? Keeping it private for now is fine too. Tell one person when you have a free week behind you, if you want to."
 - **Buttons after "Not yet":** Message my coach / Do it today / Skip it
 
 **What the app saves:** the five snapshot numbers with the date, the support chips, the support person's first name, the chosen message, the kind of help wanted.
@@ -807,6 +827,14 @@ Screen type: Checklist
 **Title:** Where are your smoking things?
 
 **Body:** Tick every place where you keep cigarettes, lighters, ashtrays, a vape, pods, chargers, a shisha pipe or a midwakh. Add the shop where you buy them.
+
+**Title for vape-only users:** Where are your vapes?
+
+**Body for vape-only users:** Tick every place where you keep a vape, pods, liquid or a charger. Add the shop or the website where you buy them.
+
+**Checklist for vape-only users:** Bedside table / Desk / Sofa / Car / Coat pockets / Bag / Bathroom / A spare in a drawer / The shop near me / A website or delivery app / Other (text box: "Write your own")
+
+**Helper text for vape-only users, under "A website or delivery app":** Delete the saved basket and the app today. It takes one minute.
 
 **Checklist:**
 
@@ -857,23 +885,29 @@ Screen type: Multi-select chips
 
 ### Today in real life (shown on screen 4.4, under the message)
 
-**Task title:** Clear one place
+**Task title:** A break without nicotine
 
-**Task text:** Today, clear [place]. Move everything into your one box. Throw away spare lighters and ashtrays. Then put one thing from your list there instead.
+**Task text:** Today, take one of your normal breaks without nicotine. Step outside, breathe, drink some water. After 5 minutes, ask yourself: was it still a break? Then smoke or vape if you want to.
 
-**Line under the task text:** This is about where you keep things, not how much you smoke. Keep smoking or vaping as normal until Day 7.
+**Line for vapers:** For a vape, leave it at your desk or in another room for the 5 minutes. Notice what your hand reaches for.
 
-**Line for users with the pregnancy flag (replaces the line under the task text):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line under the task text:** This is one short test, not a cut-down. The air, the pause and the quiet are yours. Today you check what the nicotine adds.
 
-**Safety note for the team:** the copy never asks the user to smoke less on Days 1 to 6, and never says "finish them" or "use them up".
+**Task text for users with the pregnancy flag (replaces the task text above):** Today, take one break the way you used to, with no nicotine. Step outside, breathe, drink some water. After 5 minutes, ask yourself: was it still a break?
+
+**Dev note:** this task replaces "Clear one place" until screens 4.3b to 4.3d are built, because the old task text needed [place] from screen 4.3c. Clearing things away now sits in the Day 6 task. When 4.3b to 4.3d are built, the owner decides which task Day 4 shows.
+
+**Line for users with the pregnancy flag (replaces the line under the task text):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
+
+**Safety note for the team:** the copy never asks the user to smoke less on Days 1 to 6, and never says "finish them" or "use them up". The 5-minute break is one short test, like the 10-minute wait. A user who wants to smoke or vape less, or to stop early, is never told to smoke more.
 
 ### Check-in on Day 5
 
-**Task shown:** Clear one place
+**Task shown:** A break without nicotine
 
-- **Reply if "Yes":** "Great. One place is clear. It's a small step, and it makes Day 7 easier. On Day 7, you clear the rest."
-- **Reply if "Partly":** "Moving things is a good start. Even out of sight helps. Finish it on Day 7."
-- **Reply if "Not yet":** "It's fine. Some people find this one hard. Try a tiny version: take the ashtray out of the car."
+- **Reply if "Yes":** "You took a break with no nicotine. Was it still a break? The air, the pause and the quiet were all there. Those parts stay with you after Day 7. You give up nothing you need."
+- **Reply if "Partly":** "A short try still tells you something. Next time, stay for the full 5 minutes. Watch what the break gives you on its own."
+- **Reply if "Not yet":** "Try it today. Pick one normal break. Leave your cigarettes or your vape behind, and take 5 minutes with a glass of water."
 
 **What the app saves:** the list of places (ticked items plus text), the place picked for today, the new route home (text), the shopping list chips, the done status.
 
@@ -982,19 +1016,21 @@ Screen type: Multi-select chips plus a date picker
 
 **Task title:** Plan first
 
-**Task text:** Today, when your top trigger comes, do your "then" step first. After it, smoke or vape as you normally would, if you still want to.
+**Task text:** Today, when your top trigger comes, do one small thing first. Drink a glass of cold water, or take 3 slow breaths. Made an if-then plan? Use its "then" step. After it, smoke or vape if you still want to.
 
-**Task text for users with the pregnancy flag (replaces the task text above):** Today, when your top trigger comes, do your "then" step first. Notice what happens to the urge.
+**Line for vapers:** For a vape, keep it out of your hand until your first step is done.
 
-**Line for users with the pregnancy flag (under the task text):** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Task text for users with the pregnancy flag (replaces the task text above):** Today, when your top trigger comes, do one small thing first. Drink a glass of cold water, or take 3 slow breaths. Made an if-then plan? Use its "then" step. Notice what happens to the urge.
+
+**Line for users with the pregnancy flag (under the task text):** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 ### Check-in on Day 6
 
 **Task shown:** Plan first
 
-- **Reply if "Yes":** "Nice. Your hands and your head learned a new first step. You take the same step from Day 7."
-- **Reply if "Partly":** "Good start. Next time the trigger comes, try the full plan."
-- **Reply if "Not yet":** "No problem. Try it today. Keep gum or water close for the moment it comes."
+- **Reply if "Yes":** "Your hands and your head learned a new first step. Did the urge change while you did it? You take the same step from Day 7."
+- **Reply if "Partly":** "Half a step still counts as practice. Next time the trigger comes, finish your first step before anything else."
+- **Reply if "Not yet":** "Try it today. Keep gum or water close for the moment your trigger comes."
 
 **What the app saves:** up to 3 trigger plans (trigger, then-action chips, text), the delay-and-distract picks, up to 3 worry plans (text), upcoming events (type, date), the done status.
 
@@ -1073,6 +1109,8 @@ Screen type: Checklist
 
 **Helper text, under "Half my usual coffee and tea":** After you stop smoking, your body clears caffeine more slowly. The same coffee feels stronger, and it keeps you awake. [Benowitz et al. 1989 BMJ] [Swanson et al. 1994]
 
+**Dev note for vape-only users:** hide the item "Half my usual coffee and tea in the first week." and its helper text. The caffeine change comes from tobacco smoke, not from nicotine [Benowitz et al. 1989 BMJ]. It is not true for a user who only vapes.
+
 **Buttons:** Try 4-7-8 now / Save my day
 
 **Dev note:** "Try 4-7-8 now" opens screen 6.2 and comes back here.
@@ -1125,23 +1163,27 @@ Open your eyes when you're ready.
 
 **Task title:** Set up tomorrow
 
-**Task text:** Get tomorrow ready. Buy gum, mints or a snack you like. Put a bottle of water where you used to smoke. Tell [support name] the time of your hard hour, so they know when to check in.
+**Task text:** Get tomorrow ready. Buy gum, mints or a snack you like. Put a bottle of water where you smoke or vape most. Put your lighters, ashtrays and spares in one bag, ready to go tomorrow. Tell one person you trust the time of your hard hour, and ask them to message you then.
 
-**Checklist on the task card:** Gum, mints or snacks / Water ready / Told [support name] my hard hour / My quit medicine is ready / Only one cigarette or one vape session kept for Day 7
+**Line for vapers:** For a vape, order nothing new. Delete the saved basket in the shop app today. It takes one minute.
+
+**Line under the task text:** Don't buy a new pack, pod or disposable today. If you chose a last puff for Day 7, what you have is enough.
+
+**Checklist on the task card:** Gum, mints or snacks / Water ready / Told one person my hard hour / My quit medicine is ready / Only one cigarette or one vape session kept for Day 7
 
 **Dev note:** "My quit medicine is ready" shows only when `medicines` is "I already use one" or "I'll ask about it". "Only one cigarette or one vape session kept for Day 7" is hidden for users on the no-smoke version and for users with the pregnancy flag.
 
 **Extra line for users sent to 0.4b:** Talked to your doctor or pharmacist? Follow their plan for Day 7, even if it's different from this one.
 
-**Line for users with the pregnancy flag:** You're pregnant, so please don't smoke or vape. If you find it hard, tell your midwife or doctor. Nicotine replacement is an option with their advice [NHS].
+**Line for users with the pregnancy flag:** You told us you're pregnant, trying for a baby or breastfeeding. So please don't smoke or vape. If you find it hard, tell your midwife or doctor this week. Nicotine replacement is an option with their advice [NHS].
 
 ### Check-in on Day 7 (after the smoking diary, before screen 7.0)
 
 **Task shown:** Set up tomorrow
 
-- **Reply if "Yes":** "You're ready. Today is planned, and someone knows. This is how people make it through the first day."
-- **Reply if "Partly":** "Good. Finish the rest before your hardest time of day. The gum or mints matter most."
-- **Reply if "Not yet":** "It's okay. You have time today. Before your hardest time of day, get gum or mints and a bottle of water."
+- **Reply if "Yes":** "Today is set up. Gum and water are in place, and one person knows your hard hour. When the hard hour comes, you already know your first step."
+- **Reply if "Partly":** "Finish the rest before your hardest time of day. The gum or mints matter most. They give your mouth and hands a job."
+- **Reply if "Not yet":** "You have time today. Before your hardest time of day, get gum or mints and a bottle of water."
 
 **What the app saves:** the day plan (time slot to activity), the wind-down checklist, the test run peak and after numbers, the set-up checklist.
 
@@ -1188,7 +1230,7 @@ Screen type: Checklist and short fields on one scrolling screen
 
 **Title:** Your next 24 hours
 
-**Body:** Fill this in now. It takes 5 minutes. Then the hardest day is planned.
+**Body:** Fill this in now. It takes 5 minutes. Then your first free day is planned.
 
 **Section 1 label:** Who you'll contact today
 
@@ -1202,7 +1244,9 @@ Screen type: Checklist and short fields on one scrolling screen
 
 **Checklist:** the places from Day 4 not yet cleared. Each has a tick box.
 
-**Line under the checklist:** Throw away every lighter, ashtray, pack, pod, charger, vape, shisha pipe and midwakh. Today.
+**Line under the checklist:** Throw away every lighter, ashtray and pack. Give away or throw out your shisha pipe and midwakh. Today.
+
+**Line for vapers, under the checklist:** A vape has a battery, so it doesn't go in your home bin. Take your vape, pods and charger to a battery or e-waste bin, or to a shop which takes them back. Today.
 
 **Section 3 label:** Look after your body
 
@@ -1214,13 +1258,15 @@ Screen type: Checklist and short fields on one scrolling screen
 - Less coffee and tea than usual
 - Go to bed at my usual time
 
+**Dev note for vape-only users:** hide "Less coffee and tea than usual". See the dev note on 6.4c.
+
 **Section 4 label:** Your hard hour
 
 **Line (filled in):** [hardest time]: [activity from the Day 6 plan]
 
 **Section 5 label:** Tomorrow morning
 
-**Field label:** One thing I'll do tomorrow morning in place of the first cigarette
+**Field label:** One thing I'll do tomorrow morning in place of my first one
 
 **Placeholder:** A glass of water, a shower, a walk, breakfast with my family...
 
@@ -1232,7 +1278,7 @@ Screen type: Checklist and short fields on one scrolling screen
 
 **Button:** Save my plan
 
-**Reply after saving:** "Saved. Your 24-hour plan is on Home until tomorrow night. You've planned the hardest day. Now live it."
+**Reply after saving:** "Saved. Your 24-hour plan is on Home until tomorrow night. Your first free day is planned."
 
 **Line for users who use a quit medicine:** Take your medicine exactly as your doctor or pharmacist said. Nicotine replacement works best at the full dose, every day. [NHS]
 
@@ -1248,15 +1294,19 @@ The "When to see a doctor" card from the last section of this file shows here, w
 
 **Task title:** Live your first 24 hours
 
-**Task text:** Follow your plan today. Throw away anything left. Send [support name] a quick message before your hard hour. Tomorrow morning, do your one thing in place of the first cigarette: [morning thing].
+**Task text:** Today, clear out what is left. Packs, lighters and ashtrays go in the bin. Send one person you trust a quick message before your hard hour. If someone offers you one, say: "I don't smoke or vape." Tomorrow morning, do one new thing in place of your first one: a glass of water, a shower or a walk.
+
+**Line for vapers:** A vape has a battery, so it doesn't go in your home bin. Take your vape, pods and charger to a battery or e-waste bin, or to a shop which takes them back. No time today? Give the bag to someone you trust until you do.
+
+**Line under the task text:** A craving today is normal. It falls on its own. You don't have to smoke to end it.
 
 ### Check-in on Day 8 (first daily check-in, before Question 1)
 
 **Task shown:** Your first 24 hours
 
-- **Reply if "Yes":** "Your first 24 hours, done to plan. Huge. You planned it, and you did it."
-- **Reply if "Partly":** "You got through it. It's what counts. Which part was hardest? Your coach would love to hear."
-- **Reply if "Not yet":** "It's okay. Today is a new 24 hours. Pick one thing from your plan and do it before lunch."
+- **Reply if "Yes":** "Your first 24 hours are behind you. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks. [NHS] The same steps work again today."
+- **Reply if "Partly":** "You got through the day, and it counts. Which part was hardest? Plan one thing for it today."
+- **Reply if "Not yet":** "Today is a new 24 hours. Pick one thing from the task and do it before lunch."
 
 **Extra reply, if "Clear the rest" still has places not ticked:** "There are still smoking things in [place]. Throw them away today, or ask someone to take them."
 
@@ -1346,7 +1396,7 @@ Breathe in. (pause 3s) And out. (pause 3s)
 
 Notice the edges of the feeling. Has it changed shape? Has it moved? (pause 8s)
 
-Thoughts will come. "I need a cigarette." "This won't stop." Notice them as thoughts. Let them go. (pause 8s)
+Thoughts will come. "I need one." "This won't stop." Notice them as thoughts. Let them go. (pause 8s)
 
 Breathe in. (pause 3s) And out. (pause 3s)
 
@@ -1354,7 +1404,7 @@ Check the wave again. Is it at the top, or starting to fall? (pause 8s)
 
 Stay with it a little longer. (pause 10s)
 
-Every wave you ride shows you the urge passes. (pause 3s)
+Every urge falls on its own in the end. You don't have to smoke to end it. (pause 3s)
 
 When you're ready, open your eyes.
 
@@ -1369,8 +1419,8 @@ Screen type: Slider
 **Reply (the first match wins):**
 
 - After is 8 or more on the second try: opens "Talk to someone now" from the SOS screen.
-- After is lower than before: "It went from [before] to [after]. You rode it. Each wave you ride teaches your brain the urge passes."
-- After is the same or higher: "Some waves take longer. It's okay. Let's do 4-7-8 breathing, then check again."
+- After is lower than before: "It went from [before] to [after]. You rode it. The urge fell on its own. You didn't have to smoke to end it."
+- After is the same or higher: "Some waves take longer. A strong one doesn't mean you're failing. Let's do 4-7-8 breathing, then check again."
 
 **Dev note:** the "same or higher" reply opens screen 6.2.
 
@@ -1405,6 +1455,8 @@ Screen type: Time picker plus checklist
 **Checklist label:** Pick two more for your wind-down
 
 **Checklist:** Phone away 1 hour before bed / No caffeine after 2 pm / Less coffee than when I smoked / 4 rounds of 4-7-8 breathing in bed / Dim lights after 9 pm / No naps longer than 20 minutes
+
+**Dev note for vape-only users:** hide "Less coffee than when I smoked". See the dev note on 6.4c.
 
 **Line for users who use a quit medicine:** Using a 24-hour nicotine patch and having strange dreams? Ask your pharmacist about taking it off at bedtime. On varenicline and sleeping badly? Tell your doctor or pharmacist. [NHS]
 
@@ -1655,7 +1707,7 @@ Screen type: Quiz
 
 **Options:** Went to plan / Hard, but I didn't smoke / I smoked or vaped
 
-**Reply if "Went to plan":** "Well done. You planned it and you did it."
+**Reply if "Went to plan":** "You planned it and you did it. The same plan works for the next event."
 
 **Buttons after "Went to plan":** Save this plan for next time / Done
 
@@ -1795,7 +1847,7 @@ Screen type: Quiz
 
 **Options:** Done / Partly / Not yet
 
-**Reply if "Done":** "Great. What's the next step?"
+**Reply if "Done":** "Done. What's the next step?"
 
 **Reply if "Partly":** "Good. What got in the way?"
 
@@ -1855,7 +1907,7 @@ Screen type: Read card with a before-and-after table
 
 **Reply (most lines better):** "Look at this. This is what [day X] days did. Keep going."
 
-**Reply (most lines the same or worse):** "Some changes take longer. Thank you for being honest. Let's talk to someone about it."
+**Reply (most lines the same or worse):** "Some changes take longer. Let's talk to someone about it."
 
 **Buttons after this reply:** Message my coach / Find a doctor
 
@@ -1929,7 +1981,7 @@ Screen type: Emergency (calm colours, large text). Opens from the doctor card, f
 
 **Notes for the team:** Medical advisor to review before launch.
 
-**Option on the "I feel unwell" screen:** I'm having thoughts of hurting myself
+**Option on the "I feel unwell" screen:** I have thoughts of hurting myself or ending my life
 
 **Title:** You're not alone
 
@@ -1960,11 +2012,11 @@ Please talk to someone now. These people are trained to help, day or night. The 
 For the medical advisor. Each claim below appears in this file with a source tag.
 
 1. Logging each cigarette or vape session (self-monitoring) is a core method in support to stop smoking (smoking diary) [Michie et al. 2011].
-2. Smoking does not lower stress overall. Nicotine eases the stress of withdrawal, and stress climbs back between cigarettes (smoking diary D.4) [Parrott 1999].
+2. Smoking does not lower stress overall. Nicotine eases the stress of withdrawal, and stress climbs back between cigarettes (smoking diary D.4, Day 3 check-in) [Parrott 1999].
 3. People who stop smoking have less stress, anxiety and depression and better mood after a few weeks, compared with people who keep smoking (D.4, D.7, Day 3, ongoing 8) [Taylor et al. 2014 BMJ] [Taylor et al. 2021 Cochrane].
 4. Testing a belief against real outcomes, and finding "permission-giving thoughts", are core methods in cognitive therapy for substance use (smoking diary, Day 2, ongoing 3) [Beck et al. 1993] [advisor to add a peer-reviewed source, Beck et al. 1993 is a textbook].
 5. Importance and confidence rulers, "why not a lower number" and looking at the gains of change are motivational interviewing methods (Day 0, Day 2, ongoing 8) [Miller and Rollnick 2013] [Lindson et al. 2019 Cochrane MI] [NICE NG209].
-6. Nicotine withdrawal is not dangerous. Cravings, irritability, poor sleep, low mood, hunger and poor focus are normal, peak in the first week (most in the first 3 days), and last about 3 to 4 weeks on average (notes, D.5, 2.2e, Day 1 task, 6.4c, 7.7b, ongoing 2) [NHS].
+6. Nicotine withdrawal is not dangerous. Cravings, irritability, poor sleep, low mood, hunger and poor focus are normal, peak in the first week (most in the first 3 days), and last about 3 to 4 weeks on average (notes, D.1, D.5, 2.2e, Day 1 task, 6.4c, 7.7b, Day 8 check-in, ongoing 2) [NHS].
 7. Chest pain or trouble breathing needs a medical check soon, even when it passes. Pain which does not go away, or comes with sweating, sickness or pain spreading to the arm, neck, jaw or back, needs emergency help (D.5, 7.7b, doctor card) [NHS].
 8. Each extra cigarette adds harm, and there is no safe level of smoking (D.6) [US Surgeon General 2014].
 9. Mood often improves in the weeks after stopping, and low mood lasting more than 2 weeks should be checked (D.7, doctor card) [Taylor et al. 2021 Cochrane] [NICE NG222].
@@ -1972,14 +2024,14 @@ For the medical advisor. Each claim below appears in this file with a source tag
 11. Using a patch with a fast-acting nicotine replacement works better than one kind alone (doctor card) [Lindson et al. 2019 Cochrane].
 12. High-risk situations (places, people, feelings, times) are the starting point of relapse prevention, and first slips often happen with stress, alcohol or other smokers nearby (Day 1, ongoing 5) [Marlatt and Gordon 1985] [Hendershot et al. 2011] [Shiffman et al. 1996].
 13. Smoking with full attention, noticing each puff, weakens the pull of the habit (Day 2) [Brewer et al. 2011] [advisor to confirm the best source].
-14. Support from people around you is linked to quitting (Day 3) [Westmaas et al. 2010].
+14. Support from people around you is linked to quitting (Day 3, Day 4 check-in) [Westmaas et al. 2010].
 15. Changing the home to remove cues helps in early abstinence (Day 4) [Marlatt and Gordon 1985] [Michie et al. 2011].
 16. Second-hand smoke harms the people you live with (Day 4) [WHO] [CDC].
 17. If-then plans help people act on their goals in the moment (Day 5, Day 7) [Gollwitzer 1999] [Gollwitzer and Sheeran 2006].
-18. Most cravings pass within a few minutes, so delaying and keeping busy helps (Day 5) [NHS].
+18. Most cravings pass within a few minutes, so delaying and keeping busy helps (Day 5, Day 2 check-in) [NHS, "Understand your smoking triggers and cravings": "Cravings usually only last a few minutes"].
 19. Coping plans for high-risk moments are core to relapse prevention (Day 5, Day 6, ongoing 5) [Marlatt and Gordon 1985] [Hendershot et al. 2011].
 20. Fixed wake time, getting out of bed after about 20 minutes awake, and a sleep diary are parts of CBT for insomnia (Day 6, ongoing 2) [Edinger et al. 2021 AASM].
-21. After stopping smoking, the body clears caffeine more slowly, so the same amount of coffee gives higher caffeine levels and a stronger effect (6.4c) [Benowitz et al. 1989 BMJ] [Swanson et al. 1994].
+21. After stopping smoking, the body clears caffeine more slowly, so the same amount of coffee gives higher caffeine levels and a stronger effect. This is an effect of tobacco smoke, not nicotine, so it is hidden for vape-only users (6.4c, 7.7b, O2.1) [Benowitz et al. 1989 BMJ] [Swanson et al. 1994] [advisor to confirm for vape-only users].
 22. Smoking even a little in the first two weeks after the quit day strongly predicts going back to smoking (Day 7) [Kenford et al. 1994].
 23. Nicotine replacement works best at the full dose, used every day (7.7b) [NHS].
 24. A 24-hour nicotine patch causes strange dreams in some people, and taking it off at bedtime helps. Varenicline causes sleep problems and abnormal dreams in some people (ongoing 2) [NHS].
@@ -1988,9 +2040,10 @@ For the medical advisor. Each claim below appears in this file with a source tag
 27. Shisha smoke carries nicotine and harmful chemicals like cigarette smoke (ongoing 5) [WHO].
 28. A slip often follows a chain of small choices which seemed harmless, and seeing a slip as a lesson lowers the chance of full relapse (ongoing 6) [Marlatt and Gordon 1985] [Hendershot et al. 2011].
 29. Structured problem solving helps with stress (ongoing 7) [D'Zurilla and Goldfried 1971].
-30. Stopping smoking changes how some medicines work, such as clozapine and olanzapine, so doses need a check (doctor card) [NICE NG209] [BNF].
+30. Stopping smoking changes how some medicines work, such as clozapine and olanzapine, so doses need a check (D.1 extra line for 0.4b users, doctor card) [NICE NG209] [BNF].
 31. Varenicline needs care in people with a history of fits (doctor card) [BNF].
 32. After a recent heart attack or stroke, a doctor picks the quit medicine (doctor card) [NICE NG209] [BNF].
 33. Nicotine replacement in pregnancy is an option with a midwife's or doctor's advice, stopping smoking is the best step in pregnancy, and varenicline and cytisine are not used in pregnancy or breastfeeding (pregnancy lines, doctor card team note) [NHS] [NICE NG209] [BNF].
 34. Doctor card criteria: pregnancy or breastfeeding, heart disease or a recent heart attack or stroke, serious mental illness, fits or epilepsy, daily medicines, other drug use, low mood or worry for 2 weeks or more, repeated slips (doctor card) [NICE NG209] [NICE NG222] [advisor to confirm the 2-week cut-offs].
 35. Cytisine is not licensed in every country (doctor card team note) [advisor to confirm for each launch country].
+36. A vape has a battery and does not go in a home bin. It goes to a battery or e-waste bin, or back to a shop (Day 7 task, 7.7b) [advisor and owner to confirm the rule for each launch country].

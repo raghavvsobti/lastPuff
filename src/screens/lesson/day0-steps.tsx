@@ -1,6 +1,6 @@
 import { Contact } from 'expo-contacts';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Share, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -15,7 +15,7 @@ import { Title, Txt } from '@/components/text';
 import { currentRegion } from '@/config/countries';
 import { env } from '@/config/env';
 import { day0 } from '@/content';
-import { doctorReasons, isNonUser, PRODUCTS, smokingBand, smokingScore, toggleProduct, type Product, type SmokingAnswers } from '@/logic/smoking';
+import { doctorReasons, EVER_SMOKED, isNonUser, isVapeOnly, PRODUCTS, smokingBand, smokingScore, toggleProduct, type Product, type SmokingAnswers } from '@/logic/smoking';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { showsMoodCard } from '@/logic/safety';
 import { formatClock, parseClock } from '@/logic/time';
@@ -96,6 +96,44 @@ export function Products({ onNext }: StepProps) {
   );
 }
 
+/** 0.1c Before you vaped: vape-only users. "I still smoke now and then" adds Cigarettes. Skipped for everyone else. */
+export function BeforeVaped({ onNext }: StepProps) {
+  const b = day0.beforeVaped;
+  const products = useApp((s) => s.products ?? []);
+  const saved = useApp((s) => s.everSmoked);
+  const [pick, setPick] = useState<number | null>(saved ? EVER_SMOKED.indexOf(saved) : null);
+  const show = isVapeOnly(products) && products.length === 1 && products[0] === 'vapes';
+  const skip = !show && pick === null;
+  useEffect(() => {
+    if (skip) onNext();
+  }, [skip, onNext]);
+  if (skip) return null;
+  return (
+    <StepLayout
+      footer={
+        <Button
+          title={b.button}
+          disabled={pick === null}
+          onPress={() => {
+            if (pick !== null) actions.setEverSmoked(EVER_SMOKED[pick]);
+            onNext();
+          }}
+        />
+      }
+    >
+      <Title>{b.title}</Title>
+      <Txt variant="bodyLarge">{b.question}</Txt>
+      <View style={{ gap: spacing.sm }}>
+        {b.options.map((o, i) => (
+          <Choice key={o} label={o} selected={pick === i} onPress={() => setPick(i)} />
+        ))}
+      </View>
+      {pick !== null ? <Reply text={stripSources(b.replies[pick])} /> : null}
+      {pick !== null ? <SourceLinks tags={sourcesOf(b.replies[pick])} /> : null}
+    </StepLayout>
+  );
+}
+
 /** 0.2 Your smoking: three questions, one per screen (Heaviness of Smoking Index plus past tries). */
 export function Smoking({ onNext }: StepProps) {
   const a = day0.smoking;
@@ -111,8 +149,9 @@ export function Smoking({ onNext }: StepProps) {
     return (
       <StepLayout footer={<Button title={a.button} onPress={onNext} />} center>
         <Reply text={stripSources(reply)} tone={band === 'high' ? 'win' : 'tint'} />
+        {answers[0] === 3 ? <Reply text={stripSources(a.within5Line)} /> : null}
         {answers[2] >= 2 ? <Reply text={stripSources(a.triedBeforeLine)} tone="win" /> : null}
-        <SourceLinks tags={[...sourcesOf(reply), ...(answers[2] >= 2 ? sourcesOf(a.triedBeforeLine) : [])]} />
+        <SourceLinks tags={[...sourcesOf(reply), ...(answers[0] === 3 ? sourcesOf(a.within5Line) : []), ...(answers[2] >= 2 ? sourcesOf(a.triedBeforeLine) : [])]} />
       </StepLayout>
     );
   }
@@ -291,6 +330,7 @@ export function Result({ onNext }: StepProps) {
   const safety = useApp((s) => s.safety ?? []);
   const { pregnancy = 'none' } = useApp(programState);
   const seen = useApp((s) => Boolean(s.doctor.seenAt));
+  const products = useApp((s) => s.products ?? []);
   const c = useColors();
   const { width, fontScale } = useWindowDimensions();
   const stack = width < 370 || fontScale > 1.3;
@@ -308,9 +348,13 @@ export function Result({ onNext }: StepProps) {
   }
 
   const d = day0.seeDoctor;
-  const pregnant = pregnancy !== 'none';
-  const extras = doctorReasons(safety).filter((q): q is 2 | 3 | 4 | 5 | 6 => q >= 2).map((q) => d.extraLines[q]);
-  const tops = [...(pregnant ? [d.topLinePregnant] : []), ...extras];
+  const pregnant = pregnancy === 'pregnant';
+  const stopNow = pregnancy !== 'none';
+  const vapeOnly = isVapeOnly(products);
+  const extras = doctorReasons(safety)
+    .filter((q): q is 2 | 3 | 4 | 5 | 6 => q >= 2)
+    .flatMap((q) => (q === 5 && vapeOnly ? [d.line5VapeOnly] : q === 2 && products.includes('vapes') ? [d.extraLines[2], d.extraStopNowVape] : [d.extraLines[q]]));
+  const tops = [...(pregnant ? [d.topLinePregnant, ...(products.includes('vapes') ? [d.extraPregnantVape] : [])] : []), ...extras];
   const body = pregnant ? d.bodyPregnant : d.body;
   return (
     <StepLayout
@@ -350,7 +394,7 @@ export function Result({ onNext }: StepProps) {
       <Card style={{ gap: spacing.sm }}>
         <Txt variant="heading">{d.planIntro}</Txt>
         {d.plan.map((planText, i) => {
-          const p = i === 0 && pregnant ? d.planItem1Pregnant : planText;
+          const p = i === 0 && pregnant ? d.planItem1Pregnant : i === 0 && stopNow ? d.planItem1StopNow : i === 1 && stopNow && !pregnant ? d.planItem2StopNow : planText;
           return (
             <View key={p} style={{ flexDirection: 'row', gap: spacing.sm }}>
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
@@ -369,7 +413,7 @@ export function Result({ onNext }: StepProps) {
         {d.underPlan}
       </Txt>
       <SourceLinks tags={[...tops, ...body].flatMap(sourcesOf)} />
-      {later ? <Reply text={pregnant ? d.laterReplyPregnant : d.laterReply} /> : null}
+      {later ? <Reply text={pregnant ? d.laterReplyPregnant : stopNow ? d.laterReplyStopNow : d.laterReply} /> : null}
       {seen ? <Reply tone="win" text={d.afterSeen} /> : null}
     </StepLayout>
   );
@@ -381,9 +425,10 @@ export function Medicines({ onNext }: StepProps) {
   const c = useColors();
   const { pregnancy = 'none' } = useApp(programState);
   const score = useApp((s) => s.smoking?.score ?? 0);
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
   const saved = useApp((s) => s.medicines);
   const [answer, setAnswer] = useState<MedicinesAnswer | undefined>(saved);
-  const all = [...m.body, ...m.bullets, ...m.after];
+  const all = [...m.body, ...m.bullets, ...m.after, ...(vapeOnly ? [m.extraVapeOnly] : [])];
   const reply = answer === 'will_ask' ? m.replies.ask : answer === 'using' ? m.replies.using : answer === 'not_now' ? m.replies.notNow : null;
   const choose = (a: MedicinesAnswer) => {
     actions.setMedicines(a);
@@ -406,7 +451,7 @@ export function Medicines({ onNext }: StepProps) {
       <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="pill" color={c.primary} size={28} />
       </View>
-      <Title>{m.title}</Title>
+      <Title>{vapeOnly ? m.titleVapeOnly : m.title}</Title>
       <Paragraphs lines={m.body.map(stripSources)} />
       <Card style={{ gap: spacing.sm }}>
         {m.bullets.map((b) => (
@@ -415,13 +460,13 @@ export function Medicines({ onNext }: StepProps) {
           </Txt>
         ))}
       </Card>
-      <Paragraphs lines={m.after.map(stripSources)} />
-      {pregnancy !== 'none' ? <Reply tone="win" text={stripSources(m.linePregnant)} /> : null}
+      <Paragraphs lines={[...m.after.slice(0, 2), ...(vapeOnly ? [m.extraVapeOnly] : []), ...m.after.slice(2)].map(stripSources)} />
+      {pregnancy === 'pregnant' ? <Reply tone="win" text={stripSources(m.linePregnant)} /> : null}
       {score >= 5 ? <Reply tone="win" text={m.lineHighScore} /> : null}
       <Txt variant="caption" tone="soft">
         {m.smallPrint}
       </Txt>
-      <SourceLinks tags={[...all, ...(pregnancy !== 'none' ? [m.linePregnant] : [])].flatMap(sourcesOf)} />
+      <SourceLinks tags={[...all, ...(pregnancy === 'pregnant' ? [m.linePregnant] : [])].flatMap(sourcesOf)} />
       {reply ? <Reply tone="win" text={reply} /> : null}
     </StepLayout>
   );
@@ -430,6 +475,8 @@ export function Medicines({ onNext }: StepProps) {
 /** 0.5 Your why. Also used from Profile ("My reasons", Edit). */
 export function Why({ onNext }: StepProps) {
   const w = day0.yourWhy;
+  const vapeOnly = isVapeOnly(useApp((s) => s.products ?? []));
+  const triedBefore = useApp((s) => (s.smoking?.answers?.[2] ?? 0) > 0);
   const saved = getState().reasons;
   const [r, setR] = useState<string[]>([saved[0] ?? '', saved[1] ?? '', saved[2] ?? '']);
   const reasonRefs = useRef<(InputRef | null)[]>([]);
@@ -455,8 +502,13 @@ export function Why({ onNext }: StepProps) {
       <Title>{w.title}</Title>
       <Txt variant="bodyLarge">{w.question}</Txt>
       <Txt variant="callout" tone="soft">
-        {w.helper}
+        {vapeOnly ? w.helperVapeOnly : w.helper}
       </Txt>
+      {triedBefore ? (
+        <Txt variant="callout" tone="soft">
+          {w.helperTriedBefore}
+        </Txt>
+      ) : null}
       {w.boxes.map((label, i) => (
         <Field
           key={label}

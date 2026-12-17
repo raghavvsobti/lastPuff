@@ -5,13 +5,14 @@ import {
   exampleTotal,
   goalState,
   hoursPerYear,
+  pickUpsPerYear,
   moneyInTenYears,
   moneyPerYear,
   moneySaved,
   usesNotTaken,
 } from './money';
 import { applySlip, bestStreak, daysFree, hoursFree, totalFreeDays } from './streak';
-import { earnedBadges, groupWins, nextWin, pendingMilestones, winState } from './timeline';
+import { comingLabel, earnedBadges, groupWins, nextWin, pendingMilestones, pluralCount, winState } from './timeline';
 import { DAY, HOUR } from './time';
 
 const T0 = Date.UTC(2026, 11, 1, 20, 0);
@@ -23,6 +24,7 @@ describe('money maths', () => {
   });
 
   it('hours per year = uses per day x 365 x minutes per use / 60', () => {
+    expect(pickUpsPerYear(40)).toBe(14600);
     expect(hoursPerYear(12, undefined)).toBe(0);
     expect(hoursPerYear(12, 0)).toBe(365);
     expect(hoursPerYear(12, 1)).toBe(730);
@@ -87,6 +89,39 @@ describe('healing timeline unlocks', () => {
     // best run 10 days, slipped, now 1 day into a new run
     expect(winState(wins[2], 10, 1)).toEqual({ reached: true });
     expect(winState(wins[3], 10, 1)).toEqual({ reached: false, inDays: 13 });
+  });
+
+  it('never counts down with 1: the copy only has plural lines', () => {
+    expect(pluralCount(1)).toBe(2);
+    expect(pluralCount(0.2)).toBe(2);
+    expect(pluralCount(2.1)).toBe(3);
+    // whole days only (no hours known): 1 day left shows as 2
+    expect(winState(wins[1], 2, 2)).toEqual({ reached: false, inDays: 2 });
+    // a 20-minute win and an 8-hour win, counted in hours of the current run
+    expect(winState({ days: 20 / 1440 }, 0, 0, 0)).toEqual({ reached: false, inDays: 2, inHours: 2 });
+    expect(winState({ days: 8 / 24 }, 0, 0, 7)).toEqual({ reached: false, inDays: 2, inHours: 2 });
+    expect(winState({ days: 8 / 24 }, 0, 0, 3)).toEqual({ reached: false, inDays: 2, inHours: 5 });
+    expect(winState({ days: 8 / 24 }, 0, 0, 8)).toEqual({ reached: true });
+    for (let h = 0; h < 24 * 31; h++) {
+      for (const w of wins) {
+        const st = winState(w, Math.floor(h / 24), Math.floor(h / 24), h);
+        if (!st.reached) expect(Math.min(st.inDays, st.inHours ?? st.inDays)).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('counts in hours for the last day before a win, and in days before that', () => {
+    // 3-day win: 24 hours left, then 25 hours left, then 49
+    expect(winState(wins[1], 2, 2, 48)).toEqual({ reached: false, inDays: 2, inHours: 24 });
+    expect(winState(wins[1], 1, 1, 47)).toEqual({ reached: false, inDays: 2 });
+    expect(winState(wins[1], 0, 0, 23)).toEqual({ reached: false, inDays: 3 });
+    expect(nextWin(wins, 0, 0, 20)).toEqual({ win: wins[0], inDays: 2, inHours: 4 });
+  });
+
+  it('labels a coming win in hours when it is hours away, never in days', () => {
+    const t = { days: 'Next health win in [N] days.', hours: 'In [hours] hours' };
+    expect(comingLabel({ inDays: 2, inHours: 4 }, t)).toBe('In 4 hours');
+    expect(comingLabel({ inDays: 5 }, t)).toBe('Next health win in 5 days.');
   });
 
   it('groups wins by time, earliest first (the order the body heals)', () => {

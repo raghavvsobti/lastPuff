@@ -63,3 +63,8 @@ export function formatMoney(amount: number, currency: string, locale?: string): 
     return `${Math.round(amount).toLocaleString(locale)} ${currency}`;
   }
 }
+
+/** 4.1 for vape-only users: pick-ups per year = uses per day × 365. */
+export function pickUpsPerYear(usesPerDay: number): number {
+  return Math.max(0, Math.round(usesPerDay * 365));
+}

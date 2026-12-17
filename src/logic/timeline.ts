@@ -5,11 +5,28 @@
  * (they follow the best run), and the countdown to the next one starts again from
  * the current run ("In [N] days").
  */
+import { fill } from './copy';
+
 export interface WinLike {
   days: number;
 }
 
-/** `inHours` is set when the win is less than a day away ("In [hours] hours"). */
+/**
+ * The copy only has plural countdown lines ("In [N] days", "In [hours] hours",
+ * "Next health win in [N] days."), so a count of 1 is never shown: every countdown
+ * is rounded up to at least 2. Rounding up never claims a win before it is reached.
+ */
+export const MIN_COUNT = 2;
+
+/** A countdown number that is safe next to a plural noun: a whole number, 2 or more. */
+export function pluralCount(n: number): number {
+  return Math.max(MIN_COUNT, Math.ceil(n));
+}
+
+/**
+ * `inDays` and `inHours` are display counts (see pluralCount). `inHours` is set when the
+ * win is less than a day away; show it instead of `inDays` ("In [hours] hours").
+ */
 export type WinState = { reached: true } | { reached: false; inDays: number; inHours?: number };
 
 /**
@@ -18,10 +35,11 @@ export type WinState = { reached: true } | { reached: false; inDays: number; inH
  */
 export function winState(win: WinLike, best: number, current: number, currentHours?: number): WinState {
   if (win.days <= best) return { reached: true };
-  if (currentHours !== undefined && win.days * 24 <= currentHours) return { reached: true };
-  const hoursLeft = currentHours === undefined ? undefined : win.days * 24 - currentHours;
-  if (hoursLeft !== undefined && hoursLeft < 24) return { reached: false, inDays: 1, inHours: Math.max(1, Math.ceil(hoursLeft)) };
-  return { reached: false, inDays: Math.max(1, Math.ceil(win.days - current)) };
+  if (currentHours === undefined) return { reached: false, inDays: pluralCount(win.days - current) };
+  const hoursLeft = win.days * 24 - currentHours;
+  if (hoursLeft <= 0) return { reached: true };
+  if (hoursLeft <= 24) return { reached: false, inDays: MIN_COUNT, inHours: pluralCount(hoursLeft) };
+  return { reached: false, inDays: pluralCount(hoursLeft / 24) };
 }
 
 export function nextWin<T extends WinLike>(wins: readonly T[], best: number, current: number, currentHours?: number): { win: T; inDays: number; inHours?: number } | null {
@@ -31,6 +49,15 @@ export function nextWin<T extends WinLike>(wins: readonly T[], best: number, cur
     if (!st.reached) return { win: w, inDays: st.inDays, inHours: st.inHours };
   }
   return null;
+}
+
+/**
+ * The countdown label for a win that is not reached yet: the hours line when it is less
+ * than a day away, else the days line. Templates come from the copy
+ * ("In [hours] hours", "In [N] days").
+ */
+export function comingLabel(st: { inDays: number; inHours?: number }, templates: { days: string; hours: string }): string {
+  return st.inHours !== undefined ? fill(templates.hours, { hours: st.inHours }) : fill(templates.days, { N: st.inDays });
 }
 
 /**

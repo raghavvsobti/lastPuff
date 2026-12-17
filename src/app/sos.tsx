@@ -62,7 +62,7 @@ export default function Sos() {
       {stage === 'feel' || stage === 'feelAgain' ? (
         <View style={{ gap: spacing.md }}>
           <Title>{S.question}</Title>
-          <Button title={S.better} icon="check" onPress={() => setStage('better')} />
+          <Button title={S.better} icon="check" onPress={() => { actions.cravingRidden(); setStage('better'); }} />
           <Button title={S.stillStrong} icon={stage === 'feel' ? 'wind' : 'message'} variant="secondary" onPress={() => setStage(stage === 'feel' ? 'breathe' : 'talk')} />
           <Button title={S.surfIt} icon="wind" variant="ghost" onPress={() => router.push('/urge-surf')} />
         </View>

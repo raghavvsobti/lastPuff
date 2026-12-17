@@ -11,13 +11,13 @@ export const checkIn = {
     { text: 'How are you today?', options: ['Great', 'OK', 'Hard'] },
     { text: 'How did you sleep last night?', options: ['Well', 'OK', 'Badly'] },
     { text: 'Any cravings since yesterday?', options: ['None', 'A few', 'Strong'] },
-    { text: 'Did you smoke or vape since your last check-in?', options: ['No', 'Yes'] },
+    { text: 'Still free of smoking and vaping since your last check-in?', options: ['Yes, still free', 'No, I had some'] },
   ],
-  unwellLink: 'Chest pain, trouble breathing or a fit? Tap here.',
+  unwellLink: 'Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here.',
   replies: {
-    hard: "Thanks for telling us. Let's ride this one together.",
-    aFew: 'A few cravings are normal. Each one you ride makes the next one smaller. Nice work.',
-    default: 'Day [day X] free. Nice work. See you tomorrow.',
+    hard: 'Hard days are common in the first weeks. They pass. Your script is next.',
+    aFew: 'A few cravings are normal. You rode them. Each one fell on its own.',
+    default: 'Day [day X] free. See you tomorrow.',
   },
   button: 'Done',
 } as const;
@@ -32,12 +32,13 @@ export const progress = {
     noPriceButton: 'Add a price',
     none: 'Add a goal to see your savings grow toward it.',
     noneButton: 'Add a goal',
-    reached: "You've saved enough for [goal]. Go and enjoy it.",
+    reached: "You've saved enough for [goal]. It is yours.",
     reachedButton: 'Set a new goal',
   },
   uses: {
     value: 'about [cigarettes not smoked]',
     label: 'cigarettes and vapes not used',
+    labelVapeOnly: 'times you did not reach for a vape',
     helper: 'Based on the [uses per day] a day you told us about on Day 0.',
   },
   healing: { title: 'Your body is healing', line: 'Next win in [N] days: [next win title]', button: 'See all' },
@@ -60,7 +61,7 @@ export const milestones: MilestoneScreen[] = table('After Day 7 > Milestone scre
 }));
 
 export const milestoneExtras = {
-  day7ShareText: 'One week. Feeling good.',
+  day7ShareText: 'One week. Still going.',
   day30Card: { title: '30 days. A new start.', line: 'One month free. Proud of myself.', button: 'Share' },
   story: {
     title: 'Share your story',
@@ -68,14 +69,14 @@ export const milestoneExtras = {
     placeholder: 'My story...',
     send: 'Send my story',
     notNow: 'Not now',
-    reply: "Thank you. We'll let you know when it's live.",
+    reply: "Sent. We'll let you know when it's live.",
   },
   mentor: {
     title: 'Become a mentor',
     body: "Mentors share what worked for them in the Community tab. You don't give medical advice. You listen, and you share your own story. We give you a short training first.",
     yes: 'Yes, tell me more',
     notNow: 'Not now',
-    reply: 'Great. Your coach will message you this week with the next steps.',
+    reply: "Noted. We'll message you with the next steps.",
   },
 } as const;
 
@@ -83,6 +84,7 @@ export const timeline = {
   title: 'Your body is healing',
   intro: 'Here are the health wins you have reached since your last puff.',
   smallPrint: 'For most people. Every body heals at its own pace.',
+  lineVapeOnly: 'These wins come from studies of people who stopped smoking. Vaping is far less harmful than smoking, and it is newer, so there are fewer numbers for it [NHS]. Vapour has no carbon monoxide [NHS]. So the carbon monoxide, heart and cancer cards are about smoke. They are not about you. What is true for you: stopping a vape brings the same withdrawal signs as stopping smoking, and they pass [NHS]. Your free days and your money count from day one. Did you smoke before you vaped? Those wins began the day you stopped smoking.',
   reached: 'Reached',
   coming: 'In [N] days',
   comingHours: 'In [hours] hours',
@@ -142,7 +144,7 @@ export const tools = {
     sleep: { label: 'Sleep help', line: '4 habits for better sleep.', action: 'Open' },
     medicines: { label: 'Quit medicines', line: 'Patches, gum, sprays and tablets which help.', action: 'Open' },
     slip: { label: 'I smoked or vaped', line: "Tell us. We'll help you start again.", action: 'Open' },
-    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing or a fit? Tap here.', action: 'Open' },
+    unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here.', action: 'Open' },
   },
 } as const;
 
@@ -160,15 +162,17 @@ export const hardTimePlan = {
 export const slip = {
   thanks: {
     title: 'Thanks for telling us',
-    body: 'A slip is not a failure. Telling us is the first step back. Let\'s take this one step at a time.',
+    body: "One slip is not the end. What you do in the next hour matters most. Let's take this one step at a time.",
+    lineMedicine: 'Using a patch, gum or a tablet? Keep using it. It is safe to stay on nicotine replacement after a slip, and it helps you get back on track [NCI].',
+    lineVape: 'One rule for hard days: never swap back to cigarettes. Smoke is far more harmful than a vape [NHS]. Did you stop smoking with a vape? Going back to the vape for a while is much better than going back to smoking [NHS].',
     button: 'Next',
   },
   howMuch: {
     question: 'How much did you smoke or vape?',
     options: ['A puff or two', 'One cigarette or one vape session', 'More than one, or on more than one day'],
-    replyLight: "Thanks. Let's look at what happened.",
+    replyLight: "Noted. Let's look at what happened.",
     replyHeavy:
-      "Thank you for being honest. Many people slip on the way to stopping for good [CDC]. Let's look at what happened, then start again now.",
+      "Many people slip on the way to stopping for good [CDC]. Let's look at what happened, then start again now.",
     button: 'Next',
   },
   what: {
@@ -189,13 +193,14 @@ export const slip = {
   },
   counts: {
     title: 'Your progress still counts',
-    big1: 'Days free: 0',
-    big2: 'Total free days so far: [total free days]',
-    body: 'Those days happened. Your body healed during every one of them. Your health wins stay on your timeline.',
+    big1: 'Free days so far: [total free days]',
+    big2: 'Your new run starts now.',
+    body: 'Those days happened. Nothing takes them back. Your health wins stay on your timeline. One slip does not undo them. What you do next decides the rest.',
     button: 'Next',
   },
   help: {
     title: 'What would help now?',
+    lineAbove: 'First, what is left. Cigarettes, tobacco, pods or a vape near you? Get them out of your home now, before anything else. Cigarettes and tobacco go in the outside bin. A vape goes to a battery or e-waste bin.',
     buttons: {
       script: 'Play my slip script',
       redo: 'Redo Day 6 and Day 7',
@@ -203,7 +208,7 @@ export const slip = {
       coach: 'Message my coach',
       ok: "I'm OK, back to Home",
     },
-    replyRedo: 'Good plan. Day 6 is open now. Take it at your own pace. This time, Day 7 has no last puff. You do it with your reasons.',
-    replyOk: 'Good. Your new counter starts now. You know how to do this.',
+    replyRedo: 'Day 6 is open now. You stay stopped while you redo them. No cigarette and no vape between now and Day 7. This time, Day 7 has no last puff. You do it with your reasons.',
+    replyOk: 'Your new run starts now. You know how to do this.',
   },
 } as const;
