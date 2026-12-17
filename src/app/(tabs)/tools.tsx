@@ -60,6 +60,7 @@ export default function ToolsTab() {
       </Group>
       <Group>
         <Row icon="play" label={T.triggerScripts.label} line={T.triggerScripts.line} action={T.triggerScripts.action} onPress={() => router.push('/trigger-scripts')} />
+        <Row icon="alert" label={T.lies.label} line={T.lies.line} action={T.lies.action} onPress={() => router.push('/craving-lies')} />
         <Row icon="message" label={T.noLine.label} line={noLine} action={T.noLine.action} onPress={() => router.push('/no-line')} />
         <Row icon="clock" label={T.plan.label} line={plan} action={T.plan.action} onPress={() => router.push('/evening-plan')} />
         <Row icon="mic" label={T.record.label} line={T.record.line} action={T.record.action} onPress={() => router.push('/record')} />

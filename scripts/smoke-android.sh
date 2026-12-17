@@ -32,7 +32,7 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 25
 check "launch"
 
-ROUTES="/ /progress /community /tools /profile badges breathing clinics coach coach/book coach/rate contact crisis dev emergency evening-plan goal groups/join groups/rules medicines mentor milestone no-line numbers reasons record script sleep slip sos story timeline trigger-scripts unwell urge-surf check-in"
+ROUTES="/ /progress /community /tools /profile badges breathing clinics coach coach/book coach/rate contact crisis dev emergency evening-plan goal craving-lies groups/join groups/rules medicines mentor milestone no-line numbers reasons record script sleep slip sos story timeline trigger-scripts unwell urge-surf check-in"
 for d in 0 1 2 3 4 5 6 7; do ROUTES="$ROUTES day/$d lesson/$d"; done
 for r in $ROUTES; do
   path="${r#/}"

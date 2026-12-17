@@ -139,4 +139,19 @@ Line numbers below are in the fixed file.
 5. **Cytisine availability** per launch country (fact 17).
 6. **The WHO 2026 figures (fact 51).** Link the 26 June 2026 fact sheet.
 7. **Title "Medicines double your chances" (0.4c, fixed by SCOPE).** Single-form NRT gives about 1.4 to 1.6 times the quit rate, not double. The body says "the best ones about double", so it is honest. Confirm the title is acceptable.
-8. Everything already on the "Facts to check before launch" list (64 items), with the updates to items 4, 7, 8, 9, 12, 17, 44, 45, 51 and 57 above.
+8. Everything already on the "Facts to check before launch" list (74 items, including 65 to 74 for screen 2.2a), with the updates to items 4, 7, 8, 9, 12, 17, 44, 45, 51 and 57 above.
+
+## Addendum: 2.2a The lies a craving tells
+
+**Verdict:** Approved with changes. Structure unchanged (heading, field labels, 4 table columns, 10 rows, quoted craving lines). The Tools row "Craving lies | What a craving says, and the truth. | Open" is fine as written. No banned words, dashes, semicolons, asterisks, disgust or fake facts. No use of "brainwash".
+
+**Changes:**
+1. Lie 2: "For most people, one leads to the next. A slip in the first weeks often turns into smoking again." was broader than the source. Kenford et al. 1994 (JAMA) found that 83% and 97% of patch users who smoked at all in week 2 were smoking at 6 months. Now: "One often leads to the next. In one study, most people who smoked in their second week of quitting were smoking again 6 months later."
+2. Lie 3: "costs your money and your breath" is a health claim. Tag changed from "(no health claim)" to [CDC] (same source as fact 27).
+3. Lie 4: "Most of the stress came from withdrawal" overstated the evidence and did not match Day 2 Myth 1 ("much of the stress"). Now "Much of the stress comes from withdrawal", and "less anxious and less stressed" to match Myth 1 and Cochrane 2021.
+4. Lie 5: "The fog ... lifts" was a metaphor outside the core images. Now uses Day 2 Myth 2 wording: "When nicotine wears off, your focus drops. This is withdrawal. A few weeks after you stop, your focus settles."
+5. Lie 8: "feeds the nicotine habit" is a metaphor and an untagged addiction claim. Now "A vape still gives you nicotine, and nicotine keeps you hooked", tagged [NHS] (fact 1, same as Day 2 Myth 4).
+6. Lie 10: "gain a little weight" understated it (average gain is about 5 to 10 lb, per NIH News in Health on Framingham data). Now "Some people put on weight."
+7. Facts list: added items 65 to 74 for this screen. New facts needing a link are 65 (NIDA), 66 (Kenford 1994), 73 (CDC, any age) and 74 (NHS, weight). The rest point to existing items. The total in section E item 8 is now 74, not 64.
+
+**Checked and kept:** Lie 1 matches screen 1.3. Lie 6 matches 7.7 ("On average, ... 3 to 4 weeks"). Lie 7 matches Slip screen 2 and fact 4 ("Many people slip ... for good" [CDC]). Lie 9 matches CDC "quitting at any age". Closing card matches 1.3 ("fades on its own, whether you smoke or not").

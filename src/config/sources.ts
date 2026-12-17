@@ -22,6 +22,7 @@ export const SOURCE_URLS: Record<string, string> = {
   'Hackshaw 2018': 'https://www.bmj.com/content/360/bmj.j5855',
   'Taylor et al. 2014 BMJ': 'https://www.bmj.com/content/348/bmj.g1151',
   'AASM 2017': 'https://jcsm.aasm.org/doi/10.5664/jcsm.6470',
+  'Kenford et al. 1994': 'https://pubmed.ncbi.nlm.nih.gov/8301790/',
 };
 
 export const sourceLabel = (tag: string) => tag.replace(/ \d{4}$/, '');

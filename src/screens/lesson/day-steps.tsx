@@ -14,7 +14,7 @@ import { ScriptRecorder } from '@/components/recorder';
 import { ShareCard } from '@/components/share-card';
 import { Title, Txt } from '@/components/text';
 import { VideoExercise } from '@/components/video-exercise';
-import { day0, days } from '@/content';
+import { day0, days, generated } from '@/content';
 import type { VideoId } from '@/content/generated-modules';
 import { fill, sourcesOf, stripSources } from '@/logic/copy';
 import { daysPerYear, exampleTotal, hoursPerYear, moneyInTenYears, moneyPerYear } from '@/logic/money';
@@ -201,6 +201,44 @@ export function Myths({ onNext }: StepProps) {
           <SourceLinks tags={sourcesOf(reply)} />
         </Animated.View>
       ) : null}
+    </StepLayout>
+  );
+}
+
+/** 2.2a The lies a craving tells: one lie per card, the truth under it, then the closing card. Also Tools. */
+export function Lies({ onNext }: StepProps) {
+  const L = generated.cravingLies;
+  const [i, setI] = useState(0);
+  const closing = i >= L.items.length;
+  const item = L.items[i];
+  return (
+    <StepLayout
+      key={i}
+      illustration={i === 0 ? 'myth' : undefined}
+      footer={<Button title={closing ? L.button : NEXT} onPress={() => (closing ? onNext() : setI(i + 1))} />}
+    >
+      {i === 0 ? (
+        <>
+          <Title>{L.title}</Title>
+          <Txt variant="callout" tone="soft">
+            {L.intro}
+          </Txt>
+        </>
+      ) : null}
+      {closing ? (
+        <Reply tone="win" text={L.closing} />
+      ) : (
+        <>
+          <QuestionCount n={i + 1} of={L.items.length} />
+          <Card style={{ padding: spacing.lg, gap: spacing.xs }}>
+            <Txt variant="title" style={{ fontSize: 24, lineHeight: 30 }}>{`"${item.says}"`}</Txt>
+          </Card>
+          <Animated.View entering={FadeInDown.duration(220)} style={{ gap: spacing.sm }}>
+            <Reply text={item.truth} />
+            {item.tags.length ? <SourceLinks tags={item.tags} /> : null}
+          </Animated.View>
+        </>
+      )}
     </StepLayout>
   );
 }

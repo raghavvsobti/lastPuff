@@ -170,3 +170,17 @@ describe('Tabs and safety screens', () => {
     }
   });
 });
+
+describe('2.2a The lies a craving tells', () => {
+  it('shows each lie with its truth, from the approved table', async () => {
+    const { Lies } = jest.requireActual('@/screens/lesson/day-steps') as typeof import('@/screens/lesson/day-steps');
+    const { generated: g } = jest.requireActual('@/content') as typeof import('@/content');
+    const L = g.cravingLies;
+    expect(L.items).toHaveLength(10);
+    await render(<Lies day={2} step={{ id: '2.2a', kind: 'lies', type: 'read', minutes: 3 }} onNext={jest.fn()} onExit={jest.fn()} />);
+    expect(screen.getByText(L.title)).toBeTruthy();
+    expect(screen.getByText(`"${L.items[0].says}"`)).toBeTruthy();
+    expect(screen.getByText(L.items[0].truth)).toBeTruthy();
+    for (const item of L.items) expect(`${item.says} ${item.truth}`).not.toMatch(/\[|\(no health claim\)/);
+  });
+});

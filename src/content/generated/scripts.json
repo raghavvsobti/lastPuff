@@ -33,6 +33,7 @@
   "Day 2 > 2.1 Quiz: True or false? > Myth 4: \"Vaping is harmless.\"",
   "Day 2 > 2.1 Quiz: True or false? > Myth 5: \"Quitting means willpower and misery.\"",
   "Day 2 > 2.2 Video: What nicotine gives you",
+  "Day 2 > 2.2a Read card: The lies a craving tells",
   "Day 2 > 2.3 Day 2 complete",
   "Day 3",
   "Day 3 > 3.1 Video: Inside your body",
@@ -1606,6 +1607,106 @@
        "On-screen text": "What am I getting? What am I paying?",
        "Voice-over": "You don't have to do anything with this yet. But next time you light up or pick up your vape, picture this scale. Ask yourself: what am I getting, and what am I paying? Tap Done when you are ready.",
        "Sec": "18"
+      }
+     ]
+    }
+   ]
+  },
+  "Day 2 > 2.2a Read card: The lies a craving tells": {
+   "key": "Day 2 > 2.2a Read card: The lies a craving tells",
+   "title": "2.2a Read card: The lies a craving tells",
+   "level": 2,
+   "fields": [
+    {
+     "label": "Title",
+     "value": "The lies a craving tells"
+    },
+    {
+     "label": "Intro text",
+     "value": "A craving talks to you. It sounds friendly, and it sounds like your own voice. But it tells lies. Here are the most common ones, and the truth behind each."
+    },
+    {
+     "label": "Closing card",
+     "value": "Next time a craving talks, name the lie. Then read the truth. The craving passes whether you smoke or not."
+    },
+    {
+     "label": "Button",
+     "value": "Got it"
+    }
+   ],
+   "bullets": [],
+   "paragraphs": [
+    "Screen type: Read card (one lie per card, swipe)",
+    "Dev note: also opens from the Tools tab row \"Craving lies\". Show each source tag as a source link under its card."
+   ],
+   "tables": [
+    {
+     "header": [
+      "Lie",
+      "The craving says",
+      "The truth",
+      "Source tag"
+     ],
+     "rows": [
+      {
+       "Lie": "1",
+       "The craving says": "\"Smoke this one and you'll feel better.\"",
+       "The truth": "You'll feel less edgy for a few minutes. The edgy feeling came from the last one wearing off. Smoking only fixes what smoking caused.",
+       "Source tag": "[NIDA]"
+      },
+      {
+       "Lie": "2",
+       "The craving says": "\"One won't hurt.\"",
+       "The truth": "One often leads to the next. In one study, most people who smoked in their second week of quitting were smoking again 6 months later.",
+       "Source tag": "[Kenford et al. 1994]"
+      },
+      {
+       "Lie": "3",
+       "The craving says": "\"You deserve it. It's been a hard day.\"",
+       "The truth": "A reward leaves you better off. This one costs your money and your breath. Rest, food or a call to a friend is the real reward.",
+       "Source tag": "[CDC]"
+      },
+      {
+       "Lie": "4",
+       "The craving says": "\"You need it to calm down.\"",
+       "The truth": "Much of the stress comes from withdrawal. On average, people who stop feel less anxious and less stressed a few weeks later.",
+       "Source tag": "[Cochrane 2021]"
+      },
+      {
+       "Lie": "5",
+       "The craving says": "\"You need it to focus.\"",
+       "The truth": "When nicotine wears off, your focus drops. This is withdrawal. A few weeks after you stop, your focus settles.",
+       "Source tag": "[NHS]"
+      },
+      {
+       "Lie": "6",
+       "The craving says": "\"This feeling will never go away.\"",
+       "The truth": "Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks.",
+       "Source tag": "[NHS]"
+      },
+      {
+       "Lie": "7",
+       "The craving says": "\"You already slipped, so why stop now?\"",
+       "The truth": "One slip is not a failure. Many people slip before they stop for good. Start again now.",
+       "Source tag": "[CDC]"
+      },
+      {
+       "Lie": "8",
+       "The craving says": "\"Vaping doesn't count.\"",
+       "The truth": "A vape still gives you nicotine, and nicotine keeps you hooked. Your goal is to be free of both.",
+       "Source tag": "[NHS]"
+      },
+      {
+       "Lie": "9",
+       "The craving says": "\"Now is a bad time to stop.\"",
+       "The truth": "No time is perfect. Stopping helps your health at any age.",
+       "Source tag": "[CDC]"
+      },
+      {
+       "Lie": "10",
+       "The craving says": "\"You'll put on weight.\"",
+       "The truth": "Some people put on weight. Regular meals, water and walks help. The health gain from stopping is far bigger.",
+       "Source tag": "[NHS]"
       }
      ]
     }
@@ -4705,6 +4806,11 @@
        "Button": "Open"
       },
       {
+       "Row": "Craving lies",
+       "One line": "What a craving says, and the truth.",
+       "Button": "Open"
+      },
+      {
        "Row": "4-7-8 breathing",
        "One line": "About 80 seconds to calm your body.",
        "Button": "Start"
@@ -7304,6 +7410,46 @@
     {
      "indent": 0,
      "text": "Alcohol and drugs make thoughts of self-harm stronger and acting on them more likely (crisis card) [NICE NG225] [WHO 2014]."
+    },
+    {
+     "indent": 0,
+     "text": "Smoking only eases the edgy feeling the last one left behind. Withdrawal drives the next use (screen 2.2a, lie 1) [NIDA]."
+    },
+    {
+     "indent": 0,
+     "text": "In one study, most people who smoked at all in week 2 of a quit attempt were smoking 6 months later (83% and 97% in two patch studies) (screen 2.2a, lie 2) [Kenford et al. 1994]. Confirm the wording \"most people\"."
+    },
+    {
+     "indent": 0,
+     "text": "Smoking costs your breath: smoke damages the airways and lungs (screen 2.2a, lie 3). Covered by item 27 [CDC]."
+    },
+    {
+     "indent": 0,
+     "text": "Much of the stress comes from withdrawal. On average, people who stop feel less anxious and less stressed a few weeks later (screen 2.2a, lie 4). Covered by item 7 [Cochrane 2021]."
+    },
+    {
+     "indent": 0,
+     "text": "Withdrawal causes poor focus, and focus settles a few weeks after stopping (screen 2.2a, lie 5). Covered by item 25 [NHS]."
+    },
+    {
+     "indent": 0,
+     "text": "Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks (screen 2.2a, lie 6). Covered by item 9 [NHS]."
+    },
+    {
+     "indent": 0,
+     "text": "Many people slip before they stop for good (screen 2.2a, lie 7). Covered by item 4 [CDC]."
+    },
+    {
+     "indent": 0,
+     "text": "Vapes give nicotine, and nicotine is addictive (screen 2.2a, lie 8). Covered by item 1 [NHS]."
+    },
+    {
+     "indent": 0,
+     "text": "Stopping smoking helps your health at any age (screen 2.2a, lie 9) [CDC]."
+    },
+    {
+     "indent": 0,
+     "text": "Some people put on weight after stopping. Regular meals, water and activity help. The health gain from stopping is far bigger than the risk of the weight gain (screen 2.2a, lie 10) [NHS]. Confirm the NHS page; NIH News in Health (Framingham data, about 5 to 10 lb) supports the same point."
     }
    ],
    "paragraphs": [

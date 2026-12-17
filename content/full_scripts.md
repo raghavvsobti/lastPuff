@@ -622,6 +622,33 @@ Screen type: Video exercise
 
 Total: about 185 seconds (3 min 5 s).
 
+## 2.2a Read card: The lies a craving tells
+
+Screen type: Read card (one lie per card, swipe)
+
+**Title:** The lies a craving tells
+
+**Intro text:** A craving talks to you. It sounds friendly, and it sounds like your own voice. But it tells lies. Here are the most common ones, and the truth behind each.
+
+| Lie | The craving says | The truth | Source tag |
+|---|---|---|---|
+| 1 | "Smoke this one and you'll feel better." | You'll feel less edgy for a few minutes. The edgy feeling came from the last one wearing off. Smoking only fixes what smoking caused. | [NIDA] |
+| 2 | "One won't hurt." | One often leads to the next. In one study, most people who smoked in their second week of quitting were smoking again 6 months later. | [Kenford et al. 1994] |
+| 3 | "You deserve it. It's been a hard day." | A reward leaves you better off. This one costs your money and your breath. Rest, food or a call to a friend is the real reward. | [CDC] |
+| 4 | "You need it to calm down." | Much of the stress comes from withdrawal. On average, people who stop feel less anxious and less stressed a few weeks later. | [Cochrane 2021] |
+| 5 | "You need it to focus." | When nicotine wears off, your focus drops. This is withdrawal. A few weeks after you stop, your focus settles. | [NHS] |
+| 6 | "This feeling will never go away." | Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks. | [NHS] |
+| 7 | "You already slipped, so why stop now?" | One slip is not a failure. Many people slip before they stop for good. Start again now. | [CDC] |
+| 8 | "Vaping doesn't count." | A vape still gives you nicotine, and nicotine keeps you hooked. Your goal is to be free of both. | [NHS] |
+| 9 | "Now is a bad time to stop." | No time is perfect. Stopping helps your health at any age. | [CDC] |
+| 10 | "You'll put on weight." | Some people put on weight. Regular meals, water and walks help. The health gain from stopping is far bigger. | [NHS] |
+
+**Closing card:** Next time a craving talks, name the lie. Then read the truth. The craving passes whether you smoke or not.
+
+**Button:** Got it
+
+Dev note: also opens from the Tools tab row "Craving lies". Show each source tag as a source link under its card.
+
 ## 2.3 Day 2 complete
 
 Screen type: Day complete
@@ -1722,6 +1749,7 @@ Screen type: Timeline (Progress tab, "See all")
 |---|---|---|
 | SOS script | Your main craving script. Tap when a craving hits. | Play |
 | Trigger scripts | Short scripts for coffee, meals, stress, driving and more. | Open |
+| Craving lies | What a craving says, and the truth. | Open |
 | 4-7-8 breathing | About 80 seconds to calm your body. | Start |
 | My no line | [my no line] | Change |
 | My hard-time plan | [my plan] | Set my plan |
@@ -2849,3 +2877,13 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 62. Smoking raises the risk of heart attack and stroke for years (Emergency screen, small text) [CDC].
 63. Quit medicines have side effects, like feeling sick or strange dreams (Emergency screen, not an emergency) [NHS].
 64. Alcohol and drugs make thoughts of self-harm stronger and acting on them more likely (crisis card) [NICE NG225] [WHO 2014].
+65. Smoking only eases the edgy feeling the last one left behind. Withdrawal drives the next use (screen 2.2a, lie 1) [NIDA].
+66. In one study, most people who smoked at all in week 2 of a quit attempt were smoking 6 months later (83% and 97% in two patch studies) (screen 2.2a, lie 2) [Kenford et al. 1994]. Confirm the wording "most people".
+67. Smoking costs your breath: smoke damages the airways and lungs (screen 2.2a, lie 3). Covered by item 27 [CDC].
+68. Much of the stress comes from withdrawal. On average, people who stop feel less anxious and less stressed a few weeks later (screen 2.2a, lie 4). Covered by item 7 [Cochrane 2021].
+69. Withdrawal causes poor focus, and focus settles a few weeks after stopping (screen 2.2a, lie 5). Covered by item 25 [NHS].
+70. Cravings get weaker and come less often. On average, withdrawal lasts 3 to 4 weeks (screen 2.2a, lie 6). Covered by item 9 [NHS].
+71. Many people slip before they stop for good (screen 2.2a, lie 7). Covered by item 4 [CDC].
+72. Vapes give nicotine, and nicotine is addictive (screen 2.2a, lie 8). Covered by item 1 [NHS].
+73. Stopping smoking helps your health at any age (screen 2.2a, lie 9) [CDC].
+74. Some people put on weight after stopping. Regular meals, water and activity help. The health gain from stopping is far bigger than the risk of the weight gain (screen 2.2a, lie 10) [NHS]. Confirm the NHS page; NIH News in Health (Framingham data, about 5 to 10 lb) supports the same point.

@@ -15,7 +15,7 @@ import { programState } from '@/store/derived';
 import { spacing, useColors } from '@/theme';
 
 import { ContactForm, Medicines, Mood, NumbersForm, Products, Result, Safety, Smoking, Welcome, Why } from './day0-steps';
-import { Breathing, Calculator, Cards, DayComplete, Facts, Goal, Myths, Record, SayNo, Situations, Triggers, VideoStep, Worry } from './day-steps';
+import { Breathing, Calculator, Cards, DayComplete, Facts, Goal, Lies, Myths, Record, SayNo, Situations, Triggers, VideoStep, Worry } from './day-steps';
 import { BeforeStart, Celebration, GetReady, PromiseStep, Reasons, StaySafe, Tonight } from './day7-steps';
 import { Diary } from './diary-step';
 import { StepTrack } from './step-track';
@@ -38,6 +38,7 @@ const STEP_COMPONENTS: Record<StepKind, ComponentType<StepProps>> = {
   triggers: Triggers,
   cards: Cards,
   myths: Myths,
+  lies: Lies,
   facts: Facts,
   worry: Worry,
   calculator: Calculator,

@@ -250,3 +250,25 @@ export const TRIGGER_FOR_SCRIPT: Record<string, (typeof TRIGGER_SCRIPT_TITLES)[n
   'When I drink alcohol': 'Drinking alcohol',
   'On breaks at work': 'Breaks with colleagues',
 };
+
+// ---------------------------------------------------------------- 2.2a The lies a craving tells
+
+const liesKey = 'Day 2 > 2.2a Read card: The lies a craving tells';
+const liesField = (label: string) => {
+  const f = section(liesKey).fields.find((x) => x.label === label);
+  if (!f) throw new Error(`Missing "${label}" in 2.2a`);
+  return f.value;
+};
+
+/** One card per lie: what the craving says, the truth, and its source tags. */
+export const cravingLies = {
+  title: liesField('Title'),
+  intro: liesField('Intro text'),
+  items: table(liesKey).map((r) => ({
+    says: r['The craving says'].replace(/^"(.*)"$/, '$1'),
+    truth: r['The truth'],
+    tags: Array.from(r['Source tag'].matchAll(/\[([^\]]+)\]/g), (m) => m[1]),
+  })),
+  closing: liesField('Closing card'),
+  button: liesField('Button'),
+};

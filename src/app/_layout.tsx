@@ -86,6 +86,7 @@ export default function RootLayout() {
           <Stack.Screen name="coach/index" />
           <Stack.Screen name="coach/rate" />
           <Stack.Screen name="contact" />
+          <Stack.Screen name="craving-lies" />
           <Stack.Screen name="day/[day]" />
           <Stack.Screen name="dev" />
           <Stack.Screen name="evening-plan" />

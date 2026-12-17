@@ -22,6 +22,7 @@ export type StepKind =
   | 'triggers'
   | 'cards'
   | 'myths'
+  | 'lies'
   | 'facts'
   | 'worry'
   | 'calculator'
@@ -76,6 +77,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
     { id: '2.0', kind: 'diary', type: 'diary', minutes: 2 },
     { id: '2.1', kind: 'myths', type: 'quiz', minutes: 4 },
     { id: '2.2', kind: 'video', type: 'video', minutes: 3, ref: 'gives' },
+    { id: '2.2a', kind: 'lies', type: 'read', minutes: 3 },
     { id: '2.3', kind: 'complete', type: 'complete', minutes: 1 },
   ],
   3: [

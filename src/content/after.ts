@@ -134,6 +134,7 @@ export const tools = {
   rows: {
     sos: { label: 'SOS script', line: 'Your main craving script. Tap when a craving hits.', action: 'Play' },
     triggerScripts: { label: 'Trigger scripts', line: 'Short scripts for coffee, meals, stress, driving and more.', action: 'Open' },
+    lies: { label: 'Craving lies', line: 'What a craving says, and the truth.', action: 'Open' },
     breathing: { label: '4-7-8 breathing', line: 'About 80 seconds to calm your body.', action: 'Start' },
     noLine: { label: 'My no line', action: 'Change' },
     plan: { label: 'My hard-time plan', action: 'Set my plan' },
