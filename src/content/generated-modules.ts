@@ -205,8 +205,8 @@ export const videoCopies = {
   body: videoCopy('Day 3 > 3.1 Video: Inside your body'),
   mornings: videoCopy('Day 4 > 4.3 Video: The lost mornings'),
   wave: videoCopy('Day 6 > 6.1 Video: Ride the wave'),
-  lastSip: videoCopy('Day 7 > 7.3 Video: The last sip'),
-  lastSipNoDrink: {
+  lastPuff: videoCopy('Day 7 > 7.3 Video: The last sip'),
+  lastPuffNoSmoke: {
     ...videoCopy('Day 7 > 7.3 Video: The last sip'),
     timeLabel: '3 min',
     scenes: scenesOf(noDrinkKey),

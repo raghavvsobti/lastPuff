@@ -31,8 +31,8 @@ beforeEach(() => {
 
 it('falls back to the bundled no-drink cut, then offers the transcript and retry', async () => {
   const done = jest.fn();
-  const file = VIDEO_FILES.lastSipNoDrink;
-  await render(<VideoExercise id="lastSipNoDrink" vars={{ 'reason 1': 'my family' }} onDone={done} />);
+  const file = VIDEO_FILES.lastPuffNoSmoke;
+  await render(<VideoExercise id="lastPuffNoSmoke" vars={{ 'reason 1': 'my family' }} onDone={done} />);
   expect(useVideoPlayer).toHaveBeenLastCalledWith(`https://cdn.example.org/${file.file}`, expect.any(Function));
   await act(() => listeners.get('statusChange')!({ status: 'error' }));
   expect(useVideoPlayer).toHaveBeenLastCalledWith(file.bundled, expect.any(Function));
@@ -42,7 +42,7 @@ it('falls back to the bundled no-drink cut, then offers the transcript and retry
   expect(screen.queryByText(/\[reason/)).toBeNull();
   await fireEvent.press(screen.getByText(pending.video.retry));
   expect(screen.queryByText(pending.video.retry)).toBeNull();
-  await fireEvent.press(screen.getByText(generated.videoCopies.lastSipNoDrink.button ?? days.VIDEO_DONE));
+  await fireEvent.press(screen.getByText(generated.videoCopies.lastPuffNoSmoke.button ?? days.VIDEO_DONE));
   expect(done).toHaveBeenCalledTimes(1);
 });
 

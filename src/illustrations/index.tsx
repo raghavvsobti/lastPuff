@@ -28,5 +28,5 @@ export const DAY_ART: Record<ProgramDay, Exclude<keyof typeof art, 'Illustration
   4: 'money',
   5: 'getReady',
   6: 'sos',
-  7: 'lastSip',
+  7: 'lastPuff',
 };

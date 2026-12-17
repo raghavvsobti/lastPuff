@@ -13,9 +13,9 @@ export const VIDEO_FILES: Record<VideoId, { file: string; bundled: number; poste
   body: { file: 'Day3_Inside_your_body.mp4', bundled: require('@/assets/videos/Day3_Inside_your_body.mp4'), poster: require('@/assets/posters/Day3_Inside_your_body_poster.jpg') },
   mornings: { file: 'Day4_The_lost_mornings.mp4', bundled: require('@/assets/videos/Day4_The_lost_mornings.mp4'), poster: require('@/assets/posters/Day4_The_lost_mornings_poster.jpg') },
   wave: { file: 'Day6_Ride_the_wave.mp4', bundled: require('@/assets/videos/Day6_Ride_the_wave.mp4'), poster: require('@/assets/posters/Day6_Ride_the_wave_poster.jpg') },
-  lastSip: { file: 'Day7_The_last_sip.mp4', bundled: require('@/assets/videos/Day7_The_last_sip.mp4'), poster: require('@/assets/posters/Day7_The_last_sip_poster.jpg') },
+  lastPuff: { file: 'Day7_The_last_sip.mp4', bundled: require('@/assets/videos/Day7_The_last_sip.mp4'), poster: require('@/assets/posters/Day7_The_last_sip_poster.jpg') },
   // The 3-minute no-drink version of 7.3.
-  lastSipNoDrink: { file: 'Day7_The_last_sip_no_drink.mp4', bundled: require('@/assets/videos/Day7_The_last_sip_no_drink.mp4'), poster: require('@/assets/posters/Day7_The_last_sip_no_drink_poster.jpg') },
+  lastPuffNoSmoke: { file: 'Day7_The_last_sip_no_drink.mp4', bundled: require('@/assets/videos/Day7_The_last_sip_no_drink.mp4'), poster: require('@/assets/posters/Day7_The_last_sip_no_drink_poster.jpg') },
   yourScript: { file: 'Day7_Final_script.mp4', bundled: require('@/assets/videos/Day7_Final_script.mp4'), poster: require('@/assets/posters/Day7_Final_script_poster.jpg') },
 };
 

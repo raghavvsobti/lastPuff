@@ -108,7 +108,7 @@ export const DAYS: Record<ProgramDay, Step[]> = {
     { id: '7.0', kind: 'beforeStart', type: 'quiz', minutes: 2 },
     { id: '7.1', kind: 'getReady', type: 'read', minutes: 1 },
     { id: '7.2', kind: 'reasons', type: 'read', minutes: 2 },
-    { id: '7.3', kind: 'video', type: 'video', minutes: 4, ref: 'lastSip' },
+    { id: '7.3', kind: 'video', type: 'video', minutes: 4, ref: 'lastPuff' },
     { id: '7.4', kind: 'promise', type: 'writeIn', minutes: 3 },
     { id: '7.5', kind: 'video', type: 'video', minutes: 2, ref: 'yourScript' },
     { id: '7.6', kind: 'celebration', type: 'complete', minutes: 1 },

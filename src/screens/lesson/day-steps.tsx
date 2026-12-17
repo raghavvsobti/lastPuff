@@ -33,7 +33,7 @@ export function VideoStep({ step, onNext }: StepProps) {
   const noLine = useApp((s) => s.noLine ?? days.day5.sayNo.lines[0]);
   const noDrink = useApp((s) => s.day7?.noDrink ?? false);
   const recordingUri = useApp((s) => (s.voice === 'mine' ? s.recordingUri : undefined));
-  const id = (step.ref === 'lastSip' && noDrink ? 'lastSipNoDrink' : step.ref) as VideoId;
+  const id = (step.ref === 'lastPuff' && noDrink ? 'lastPuffNoSmoke' : step.ref) as VideoId;
   return (
     <StepLayout footer={<Button title={days.VIDEO_DONE} onPress={onNext} />}>
       <VideoExercise

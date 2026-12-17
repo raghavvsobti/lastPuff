@@ -162,7 +162,7 @@ export function GetReady({ onNext }: StepProps) {
   const noDrink = useApp((s) => s.day7?.noDrink ?? false);
   if (noDrink) {
     return (
-      <StepLayout illustration="lastSipNoDrink" footer={<Button title={g.buttons.ready} onPress={onNext} />}>
+      <StepLayout illustration="lastPuffNoSmoke" footer={<Button title={g.buttons.ready} onPress={onNext} />}>
         <Title>{g.title}</Title>
         <Paragraphs lines={g.noDrinkBody} />
       </StepLayout>
