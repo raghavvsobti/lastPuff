@@ -94,6 +94,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-localization',
     '@react-native-community/datetimepicker',
     './plugins/with-android-release',
+    './plugins/with-gwp-asan-off',
   ],
   experiments: {
     typedRoutes: true,
