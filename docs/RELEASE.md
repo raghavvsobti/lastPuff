@@ -125,7 +125,7 @@ Actions > **iOS** > Run workflow:
 2. Submit the build: `eas submit --platform ios --latest` (EAS asks for your Apple ID and the app's ASC ID once; you can then add `appleId` and `ascAppId` under `submit.production.ios` in `eas.json`).
 3. TestFlight: add internal testers, then external testers (needs a short beta review).
 4. App Privacy: declare health data as collected only if a backend is added later. v1 keeps everything on the device and has no tracking.
-5. Age rating: answer the alcohol questions honestly; the app requires 18+.
+5. Age rating: answer the tobacco and nicotine questions honestly; the app requires 18+.
 6. Review notes: explain the safety check, that the app does not give medical treatment, and that it sends high-risk users to a doctor. Add the medical advisor's sign-off.
 7. Submit for review.
 

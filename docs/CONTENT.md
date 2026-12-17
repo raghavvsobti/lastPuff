@@ -2,7 +2,7 @@
 
 ## Sources
 
-- **Scope** (what each screen does): the product spec doc, "LastPuff: quit alcohol in 7 days, scope of work".
+- **Scope** (what each screen does): `docs/SCOPE.md`, "LastPuff: scope of work".
 - **Copy** (every word the user sees): `content/full_scripts.md`, version 2, and `content/exercises.md` (the daily exercises), both approved by an independent reviewer. They are committed so the app and its tests always build from the same text. `content/exercises_integration.md` says where each exercise sits, what it saves and the safety rules; the rules are implemented in `src/logic/safety.ts`.
 
 ## The rule
@@ -49,22 +49,27 @@ Craving scripts are parsed into segments with their pauses (`(pause)` = 2 s, `(p
 | Copy section | Module | Screen / route |
 |---|---|---|
 | Day 0 (0.0a to 0.7) | `day0.ts` | `src/app/age.tsx`, `consent.tsx`, lesson steps in `screens/lesson/day0-steps.tsx` |
-| Days 1 to 7 | `days.ts`, video tables in `generated-modules.ts` | `screens/lesson/day-steps.tsx`, `day7-steps.tsx`, `day7-closed.tsx` |
+| Days 1 to 7 | `days.ts`, video tables in `generated-modules.ts` | `screens/lesson/day-steps.tsx`, `day7-steps.tsx` |
+| Smoking diary, daily tasks and check-ins, urge surfing | `exercises.ts` (tasks parsed from `generated/exercises.json`) | `screens/lesson/diary-step.tsx`, `task-step.tsx`, `app/urge-surf.tsx` |
 | Home, lesson list, SOS, Community, Profile, clinic list | `app.ts` | `screens/home.tsx`, `app/day/[day].tsx`, `app/sos.tsx`, tabs |
-| Check-in, Progress, milestones, timeline, Tools, evening plan, slip | `after.ts` | `app/check-in.tsx`, `(tabs)/progress.tsx`, `milestone.tsx`, `timeline.tsx`, `(tabs)/tools.tsx`, `evening-plan.tsx`, `slip.tsx` |
+| Check-in, Progress, milestones, timeline, Tools, hard-time plan, slip | `after.ts` | `app/check-in.tsx`, `(tabs)/progress.tsx`, `milestone.tsx`, `timeline.tsx`, `(tabs)/tools.tsx`, `evening-plan.tsx`, `slip.tsx` |
 | Life coach, WhatsApp groups, Emergency | `support.ts` | `app/coach/*`, `app/groups/*`, `unwell.tsx`, `emergency.tsx` |
-| Craving scripts, push notifications, badges | `generated-modules.ts` | `components/script-player.tsx`, `logic/notify-plan.ts`, `app/badges.tsx` |
+| Craving scripts, trigger scripts, push notifications, badges | `generated-modules.ts` | `components/script-player.tsx`, `app/trigger-scripts.tsx`, `logic/notify-plan.ts`, `app/badges.tsx` |
 
 ## Decisions where the copy is silent
 
 - **Continue buttons.** Some screens in the copy have no button after their reply (for example after "Saved. These are your reasons."). The app reuses the nearest approved label: "Next" (from 0.2) to move on, "Close" (0.7) to leave a day-complete screen, "Continue" (0.4a) after "Remind me later" on 0.4b, and "Done" after a tool.
 - **Lesson list labels.** The copy defines six step labels (Video, Read card, Quiz, Write-in, Fact cards, Day complete). Steps with other screen types use the closest one: calculator (4.1) is "Fact cards"; swipe practice (5.2), breathing (6.2), 7.1 and 7.2 are "Read card"; the numbers form, contact form, recorder (6.4) and the promise (7.4) are "Write-in"; 7.0 is "Quiz".
 - **Step minutes** (`src/screens/lesson/steps.ts`) are estimates that keep each day within 20 to 30 minutes; videos use their time labels.
-- **Hangover mornings** (4.1): each answer counts as the middle of its range (0, 2, 6, 12) and "More than 15" counts as 20 (team estimate, like the 0.5 h and 4 h figures).
-- **Money saved and drinks not taken** use all alcohol-free days so far (slips included), so savings never go backwards after a slip. "Days alcohol-free" is the current run.
+- **Minutes per use** (4.1): 5, 10, 15 and 20 minutes ("More than 15" counts as 20), as the copy's dev note says (team estimate).
+- **Money saved and cigarettes not smoked** use all smoke-free days so far (slips included), so savings never go backwards after a slip. "Days free" is the current run.
 - **Check-in "I feel unwell" link** shows on Days 8 to 14, i.e. days free 1 to 7.
 - **Coach check-ins** on Days 14, 30 and 90 are counted from the Day 7 promise (Day 14 = 7 days after it).
-- **Evening card** on Home shows from 2 hours before the usual drinking time until that time.
+- **Hard time card** on Home shows from 2 hours before the hardest time of day until that time.
+- **Healing timeline under a day.** The 20-minute and 8-hour wins count in hours of the current run ("In [hours] hours"). They never send a push.
+- **Trigger scripts order.** Scripts matching the user's 1.2 triggers come first (`TRIGGER_FOR_SCRIPT`).
+- **Sleep reset.** The 3-bad-nights "Start sleep reset" button opens the Sleep help cards; the full O2 sleep reset is not built yet.
+- **Videos.** The lesson videos are rendered from the scene tables with an offline voice (`scripts/video/`, docs/VIDEOS.md). Replace them with produced videos when ready.
 - **SOS "Talk to someone now"**: buttons for people who are not set are hidden. Buddy matching has no backend in v1, so "Text my buddy" is hidden; "Play my script again" and "Find a clinic near me" show when no emergency contact is set.
 - **App voice.** Recorded app-voice audio for the scripts does not exist yet, so the device's text-to-speech reads the voice lines (female or male voice picked by name where the device offers one). Replace `ScriptPlayer`'s speech with recorded files when they are ready.
 
@@ -91,12 +96,18 @@ All of them are in `src/content/app-strings.ts` or marked `NOT IN APPROVED COPY`
 5. Copy-only changes can ship over the air (docs/OTA.md).
 
 
-## Safety and exercises (version 2 copy)
+## Safety and exercises
 
-- **Safety check** has 9 questions (7 pregnancy, 8 medicine, 9 other drugs), then 0.3b Your mood (PHQ-2, `phq2Score`, mood card at 3 or more) and the crisis card (`src/app/crisis.tsx`, copy in `support.crisis`). The mood score never changes the route.
-- **Routing** (`routeKind`, `pregnancyFlag`, `day7Locked`, `noDrinkDay7`, `skipsDiary`, D.5 to D.7 in `src/logic/safety.ts`) is pure and covered by `src/logic/safety.test.ts`. `slipRedo` (set by "Redo Day 6 and Day 7") forces the no-drink Day 7 and skips the diary on Days 6 and 7.
-- **Drink diary** D.1 to D.4 with D.5 to D.7 is the first step of Days 1 to 7 (`src/screens/lesson/diary-step.tsx`, copy in `src/content/exercises.ts`, checked word for word against `content/exercises.md`).
-- **Developer shortcut** never opens Day 7 for a 0.4b user without the doctor-plan flag, and is ignored in builds without `EXPO_PUBLIC_DEV_TOOLS`.
+- **Safety check** has 6 questions (1 pregnancy, trying for a baby or breastfeeding; 2 heart; 3 serious mental illness; 4 fits or epilepsy; 5 daily medicines; 6 other drugs), then 0.3b Your mood (PHQ-2, `phq2Score`, mood card at 3 or more) and the crisis card (`src/app/crisis.tsx`, copy in `support.crisis`). The mood score never changes the route.
+- **Routing** (`safetyRoute` in `src/logic/smoking.ts`; `routeKind`, `pregnancyFlag`, `noSmokeDay7`, `skipsDiary` and D.5 to D.7 in `src/logic/safety.ts`) is pure and covered by Jest. Any Yes sends the user to 0.4b. Nothing locks a day: nicotine withdrawal is not dangerous. `slipRedo` (set by "Redo Day 6 and Day 7") forces the no-smoke Day 7 and skips the diary on Days 6 and 7.
+- **Smoking diary** D.1 to D.4 with D.5 (chest pain or trouble breathing: "Yes, right now" opens the Emergency screen), D.6 (using more before Day 7, asks only to go back to normal) and D.7 (low mood twice: crisis card link) is the first step of Days 1 to 7, followed by "Yesterday's task".
+- **Developer shortcut** opens any day in test builds and is ignored in builds without `EXPO_PUBLIC_DEV_TOOLS`.
+
+## Exercises built in this version
+
+Built: smoking diary D.1 to D.7, "Today in real life" task cards on each day-complete screen (Days 0 to 7), the "Yesterday's task" check-in on Days 1 to 7, urge surfing (O1, from SOS "Surf it"), 4-7-8 breathing, trigger scripts.
+
+Not built yet (copy approved, in `content/exercises.md`): readiness rulers 0.5b to 0.5e, the trigger map 1.3b to 1.3e, the Day 2 "Notice each puff" rating screen and 30-minute push, 2.2b to 2.2e, 3.3b to 3.3e, 4.3b to 4.3d, 5.3b to 5.3d, 6.4b to 6.4d, 7.2b, 7.7b and the doctor card, the Day 8 task check-in, and ongoing exercises O2 to O8. The task cards already tell the user what to do each day.
 
 | Where | Text |
 |---|---|

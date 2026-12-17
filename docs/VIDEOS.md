@@ -1,5 +1,17 @@
 # Lesson videos
 
+## How these videos are made
+
+The v1 videos are rendered from the approved scene tables in `content/full_scripts.md`, so they always match the transcript the app shows:
+
+```bash
+pip install piper-tts cairocffi pillow --break-system-packages   # plus ffmpeg
+# Voice model (offline): en_US-lessac-medium from huggingface.co/rhasspy/piper-voices
+PIPER_VOICE=/path/en_US-lessac-medium.onnx python3 scripts/video/render.py trap assets/videos/Day1_The_trap.mp4 assets/posters/Day1_The_trap_poster.jpg
+```
+
+Each scene lasts its `Sec` value. Captions show the sentence being spoken. Source tags are never spoken or shown. Personal placeholders are never drawn; the app overlays them. The art is flat illustration (`scripts/video/motifs.py`, `scenes.py`), with no shock images. They are good enough to test and to launch a pilot; replace them with produced animation and a recorded voice when the budget allows (same file names).
+
 The eight lesson videos are **bundled in the app** from `assets/videos/` (720 x 1280, H.264 CRF 30, mono AAC 64k, about 23 MB in total), so they play offline with no hosting needed. Posters (`assets/posters/*.jpg`) are bundled too.
 
 Optional: set `EXPO_PUBLIC_VIDEO_BASE_URL` to stream full-quality versions from a host instead (steps below). The app falls back to bundled video if streaming fails.
@@ -17,12 +29,12 @@ From `src/config/videos.ts`. The app requests `${EXPO_PUBLIC_VIDEO_BASE_URL}/<fi
 | Lesson | File |
 |---|---|
 | 1.1 The trap | `Day1_The_trap.mp4` |
-| 2.2 What alcohol gives you | `Day2_What_alcohol_gives_you.mp4` |
+| 2.2 What nicotine gives you | `Day2_What_nicotine_gives_you.mp4` |
 | 3.1 Inside your body | `Day3_Inside_your_body.mp4` |
-| 4.3 The lost mornings | `Day4_The_lost_mornings.mp4` |
+| 4.3 The lost minutes | `Day4_The_lost_minutes.mp4` |
 | 6.1 Ride the wave | `Day6_Ride_the_wave.mp4` |
-| 7.3 The last sip | `Day7_The_last_sip.mp4` |
-| 7.3 The last sip, no-drink version | `Day7_The_last_sip_no_drink.mp4` |
+| 7.3 The last puff | `Day7_The_last_puff.mp4` |
+| 7.3 The last puff, no-smoke version | `Day7_The_last_puff_no_smoke.mp4` |
 | 7.5 Your script | `Day7_Final_script.mp4` |
 
 Re-rendering a video does not need an app release: upload the new file under the same name. To rename a file, change `src/config/videos.ts` and ship it (OTA is enough, see docs/OTA.md).
