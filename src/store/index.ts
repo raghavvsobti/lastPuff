@@ -105,6 +105,11 @@ export function setState(update: Partial<AppState> | ((s: AppState) => Partial<A
 export function replaceState(next: AppState) {
   if (failure === 'load' || failure === 'clear') return;
   state = next;
+  // Preview appearance before consent without creating a record on disk.
+  if (next.consentAt === undefined) {
+    listeners.forEach((l) => l());
+    return;
+  }
   try {
     storage.save(JSON.stringify(state));
     failure = undefined;
@@ -161,3 +166,13 @@ export function useApp<T>(selector: (s: AppState) => T): T {
 }
 
 export type { AppState } from './state';
+
+// Theme consumers include almost every text node. Observe only the primitive
+// selection so a diary update does not invalidate the entire screen.
+function themeSnapshot() {
+  return state.themeId;
+}
+
+export function useStoredThemeId() {
+  return useSyncExternalStore(subscribe, themeSnapshot, themeSnapshot);
+}

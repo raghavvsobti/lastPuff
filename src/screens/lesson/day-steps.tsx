@@ -24,7 +24,7 @@ import { getState, setState, useApp } from '@/store';
 import { money, programState } from '@/store/derived';
 import { currentRegion } from '@/config/countries';
 import { haptics } from '@/lib/haptics';
-import { radius, shadows, spacing, useColors } from '@/theme';
+import { shadows, spacing, useColors, useTypography } from '@/theme';
 
 import { QuestionCount } from './day0-steps';
 import { TaskCard } from './task-step';
@@ -422,6 +422,7 @@ export function Goal({ onNext }: StepProps) {
 
 /** 5.2 Ways to say no: swipe cards, pick one, say it three times. */
 export function SayNo({ onNext }: StepProps) {
+  const { radius } = useTypography();
   const s = days.day5.sayNo;
   const c = useColors();
   const { width } = useWindowDimensions();

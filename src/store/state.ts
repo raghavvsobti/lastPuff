@@ -47,6 +47,7 @@ export type MedicinesAnswer = 'will_ask' | 'using' | 'not_now';
 export type TaskStatus = 'yes' | 'partly' | 'not_yet' | 'skipped';
 
 export interface AppState {
+  themeId?: import('@/theme/colors').ThemeId;
   version: 1;
   /** Age check passed and data consent given (0.0a, 0.0b). DOB itself is never stored. */
   consentAt?: number;

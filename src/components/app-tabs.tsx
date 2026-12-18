@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { app } from '@/content';
-import { fonts, useColors } from '@/theme';
+import { useColors, useTypography } from '@/theme';
 
 /**
  * Material's bottom navigation draws labels at 12sp, and with five tabs on a 360dp screen
@@ -14,6 +14,7 @@ const ANDROID_LABEL_SIZE = Platform.OS === 'android' ? 10 : undefined;
 
 /** The platform's real tab bar (UITabBar / Material bottom navigation). */
 export function AppTabs() {
+  const { fonts } = useTypography();
   const c = useColors();
   return (
     <NativeTabs

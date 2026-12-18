@@ -23,6 +23,7 @@ export const devActions = {
     replaceState({
       ...fresh,
       consentAt: s.consentAt,
+      themeId: s.themeId,
       products: s.products,
       smoking: s.smoking,
       medicines: s.medicines,

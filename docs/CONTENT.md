@@ -81,6 +81,8 @@ Craving scripts are parsed into segments with their pauses (`(pause)` = 2 s, `(p
 
 All of them are in `src/content/app-strings.ts` or marked `NOT IN APPROVED COPY` in code:
 
+- The theme picker labels and six design names live in `pending.theme` for interface copy review. They are shared by the age screen and Profile.
+
 | Where | Text |
 |---|---|
 | Screen-reader labels | "Back", "Close", "Play script", "SOS: help with a craving now", signature area label, "Day [N] done / locked / today", "Locked", "[N] of 5 stars" |

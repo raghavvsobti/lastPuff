@@ -8,7 +8,7 @@ import { shadows, spacing, useColors } from '@/theme';
 import { Icon } from './icon';
 import { Txt } from './text';
 
-/** The red SOS button, bottom right on Home. Opens the craving script, then 4-7-8 breathing. */
+/** The red SOS button, pinned to the Home header. Opens the craving script, then 4-7-8 breathing. */
 export function SosButton() {
   const c = useColors();
   return (
@@ -17,10 +17,7 @@ export function SosButton() {
       accessibilityRole="button"
       accessibilityLabel={pending.a11y.sosButton}
       style={({ pressed }) => ({
-        position: 'absolute',
-        right: spacing.md,
-        bottom: spacing.md,
-        minHeight: 56,
+        minHeight: 48,
         paddingVertical: spacing.xs,
         paddingLeft: spacing.md,
         paddingRight: spacing.md + 4,

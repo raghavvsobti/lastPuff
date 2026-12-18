@@ -18,9 +18,10 @@ import { goalState } from '@/logic/money';
 import { isVapeOnly } from '@/logic/smoking';
 import { useApp } from '@/store';
 import { derive } from '@/store/derived';
-import { radius, shadows, spacing, useColors } from '@/theme';
+import { shadows, spacing, useColors, useTypography } from '@/theme';
 
 export default function ProgressTab() {
+  const { radius } = useTypography();
   const c = useColors();
   const now = useNow();
   const { width, fontScale } = useWindowDimensions();

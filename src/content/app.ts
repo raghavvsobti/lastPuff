@@ -4,6 +4,8 @@
  */
 import { section, table } from './source';
 
+export const brandName = 'LastPuff';
+
 export const tabs = {
   home: 'Home',
   progress: 'Progress',
