@@ -93,3 +93,31 @@ describe('WhatsApp join request (no invite link yet)', () => {
     expect(getState().communityRequest).toBeUndefined();
   });
 });
+
+describe('milestone screens', () => {
+  it('never print a source tag like [NHS] in the text', async () => {
+    const { after } = jest.requireActual('@/content') as typeof import('@/content');
+    const { SOURCE_TAG } = jest.requireActual('@/logic/copy') as typeof import('@/logic/copy');
+    const router = jest.requireMock('expo-router') as Record<string, unknown>;
+    const Milestone = (jest.requireActual('@/app/milestone') as { default: () => React.JSX.Element }).default;
+    for (const m of after.milestones) {
+      router.useLocalSearchParams = () => ({ day: String(m.day) });
+      router.Redirect = function Redirect() {
+        return null;
+      };
+      const view = await render(<Milestone />);
+      // Only the words on screen: the text children of the rendered tree.
+      const words: string[] = [];
+      const walk = (n: unknown): void => {
+        if (typeof n === 'string') words.push(n);
+        else if (Array.isArray(n)) n.forEach(walk);
+        else if (n && typeof n === 'object' && 'children' in n) walk((n as { children: unknown }).children);
+      };
+      walk(view.toJSON());
+      const text = words.join(' ');
+      expect(text.length).toBeGreaterThan(20);
+      expect({ day: m.day, tag: text.match(new RegExp(SOURCE_TAG.source))?.[0] ?? null }).toEqual({ day: m.day, tag: null });
+      await view.unmount();
+    }
+  });
+});

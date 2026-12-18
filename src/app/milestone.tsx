@@ -5,10 +5,12 @@ import { View } from 'react-native';
 import { BadgeArt } from '@/components/badge-art';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { SourceLinks } from '@/components/copy-text';
 import { Screen, TopBar } from '@/components/screen';
 import { ShareCard } from '@/components/share-card';
 import { Title, Txt } from '@/components/text';
 import { after } from '@/content';
+import { sourcesOf, stripSources } from '@/logic/copy';
 import { actions } from '@/store/actions';
 import { spacing, useColors, useTypography } from '@/theme';
 
@@ -60,8 +62,9 @@ export default function Milestone() {
         </Txt>
         <Title style={{ textAlign: 'center' }}>{m.title}</Title>
         <Txt variant="bodyLarge" style={{ textAlign: 'center' }}>
-          {m.message}
+          {stripSources(m.message)}
         </Txt>
+        <SourceLinks tags={sourcesOf(m.message)} />
       </View>
       {m.day === 30 ? (
         <Card tone="win" style={{ gap: spacing.sm }}>
