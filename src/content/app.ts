@@ -164,6 +164,7 @@ export const profile = {
     unwell: { label: 'I feel unwell', line: 'Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here.', action: 'Open' },
     sister: { label: 'Also quitting alcohol?', line: 'Try LastSip, our sister app.', action: 'Open' },
     privacy: { label: 'Privacy policy', line: 'Read how we keep your data safe.', action: 'Open' },
+    account: { label: 'Account', action: 'Sign out' },
     delete: { label: 'Delete my data', line: 'Removes everything you told us.', action: 'Open' },
   },
   deleteConfirm: {
@@ -171,7 +172,15 @@ export const profile = {
     body: 'This removes your answers, reasons, recordings and progress. There is no way to undo this.',
     confirm: 'Delete everything',
     cancel: 'Keep my data',
+    bodyAccount: 'This removes your answers, reasons, recordings, progress and your account. There is no way to undo this.',
     done: 'Done. Your data is deleted.',
+    failed: "We couldn't delete your data. Check your internet and try again.",
+  },
+  signOutConfirm: {
+    title: 'Sign out?',
+    body: 'Your data stays saved in your account. Sign in again to get it back.',
+    confirm: 'Sign out',
+    cancel: 'Stay signed in',
   },
   footer: 'LastPuff does not replace a doctor.',
 } as const;

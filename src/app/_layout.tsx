@@ -6,10 +6,15 @@ import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { authEnabled } from '@/config/env';
 import { pending } from '@/content/app-strings';
+import { startAuth, useAuth } from '@/services/auth';
 import { NotificationBridge } from '@/services/notification-bridge';
 import { retryStorage, useApp, useStorageFailure } from '@/store';
 import { isDarkTheme, spacing, themeFonts, useColors, useThemeId } from '@/theme';
+
+// Reads the remembered Google sign-in (no-op when the build has no Supabase settings).
+startAuth();
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Never leave the user on the splash screen: hide it after 5 s whatever happens.
@@ -33,15 +38,19 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 export default function RootLayout() {
   const scheme = isDarkTheme(useThemeId()) ? 'dark' : 'light';
   const consented = useApp((s) => s.consentAt !== undefined);
+  const auth = useAuth();
+  // Builds with sign-in need a session after consent. auth.ready is true at once when sign-in is off.
+  const needsSignIn = auth.ready && auth.session === null && authEnabled;
+  const inApp = consented && !needsSignIn;
   const failure = useStorageFailure();
   const [loaded, error] = useFonts(themeFonts);
   const p = useColors();
 
   useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync().catch(() => undefined);
-  }, [loaded, error]);
+    if ((loaded || error) && auth.ready) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [loaded, error, auth.ready]);
 
-  if (!loaded && !error) return null;
+  if ((!loaded && !error) || !auth.ready) return null;
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
 
@@ -66,7 +75,10 @@ export default function RootLayout() {
           <Stack.Screen name="age" />
           <Stack.Screen name="consent" />
         </Stack.Protected>
-        <Stack.Protected guard={consented}>
+        <Stack.Protected guard={consented && needsSignIn}>
+          <Stack.Screen name="sign-in" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={inApp}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="badges" />
           <Stack.Screen name="breathing" />
@@ -107,7 +119,7 @@ export default function RootLayout() {
       {failure === 'save' ? (
         <View style={{ backgroundColor: p.background, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}>{retry}</View>
       ) : null}
-      {consented ? <NotificationBridge /> : null}
+      {inApp ? <NotificationBridge /> : null}
     </ThemeProvider>
   );
 }

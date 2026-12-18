@@ -53,7 +53,7 @@ Screen type: Read card with tick box
 
 You'll tell us about your smoking, your vaping and your health. We treat this as health data.
 
-- We keep it safe and never sell it.
+- We save it to your account, keep it safe and never sell it.
 - Only you see your answers.
 - Your coach sees your chats with them, and nothing else.
 - Delete everything at any time, in Profile.
@@ -63,6 +63,24 @@ You'll tell us about your smoking, your vaping and your health. We treat this as
 **Tick box:** I agree to LastPuff using my answers to give me help.
 
 **Button:** I agree
+
+## 0.0c Save your progress
+
+Screen type: Sign-in card (after 0.0b, before 0.1)
+
+**Title:** Save your progress
+
+**Body:** Sign in with Google. Your progress stays safe if you lose your phone or get a new one.
+
+**Button:** Continue with Google
+
+**While signing in:** Signing you in…
+
+**Error:** We couldn't sign you in. Check your internet and try again.
+
+**Small print:** We use your Google account only to sign you in and save your data. We never post anything.
+
+Dev note: sign-in is required. The app remembers it, so this screen shows once per phone. On a new phone, the saved progress comes back after sign-in. The recorded voice stays on the phone where it was made.
 
 ## 0.1 Welcome
 
@@ -1744,6 +1762,7 @@ Dev note: "Message [support name]" shows only if ticked on 7.7b. Hide any button
 | I feel unwell | Chest pain, trouble breathing, or thoughts of hurting yourself? Tap here. | Open |
 | Also quitting alcohol? | Try LastSip, our sister app. | Open |
 | Privacy policy | Read how we keep your data safe. | Open |
+| Account | [email] | Sign out |
 | Delete my data | Removes everything you told us. | Open |
 
 Dev note: "Quit medicines" opens screen 6.3b. "Also quitting alcohol?" opens LastSip if installed, else its store page.
@@ -1753,7 +1772,15 @@ Dev note: "Quit medicines" opens screen 6.3b. "Also quitting alcohol?" opens Las
 - **Title:** Delete everything?
 - **Body:** This removes your answers, reasons, recordings and progress. There is no way to undo this.
 - **Buttons:** Delete everything / Keep my data
+- **Body (signed in):** This removes your answers, reasons, recordings, progress and your account. There is no way to undo this.
 - **After deleting:** "Done. Your data is deleted."
+- **If it fails:** "We couldn't delete your data. Check your internet and try again."
+
+**Sign out confirm:**
+
+- **Title:** Sign out?
+- **Body:** Your data stays saved in your account. Sign in again to get it back.
+- **Buttons:** Sign out / Stay signed in
 
 **Footer:** LastPuff does not replace a doctor.
 

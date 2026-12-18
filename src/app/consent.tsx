@@ -11,6 +11,7 @@ import { Screen, TopBar } from '@/components/screen';
 import { Title, Txt } from '@/components/text';
 import { env } from '@/config/env';
 import { day0 } from '@/content';
+import { needsSignIn } from '@/services/auth';
 import { actions } from '@/store/actions';
 import { hasPassedAgeCheck, resetAgeCheck } from '@/store/age-gate';
 import { spacing, useColors } from '@/theme';
@@ -46,7 +47,7 @@ export default function Consent() {
           disabled={!agreed}
           onPress={() => {
             actions.consent();
-            router.replace('/');
+            router.replace(needsSignIn() ? '/sign-in' : '/');
           }}
         />
       }

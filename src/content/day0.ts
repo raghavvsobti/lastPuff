@@ -17,7 +17,7 @@ export const dataConsent = {
   title: 'Your data stays private',
   intro: "You'll tell us about your smoking, your vaping and your health. We treat this as health data.",
   bullets: [
-    'We keep it safe and never sell it.',
+    'We save it to your account, keep it safe and never sell it.',
     'Only you see your answers.',
     'Your coach sees your chats with them, and nothing else.',
     'Delete everything at any time, in Profile.',
@@ -25,6 +25,16 @@ export const dataConsent = {
   link: 'Read our privacy policy',
   tick: 'I agree to LastPuff using my answers to give me help.',
   button: 'I agree',
+} as const;
+
+/** 0.0c Save your progress (Google sign-in). */
+export const signIn = {
+  title: 'Save your progress',
+  body: 'Sign in with Google. Your progress stays safe if you lose your phone or get a new one.',
+  button: 'Continue with Google',
+  busy: 'Signing you in…',
+  error: "We couldn't sign you in. Check your internet and try again.",
+  smallPrint: 'We use your Google account only to sign you in and save your data. We never post anything.',
 } as const;
 
 export const welcome = {

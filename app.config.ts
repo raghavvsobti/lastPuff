@@ -9,6 +9,15 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID?.trim() || undefined;
 const UPDATES_ENABLED = Boolean(EAS_PROJECT_ID);
 
+/**
+ * Google sign-in on iPhone needs the iOS client ID reversed as a URL scheme.
+ * Android needs no plugin. Without an iOS client ID the plugin stays off.
+ */
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined;
+const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID
+  ? `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID.replace(/\.apps\.googleusercontent\.com$/, '')}`
+  : undefined;
+
 const BRAND = {
   slate: '#3D5A80',
   sand: '#F5F5F1',
@@ -95,6 +104,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-community/datetimepicker',
     './plugins/with-android-release',
     './plugins/with-gwp-asan-off',
+    ...(GOOGLE_IOS_URL_SCHEME
+      ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }] as [string, object]]
+      : []),
   ],
   experiments: {
     typedRoutes: true,

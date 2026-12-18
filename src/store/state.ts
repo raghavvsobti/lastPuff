@@ -52,6 +52,8 @@ export interface AppState {
   version: 1;
   /** Age check passed and data consent given (0.0a, 0.0b). DOB itself is never stored. */
   consentAt?: number;
+  /** When the user last changed anything (ms). Used to pick the newer copy when syncing. */
+  changedAt?: number;
   /** 0.1b What do you use? Product ids from logic/smoking.ts. */
   products?: string[];
   /** 0.1c Before you vaped (vape-only users). */

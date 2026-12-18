@@ -104,7 +104,7 @@ export function getState(): AppState {
 export function setState(update: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
   if (failure === 'load' || failure === 'clear') return;
   const patch = typeof update === 'function' ? update(state) : update;
-  replaceState({ ...state, ...patch });
+  replaceState({ ...state, ...patch, changedAt: Date.now() });
 }
 
 /** Replaces the whole state (developer tools). */
@@ -156,7 +156,8 @@ export function useStorageFailure() {
   return useSyncExternalStore(subscribe, () => failure);
 }
 
-function subscribe(listener: () => void) {
+/** Calls `listener` after every change (cloud sync). Returns the unsubscribe function. */
+export function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }

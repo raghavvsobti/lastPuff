@@ -87,3 +87,20 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 // Keep layout measurable in Jest. GPU rendering needs a device check.
 jest.mock('@shopify/react-native-skia', () => ({ Canvas: () => null, vec: (x: number, y: number) => ({ x, y }) }));
+
+// Google sign-in (native module). Tests run without Supabase settings, so sign-in is off.
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signIn: jest.fn(async () => ({ type: 'cancelled', data: null })),
+    signOut: jest.fn(async () => null),
+  },
+  statusCodes: { SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED', IN_PROGRESS: 'IN_PROGRESS' },
+  isErrorWithCode: (e: unknown) => typeof e === 'object' && e !== null && 'code' in e,
+  isCancelledResponse: (r: { type: string }) => r.type === 'cancelled',
+  isSuccessResponse: (r: { type: string }) => r.type === 'success',
+}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

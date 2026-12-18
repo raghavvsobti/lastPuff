@@ -40,7 +40,7 @@ People who asked before the links existed have their request on their phone only
 1. **Build one endpoint**, for example a Cloudflare Worker or a Supabase function: `POST /community-requests`. It takes the record above, checks the number again, stores it by `id`, and answers 200. It keeps no IP address and no device ID.
 2. **Ask a second time in the app.** When the endpoint exists, the app shows the saved request with "Send my request to the LastPuff team". Only a tap sends it. Then `status` becomes `sent`. This keeps the promise on the saved screen: "the app asks you once more".
 3. **CRM view.** A table with name, number, group type, date and a "Added to group" tick. The moderator adds the person by number, ticks it, and the record leaves the queue.
-4. **Change the privacy text first.** The consent screen says data stays on the phone. Before Phase 2 ships, add a line to the privacy policy and the consent screen: what is sent, who sees it, how long it is kept, how to ask for deletion. A lawyer should check it against the UAE data protection law (PDPL, Federal Decree-Law 45 of 2021).
+4. **Change the privacy text first.** The consent screen says data is saved to the user account (docs/AUTH.md). Before Phase 2 ships, add a line to the privacy policy and the consent screen: what is sent, who sees it, how long it is kept, how to ask for deletion. A lawyer should check it against the UAE data protection law (PDPL, Federal Decree-Law 45 of 2021).
 5. **Keep for 90 days**, then delete numbers that were never added. Delete on request within 7 days.
 
 ## Safety rules for every group

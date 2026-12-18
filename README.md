@@ -2,7 +2,7 @@
 
 A 7-day quit-smoking and quit-vaping app for iOS and Android, the sister app of LastSip (quit alcohol). Built with Expo SDK 58, React Native 0.88, TypeScript (strict) and Expo Router.
 
-v1 is offline-first. There is no backend: everything the user tells the app stays on the phone (SQLite key-value store), and there are no analytics SDKs. The eight lesson videos play offline. Streaming from a configured host and opening external links are optional.
+v1 is offline-first: the app works without internet and saves everything on the phone (SQLite key-value store). Builds with Supabase settings ask for Google sign-in after consent and keep a copy per user in Supabase, so progress follows the user to a new Android phone or iPhone (docs/AUTH.md). There are no analytics SDKs. The eight lesson videos play offline. Streaming from a configured host and opening external links are optional.
 
 ## What is in the app
 
@@ -72,6 +72,7 @@ All are optional and public (they end up in the JS bundle, so never put secrets 
 | `EXPO_PUBLIC_PRIVACY_URL` | Privacy policy page. |
 | `EXPO_PUBLIC_DEFAULT_EMERGENCY_NUMBER` | Emergency number for countries not in `src/config/countries.ts` (default `998`). |
 | `EXPO_PUBLIC_DEV_TOOLS` | `true` turns on developer shortcuts: tap a locked day 5 times within 3 seconds to open it (skips the 12-hour wait and, for testing only, the Day 7 doctor lock), and tap the version label at the bottom of Profile 5 times for the developer panel (jump to a day, pass the wait, reset progress, clear onboarding, fake days free). On in the CI test APK and the `development`/`preview` EAS profiles, **off** in `production`. Must be off for store builds. |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google sign-in and sync. All empty: no sign-in. Setup in [docs/AUTH.md](docs/AUTH.md). |
 | `EAS_PROJECT_ID` | Not public. Set it only when you turn on EAS Update ([docs/OTA.md](docs/OTA.md)). Updates stay off while it is empty. |
 | `IOS_BUNDLE_ID`, `ANDROID_PACKAGE` | Override the app identifiers (default `app.lastpuff.mobile`). |
 
@@ -111,6 +112,8 @@ docs/                    RELEASE, OTA, VIDEOS, CONTENT
 Choose Harbour, Sienna, Nocturne, Pulse, Bloom or Grove using **Theme** on the age screen or in Profile. Until a theme is selected, the app uses Harbour in light mode and Nocturne in dark mode. Before consent, changes stay in memory. After consent they are saved on the device. Each app maintains its own preference.
 
 The [theme guide](docs/THEMES.md) covers shared components, artwork, typography and testing. The [artwork credits](assets/themes/CREDITS.md) and [font licenses](assets/fonts/README.md) accompany the offline assets.
+
+The [sign-in and sync guide](docs/AUTH.md) covers Supabase, Google clients and the SHA-1 keys.
 
 The [community plan](docs/COMMUNITY.md) covers the WhatsApp groups, the saved join requests and the CRM step.
 

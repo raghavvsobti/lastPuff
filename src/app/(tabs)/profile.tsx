@@ -21,6 +21,7 @@ import { useNow } from '@/hooks/use-now';
 import { haptics } from '@/lib/haptics';
 import { fill } from '@/logic/copy';
 import { cancelAll } from '@/services/notifications';
+import { deleteAccount, signOut, useAuth } from '@/services/auth';
 import { deleteRecording } from '@/services/recording';
 import { resetState, setState, useApp } from '@/store';
 import { derive } from '@/store/derived';
@@ -58,6 +59,7 @@ export default function ProfileTab() {
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState(s.firstName ?? '');
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const auth = useAuth();
   const versionTap = useDevTap(() => router.push('/dev'));
   const voices: { id: Voice; label: string }[] = [
     { id: 'female', label: R.voice.female },
@@ -67,15 +69,33 @@ export default function ProfileTab() {
   const setReminder = (key: keyof typeof s.settings.reminders, v: boolean) =>
     setState((x) => ({ settings: { ...x.settings, reminders: { ...x.settings.reminders, [key]: v } } }));
 
+  const signedIn = auth.session !== null;
   const confirmDelete = () =>
-    Alert.alert(P.deleteConfirm.title, P.deleteConfirm.body, [
+    Alert.alert(P.deleteConfirm.title, signedIn ? P.deleteConfirm.bodyAccount : P.deleteConfirm.body, [
       { text: P.deleteConfirm.cancel, style: 'cancel' },
       {
         text: P.deleteConfirm.confirm,
         style: 'destructive',
         onPress: () => {
           void cancelAll();
-          resetState(() => Alert.alert(P.deleteConfirm.done), deleteRecording);
+          if (!signedIn) {
+            resetState(() => Alert.alert(P.deleteConfirm.done), deleteRecording);
+            return;
+          }
+          // Signed in: delete the account and its saved copy first, then this phone.
+          void deleteAccount().then((ok) => Alert.alert(ok ? P.deleteConfirm.done : P.deleteConfirm.failed));
+        },
+      },
+    ]);
+
+  const confirmSignOut = () =>
+    Alert.alert(P.signOutConfirm.title, P.signOutConfirm.body, [
+      { text: P.signOutConfirm.cancel, style: 'cancel' },
+      {
+        text: P.signOutConfirm.confirm,
+        onPress: () => {
+          void cancelAll();
+          void signOut();
         },
       },
     ]);
@@ -124,6 +144,9 @@ export default function ProfileTab() {
       <Group>
         <Row icon="droplet" label={R.sister.label} line={R.sister.line} action={R.sister.action} onPress={() => void openSisterApp()} />
         <Row icon="lock" label={R.privacy.label} line={R.privacy.line} action={env.privacyUrl ? R.privacy.action : undefined} onPress={env.privacyUrl ? () => void WebBrowser.openBrowserAsync(env.privacyUrl).catch(() => undefined) : undefined} />
+        {signedIn ? (
+          <Row icon="user" label={R.account.label} line={auth.session?.user.email ?? ''} action={R.account.action} onPress={confirmSignOut} />
+        ) : null}
         <Row label={R.delete.label} line={R.delete.line} action={R.delete.action} danger onPress={confirmDelete} />
       </Group>
 
