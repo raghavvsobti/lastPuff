@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, useColors } from '@/theme';
 
 import { Icon } from './icon';
+import { KeyboardAvoider, useScrollToFocusedField } from './keyboard';
 import { Txt } from './text';
 
 /**
@@ -29,6 +30,9 @@ export function Screen({
   background?: string;
   stepLayout?: boolean;
 }) {
+  // Hooks first: the stepLayout branch below returns early.
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToFocusedField(scrollRef);
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
@@ -51,10 +55,10 @@ export function Screen({
     contentStyle,
   ];
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: background ?? c.background }}>
+    <KeyboardAvoider style={{ flex: 1, backgroundColor: background ?? c.background }}>
       {topBar ? <View style={[column, { paddingTop: insets.top }]}>{topBar}</View> : null}
       {scroll ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={body} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
           {children}
           {inline && footer ? <View style={{ gap: spacing.sm }}>{footer}</View> : null}
         </ScrollView>
@@ -66,7 +70,7 @@ export function Screen({
           {footer}
         </View>
       ) : null}
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }
 

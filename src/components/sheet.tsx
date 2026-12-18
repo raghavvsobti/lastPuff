@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pending } from '@/content/app-strings';
 import { shadows, spacing, useColors, useTypography } from '@/theme';
 
+import { KeyboardAvoider, useScrollToFocusedField } from './keyboard';
 import { Txt } from './text';
 
 /**
@@ -15,11 +16,14 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
   const { radius } = useTypography();
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToFocusedField(scrollRef);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <KeyboardAvoider style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={pending.a11y.close} style={{ position: 'absolute', inset: 0, backgroundColor: c.overlay }} />
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0, maxHeight: '90%', backgroundColor: c.background, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl }}
           accessibilityViewIsModal
@@ -40,7 +44,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
           </Txt>
           {children}
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

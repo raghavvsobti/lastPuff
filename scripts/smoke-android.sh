@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Emulator smoke test. Installs the APK (built with EXPO_PUBLIC_SMOKE_SEED=1, so it
-# starts as a user who finished Day 0), opens it, then opens every screen by deep
+# starts as a user who finished Day 7), opens it, then opens every screen by deep
 # link. Fails on a crash, on the "Something went wrong" screen, or on a JS error.
 # Saves a screenshot per screen and the logcat to smoke/.
 set -u
@@ -42,6 +42,28 @@ for r in $ROUTES; do
   # Leave modals and lessons so the next link starts clean.
   adb shell input keyevent KEYCODE_BACK; sleep 1
 done
+
+# Keyboard: tap the last text field on a form, then check it sits above the keyboard.
+# Screenshots go to smoke/screens/kb_*.png.
+kb() {
+  local route="$1" name file bounds x1 y1 x2 y2 imetop fy
+  name="kb_$(echo "$route" | tr '/' '_')"
+  adb shell am start -W -a android.intent.action.VIEW -d "lastpuff://$route" $PKG >/dev/null 2>&1; sleep 5
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1
+  bounds=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*>' smoke/ui.xml | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ')
+  if [ -z "$bounds" ]; then echo "::warning::$name: no text field found"; return; fi
+  read -r x1 y1 x2 y2 <<< "$bounds"
+  adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )); sleep 3
+  file="smoke/screens/$name.png"; adb exec-out screencap -p > "$file"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1
+  fy=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*focused="true"[^>]*>' smoke/ui.xml | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | sed -n '4p')
+  imetop=$(adb shell dumpsys window InputMethod | grep -o 'mFrame=\[[0-9]*,[0-9]*\]' | head -1 | grep -o '[0-9]*\]$' | tr -d ']')
+  if [ -z "$fy" ]; then echo "::warning::$name: no focused field after tap"
+  elif [ -n "$imetop" ] && [ "$fy" -gt "$imetop" ]; then echo "::error::$name: focused field bottom $fy is under the keyboard top $imetop"; fail=1
+  else echo "ok  $name (field bottom $fy, keyboard top ${imetop:-unknown})"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+}
+for r in groups/join contact numbers coach; do kb "$r"; done
 
 # Random taps, swipes and typing inside the app (fixed seeds, so a failure can be replayed).
 for seed in 11 22 33; do

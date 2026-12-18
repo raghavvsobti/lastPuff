@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Art, type art } from '@/illustrations';
 import { EASE_OUT, spacing, useColors } from '@/theme';
+
+import { KeyboardAvoider, useScrollToFocusedField } from './keyboard';
 
 const enter = FadeInRight.duration(280).easing(Easing.bezier(...EASE_OUT));
 
@@ -30,12 +32,16 @@ export function StepLayout({
   const { width, height, fontScale } = useWindowDimensions();
   const inline = fontScale > 1.3 || height < 620;
   const gutter = width < 370 ? spacing.md : spacing.lg;
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useScrollToFocusedField(scrollRef);
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, width: '100%', alignSelf: 'center', maxWidth: 640 }}>
+    <KeyboardAvoider style={{ flex: 1, width: '100%', alignSelf: 'center', maxWidth: 640 }}>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? spacing.lg : insets.bottom + spacing.lg }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
       >
         {illustration ? (
@@ -63,6 +69,6 @@ export function StepLayout({
           {footer}
         </View>
       ) : null}
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { KeyboardAvoider } from '@/components/keyboard';
 import { Field } from '@/components/controls';
 import { Icon } from '@/components/icon';
 import { TopBar } from '@/components/screen';
@@ -28,7 +29,7 @@ export default function CoachChat() {
   const now = useNow(60_000);
   const all = [...dueCoachMessages(now), ...messages].sort((a, b) => b.at - a.at);
   return (
-    <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.background }}>
+    <KeyboardAvoider style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ paddingTop: insets.top }}>
         <TopBar label={fill(C.header, { 'coach name': env.coachName })} right={
             <Pressable
@@ -94,6 +95,6 @@ export default function CoachChat() {
       <View style={{ paddingHorizontal: spacing.md, paddingBottom: insets.bottom }}>
         <Button title={support.coach.rate.title} variant="ghost" onPress={() => router.push('/coach/rate')} />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }
