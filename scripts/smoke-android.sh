@@ -48,7 +48,7 @@ done
 kb() {
   local route="$1" name file bounds x1 y1 x2 y2 fy imetop shown h tries
   name="kb_$(echo "$route" | tr '/' '_')"
-  h=$(adb shell wm size | grep -o '[0-9]*$' | tr -d '\r')
+  h=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*$' | tail -1); h=${h:-2400}
   adb shell am start -W -a android.intent.action.VIEW -d "lastpuff://$route" $PKG >/dev/null 2>&1; sleep 5
   # Scroll until a text field sits in the top 60% of the screen, clear of any footer.
   bounds=""
