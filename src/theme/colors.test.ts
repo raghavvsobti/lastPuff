@@ -16,8 +16,30 @@ function contrast(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+// Hue in degrees and saturation (0 to 1) of an opaque sRGB token.
+function hueSat(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let hue = 0;
+  if (d) hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { hue: (hue * 60 + 360) % 360, sat };
+}
+
 describe.each(Object.keys(themes) as ThemeId[])('%s colors', (id) => {
   const c: Colors = themes[id];
+
+  it('keeps red for SOS only: buttons and hero cards are never red', () => {
+    const sos = hueSat(c.sos).hue;
+    for (const token of ['primary', 'primaryPressed', 'hero'] as const) {
+      const { hue, sat } = hueSat(c[token]);
+      const gap = Math.min(Math.abs(hue - sos), 360 - Math.abs(hue - sos));
+      if (sat > 0.3) expect({ token, gap: gap >= 45 }).toEqual({ token, gap: true });
+    }
+  });
 
   it('uses the right system bar icon contrast', () => {
     expect(contrast(c.background, isDarkTheme(id) ? '#FFFFFF' : '#000000')).toBeGreaterThanOrEqual(4.5);
