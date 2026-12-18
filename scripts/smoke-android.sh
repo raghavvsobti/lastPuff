@@ -46,29 +46,21 @@ done
 # Keyboard: tap the last text field on a form, then check it sits above the keyboard.
 # Screenshots go to smoke/screens/kb_*.png.
 kb() {
-  local route="$1" name file bounds x1 y1 x2 y2 fy imetop shown h tries
+  local route="$1" name file bounds x1 y1 x2 y2 imetop fy
   name="kb_$(echo "$route" | tr '/' '_')"
-  h=$(adb shell wm size | tr -d '\r' | grep -o '[0-9][0-9]*$' | tail -1); h=${h:-2400}
   adb shell am start -W -a android.intent.action.VIEW -d "lastpuff://$route" $PKG >/dev/null 2>&1; sleep 5
-  # Scroll until a text field sits in the top 60% of the screen, clear of any footer.
-  bounds=""
-  for tries in 1 2 3 4 5 6 7 8; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1
-    bounds=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*>' smoke/ui.xml | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | paste -d' ' - - - - | awk -v lim=$((h * 6 / 10)) '$4 < lim && $2 > 150' | tail -1)
-    [ -n "$bounds" ] && break
-    adb shell input swipe 540 $((h * 7 / 10)) 540 $((h * 4 / 10)) 400; sleep 1
-  done
-  if [ -z "$bounds" ]; then echo "::warning::$name: no text field reached"; return; fi
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1
+  bounds=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*>' smoke/ui.xml | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ')
+  if [ -z "$bounds" ]; then echo "::warning::$name: no text field found"; return; fi
   read -r x1 y1 x2 y2 <<< "$bounds"
   adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )); sleep 3
   file="smoke/screens/$name.png"; adb exec-out screencap -p > "$file"
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml >/dev/null 2>&1
   fy=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*focused="true"[^>]*>' smoke/ui.xml | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | sed -n '4p')
-  shown=$(adb shell dumpsys input_method | grep -o 'mInputShown=[a-z]*' | head -1)
-  imetop=$(adb shell dumpsys window windows | grep -A30 'Window{[^}]*InputMethod}' | grep -o 'mFrame=\[[0-9]*,[0-9]*\]\|frame=\[[0-9]*,[0-9]*\]' | head -1 | grep -o ',[0-9]*\]' | tr -d ',]')
-  if [ -z "$fy" ]; then echo "::warning::$name: no focused field after tap ($shown)"
-  elif [ -n "$imetop" ] && [ "$imetop" -gt 0 ] && [ "$fy" -gt "$imetop" ]; then echo "::error::$name: focused field bottom $fy is under the keyboard top $imetop"; fail=1
-  else echo "ok  $name (field bottom $fy, keyboard top ${imetop:-unknown}, screen $h, $shown)"; fi
+  imetop=$(adb shell dumpsys window InputMethod | grep -o 'mFrame=\[[0-9]*,[0-9]*\]' | head -1 | grep -o '[0-9]*\]$' | tr -d ']')
+  if [ -z "$fy" ]; then echo "::warning::$name: no focused field after tap"
+  elif [ -n "$imetop" ] && [ "$fy" -gt "$imetop" ]; then echo "::error::$name: focused field bottom $fy is under the keyboard top $imetop"; fail=1
+  else echo "ok  $name (field bottom $fy, keyboard top ${imetop:-unknown})"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
 }
 for r in groups/join contact numbers coach; do kb "$r"; done
