@@ -190,6 +190,9 @@ describe('copy helpers', () => {
   it('strips and lists source tags', () => {
     const t = 'It causes cancer [WHO 2023]. It raises blood pressure [NHS].';
     expect(stripSources(t)).toBe('It causes cancer. It raises blood pressure.');
+    expect(stripSources('A [NICE NG209]. B [Parrott 1999] C [Taylor et al. 2014 BMJ]')).toBe('A. B C');
+    expect(stripSources('[day X], [Day 7 date], [N] days, [Clinic or Helpline]')).toBe('[day X], [Day 7 date], [N] days, [Clinic or Helpline]');
+    expect(sourcesOf('x [NHS] y [US Surgeon General 2006]')).toEqual(['NHS', 'US Surgeon General 2006']);
     expect(sourcesOf(t)).toEqual(['WHO 2023', 'NHS']);
   });
   it('strips pause markers', () => {

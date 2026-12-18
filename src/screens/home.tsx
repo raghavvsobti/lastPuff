@@ -16,12 +16,14 @@ import { SosButton } from '@/components/sos-button';
 import { Txt } from '@/components/text';
 import { useToast } from '@/components/toast';
 import { env } from '@/config/env';
+import { currentRegion } from '@/config/countries';
 import { after, app, support } from '@/content';
 import { dev, pending } from '@/content/app-strings';
 import { useDevTap, useDevTapKeyed } from '@/hooks/use-dev-tap';
 import { useNow } from '@/hooks/use-now';
 import { Art, DAY_ART } from '@/illustrations';
 import { fill, reasonsStrip } from '@/logic/copy';
+import { isVapeOnly } from '@/logic/smoking';
 import { dayStatus, timeUntil, type ProgramDay, type ProgramState } from '@/logic/program';
 import { DAY, localDateKey, parseClock } from '@/logic/time';
 import { comingLabel, pendingMilestones } from '@/logic/timeline';
@@ -217,7 +219,7 @@ function AfterHome({ now }: { now: number }) {
         <View style={{ flexDirection: stackStats ? 'column' : 'row', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingBottom: spacing.sm }}>
           {[
             { v: fill(P.money.value, { 'money saved': d.savedText }), l: P.money.label },
-            { v: fill(P.uses.value, { 'cigarettes not smoked': d.usesNotTaken }), l: P.uses.label },
+            { v: fill(P.uses.value, { 'cigarettes not smoked': d.usesNotTaken }), l: isVapeOnly(s.products ?? []) ? P.uses.labelVapeOnly : P.uses.label },
           ].map((x) => (
             <View key={x.l} style={{ flex: stackStats ? undefined : 1, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(34,54,79,0.88)' }}>
               <Txt variant="bodyStrong" style={{ color: '#FFFCF7', fontSize: 18, fontVariant: ['tabular-nums'] }} numberOfLines={1} adjustsFontSizeToFit>
@@ -293,7 +295,7 @@ function AfterHome({ now }: { now: number }) {
         </Pressable>
       </Card>
       <Txt variant="caption" tone="muted" style={{ paddingHorizontal: spacing.xs }}>
-        {support.coach.card.smallPrint}
+        {fill(support.coach.card.smallPrint, { 'local emergency number': currentRegion().emergency })}
       </Txt>
     </>
   );

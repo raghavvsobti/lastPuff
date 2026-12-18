@@ -12,7 +12,11 @@ export function fill(template: string, vars: Vars): string {
 }
 
 /** Source tags in the copy, e.g. "[NHS]" or "[WHO 2023]". They become source links, never spoken or shown inline. */
-export const SOURCE_TAG = /\s?\[(WHO(?: AUDIT| \d{4})?|NHS|NIAAA|NIH|CDC|IARC(?: \d{4})?)\]/g;
+/**
+ * A source tag starts with a capital letter, e.g. "[NHS]", "[NICE NG209]", "[Parrott 1999]".
+ * Placeholders start lower case, except the few listed in the lookahead.
+ */
+export const SOURCE_TAG = /\s?\[((?!(?:Day \d[^\]]*|Clinic or Helpline|N)\])[A-Z][^\][]*)\]/g;
 
 export function stripSources(text: string): string {
   return text.replace(SOURCE_TAG, '');
