@@ -2,6 +2,8 @@
 import { Tabs } from 'expo-router';
 
 import { app } from '@/content';
+import { communityOpen } from '@/logic/community';
+import { useApp } from '@/store';
 import { useColors, useTypography } from '@/theme';
 
 import { Icon, type IconName } from './icon';
@@ -11,6 +13,7 @@ const ICONS: Record<string, IconName> = { index: 'home', progress: 'award', comm
 export function AppTabs() {
   const { fonts } = useTypography();
   const c = useColors();
+  const after = useApp((s) => communityOpen(s.program.completedAt));
   return (
     <Tabs
       screenOptions={({ route }) => ({
@@ -24,9 +27,11 @@ export function AppTabs() {
       })}
     >
       <Tabs.Screen name="index" options={{ title: app.tabs.home }} />
-      <Tabs.Screen name="progress" options={{ title: app.tabs.progress }} />
-      <Tabs.Screen name="community" options={{ title: app.tabs.community }} />
-      <Tabs.Screen name="tools" options={{ title: app.tabs.tools }} />
+      <Tabs.Protected guard={after}>
+        <Tabs.Screen name="progress" options={{ title: app.tabs.progress }} />
+        <Tabs.Screen name="community" options={{ title: app.tabs.community }} />
+        <Tabs.Screen name="tools" options={{ title: app.tabs.tools }} />
+      </Tabs.Protected>
       <Tabs.Screen name="profile" options={{ title: app.tabs.profile }} />
     </Tabs>
   );

@@ -1,3 +1,4 @@
+import { makeRequest, type GroupType } from '@/logic/community';
 /** State changes used by screens. Each one is a small, named update. */
 import { safetyRoute, smokingScore, type EverSmoked, type SmokingAnswers } from '@/logic/smoking';
 import { phq2Score } from '@/logic/safety';
@@ -21,6 +22,17 @@ export const actions = {
   setEverSmoked(everSmoked: EverSmoked) {
     const products = getState().products ?? [];
     setState({ everSmoked, products: everSmoked === 'both' && !products.includes('cigarettes') ? ['cigarettes', ...products] : products });
+  },
+  /** Saves a WhatsApp join request on the phone. Returns false when the name or number is not valid. */
+  requestCommunity(input: { name: string; phone: string; groupType: GroupType }): boolean {
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    const request = makeRequest(input, Date.now(), id);
+    if (!request) return false;
+    setState({ communityRequest: request });
+    return true;
+  },
+  removeCommunityRequest() {
+    setState({ communityRequest: undefined });
   },
   saveSmoking(answers: SmokingAnswers) {
     setState({ smoking: { answers, score: smokingScore(answers) } });

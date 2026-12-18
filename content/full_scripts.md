@@ -415,7 +415,7 @@ Ask a doctor or pharmacist this week which one suits you. Some tablets need to s
 
 **Reply after "I already use one":** "Keep using it exactly as your doctor or pharmacist told you, for the full course."
 
-**Reply after "I'll try without for now":** "It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in your Tools tab."
+**Reply after "I'll try without for now":** "It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in Profile."
 
 Dev note: store the answer as `medicines` (`will_ask`, `using`, `not_now`).
 
@@ -903,7 +903,7 @@ Screen type: Write-in
 
 **Button:** Save my goal
 
-**Reply after saving:** "Saved. You'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward."
+**Reply after saving:** "Saved. After Day 7, you'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward."
 
 ## 4.3 Video: The lost minutes
 
@@ -1002,7 +1002,7 @@ Screen type: Swipe cards
 
 **Button:** I said it 3 times
 
-**Reply after tap:** "Saved to your Tools tab. It's there when you need it."
+**Reply after tap:** "Saved. It shows in your Day 7 script. After Day 7, it's in your Tools tab too."
 
 Dev note: the default line is "No thanks, I don't smoke." For vape-only users, the default line is "No thanks, I don't vape."
 
@@ -1129,7 +1129,7 @@ Screen type: Script player (breathing circle)
 
 **Voice (optional, first round only):** "Breathe in through your nose. Hold it gently. Now let it out slowly through your mouth."
 
-**After round 4:** "Notice how you feel now, compared to a minute ago. This tool is always in your Tools tab, and it opens after every SOS script."
+**After round 4:** "Notice how you feel now, compared to a minute ago. This tool opens after every SOS script. After Day 7, it's in your Tools tab too."
 
 **Buttons:** Do it again / Done
 
@@ -1247,7 +1247,7 @@ Screen type: Voice recorder
 
 **Reply after saving:** "Saved. Your voice is now your SOS script. You're ready for tomorrow."
 
-**Reply after "Use the app voice instead":** "Okay. The app voice plays your script. Record your own any time in the Tools tab."
+**Reply after "Use the app voice instead":** "Okay. The app voice plays your script. Record your own any time after Day 7, in the Tools tab."
 
 ## 6.5 Day 6 complete
 
@@ -1586,7 +1586,7 @@ Tomorrow morning, you wake up as a person who doesn't smoke or vape. Your mornin
 
 # App tabs and SOS
 
-The tab bar shows on every main screen: Home / Progress / Community / Tools / Profile. The Progress and Tools tabs are in "After Day 7".
+During Days 0 to 7, the tab bar shows Home / Profile. After Day 7, it shows Home / Progress / Community / Tools / Profile, and the 7-day course leaves Home. The SOS button stays on Home all the time. The Progress and Tools tabs are in "After Day 7".
 
 ## Home tab
 
@@ -2138,6 +2138,36 @@ Prefer to stay private? Use our in-app group chat. Nobody sees your number there
 **Tick box:** I understand my phone number is visible, and I agree to the group rules.
 
 **Buttons:** Join on WhatsApp / Use the in-app chat instead / Not now
+
+### Ask to be added (while no invite link is set)
+
+Dev note: shows on the join screen in place of the group choice, tick box and "Join on WhatsApp", until the invite links are set. The request is saved on the phone only, in the app's database, for the team's CRM later. Nothing is sent. Shown only after Day 7, with the Community tab.
+
+**Title:** Ask to be added
+
+**Body:** Our WhatsApp groups open soon. Leave your number, and our team adds you to a group when they do.
+
+**Name label:** Your first name
+
+**Number label:** Your WhatsApp number
+
+**Number helper:** Start with + and your country code, for example +971 50 123 4567.
+
+**Number error:** Please check the number. Start with + and your country code.
+
+**Tick box:** I agree. LastPuff keeps my first name and WhatsApp number to add me to a group. Everyone in the group sees my number.
+
+**Button:** Ask to be added
+
+**Saved title:** Request saved
+
+**Saved body:** Your name and number are saved on this phone. Nothing is sent yet. When our groups open, the app asks you once more, then sends them to our team.
+
+**Saved line:** Requested on [date].
+
+**Remove button:** Remove my request
+
+**Reply after removing:** Removed. Your number is no longer saved.
 
 ### Pinned group rules (word for word)
 

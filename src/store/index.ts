@@ -71,7 +71,8 @@ function hydrate(): AppState {
 
 /**
  * Emulator smoke tests only (EXPO_PUBLIC_SMOKE_SEED=1, never set in APKs for people):
- * start as a user who finished Day 0 so every screen behind consent can be opened.
+ * start as a user who finished Day 7, so every screen behind consent can be opened,
+ * including the Progress, Community and Tools tabs, which stay hidden until Day 7 is done.
  */
 function smokeSeed(): AppState | undefined {
   if (process.env.EXPO_PUBLIC_SMOKE_SEED !== '1') return undefined;
@@ -87,7 +88,12 @@ function smokeSeed(): AppState | undefined {
     mood: { answers: [0, 0], score: 0, at: now - 2 * 86_400_000 },
     route: 'safe',
     reasons: ['health'],
-    program: { ...base.program, completedAt: { 0: now - 2 * 86_400_000 }, devOpened: [1, 2, 3, 4, 5, 6, 7] },
+    program: {
+      ...base.program,
+      completedAt: Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((d) => [d, now - (10 - d) * 86_400_000])),
+      devOpened: [1, 2, 3, 4, 5, 6, 7],
+    },
+    freeSince: now - 3 * 86_400_000,
   };
 }
 

@@ -112,6 +112,8 @@ Choose Harbour, Sienna, Nocturne, Pulse, Bloom or Grove using **Theme** on the a
 
 The [theme guide](docs/THEMES.md) covers shared components, artwork, typography and testing. The [artwork credits](assets/themes/CREDITS.md) and [font licenses](assets/fonts/README.md) accompany the offline assets.
 
+The [community plan](docs/COMMUNITY.md) covers the WhatsApp groups, the saved join requests and the CRM step.
+
 ## Rules that are tested
 
 `src/logic/*.test.ts` cover the smoking score and products, the safety route and pregnancy flag, the age check, the 12-hour day opening rule, Day 7 never locking, the smoking diary rules D.5 to D.7, 4-7-8 breathing timing, the slip redo of Days 6 and 7, counters and slips, healing timeline unlocks after a slip, badges and milestones, money maths, check-in replies, script rotation, and the notification plan (including private notification text). `src/content/content-fidelity.test.ts` checks that every string in `src/content` appears word for word in the approved copy.

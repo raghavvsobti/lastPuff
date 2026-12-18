@@ -250,7 +250,7 @@ export const medicines = {
   replies: {
     ask: 'Good plan. Ask in the next 2 days. Some tablets start 1 to 2 weeks before your stop day [NICE NG209]. If your doctor picks a later stop day, their day comes first. Keep doing the lessons, and do Day 7 on their day.',
     using: 'Keep using it exactly as your doctor or pharmacist told you, for the full course.',
-    notNow: "It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in your Tools tab.",
+    notNow: "It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in Profile.",
   },
 } as const;
 

@@ -1,7 +1,10 @@
 import { Platform } from 'react-native';
+import { Stack } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { app } from '@/content';
+import { communityOpen } from '@/logic/community';
+import { useApp } from '@/store';
 import { useColors, useTypography } from '@/theme';
 
 /**
@@ -16,6 +19,8 @@ const ANDROID_LABEL_SIZE = Platform.OS === 'android' ? 10 : undefined;
 export function AppTabs() {
   const { fonts } = useTypography();
   const c = useColors();
+  // Days 0 to 7: Home and Profile only. Progress, Community and Tools join after Day 7.
+  const after = useApp((s) => communityOpen(s.program.completedAt));
   return (
     <NativeTabs
       backgroundColor={c.surface}
@@ -34,18 +39,21 @@ export function AppTabs() {
         <NativeTabs.Trigger.Label>{app.tabs.home}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="progress">
-        <NativeTabs.Trigger.Label>{app.tabs.progress}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="community">
-        <NativeTabs.Trigger.Label>{app.tabs.community}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="tools">
-        <NativeTabs.Trigger.Label>{app.tabs.tools}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'lifepreserver', selected: 'lifepreserver.fill' }} md="support" />
-      </NativeTabs.Trigger>
+      {/* Protected removes these tabs until Day 7 is done. A trigger marked `hidden` is added back as a placeholder tab. */}
+      <Stack.Protected guard={after}>
+        <NativeTabs.Trigger name="progress">
+          <NativeTabs.Trigger.Label>{app.tabs.progress}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="community">
+          <NativeTabs.Trigger.Label>{app.tabs.community}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="tools">
+          <NativeTabs.Trigger.Label>{app.tabs.tools}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'lifepreserver', selected: 'lifepreserver.fill' }} md="support" />
+        </NativeTabs.Trigger>
+      </Stack.Protected>
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Label>{app.tabs.profile}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="person" />

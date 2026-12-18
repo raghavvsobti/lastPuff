@@ -54,6 +54,23 @@ export const coach = {
   },
 } as const;
 
+/** Join request while no invite link is set. Saved on the phone only. */
+export const whatsappRequest = {
+  title: 'Ask to be added',
+  body: 'Our WhatsApp groups open soon. Leave your number, and our team adds you to a group when they do.',
+  nameLabel: 'Your first name',
+  numberLabel: 'Your WhatsApp number',
+  numberHelper: 'Start with + and your country code, for example +971 50 123 4567.',
+  numberError: 'Please check the number. Start with + and your country code.',
+  tick: 'I agree. LastPuff keeps my first name and WhatsApp number to add me to a group. Everyone in the group sees my number.',
+  button: 'Ask to be added',
+  savedTitle: 'Request saved',
+  savedBody: 'Your name and number are saved on this phone. Nothing is sent yet. When our groups open, the app asks you once more, then sends them to our team.',
+  savedLine: 'Requested on [date].',
+  remove: 'Remove my request',
+  removed: 'Removed. Your number is no longer saved.',
+};
+
 export const whatsapp = {
   title: 'Join a group',
   body: [

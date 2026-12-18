@@ -197,7 +197,7 @@ export const day4 = {
     priceLabel: 'How much does it cost? (optional)',
     button: 'Save my goal',
     reply:
-      "Saved. You'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward.",
+      "Saved. After Day 7, you'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward.",
   },
   complete: {
     badge: 'Day 4: My money, my time',
@@ -241,7 +241,7 @@ export const day5 = {
     pick: 'Make this my line',
     afterPick: "Now say it out loud 3 times, the way you'd say it to a friend.",
     saidButton: 'I said it 3 times',
-    reply: "Saved to your Tools tab. It's there when you need it.",
+    reply: "Saved. It shows in your Day 7 script. After Day 7, it's in your Tools tab too.",
   },
   situations: {
     intro: 'Three real-life moments. Pick what you would do. There is a best answer for each, but no wrong person.',
@@ -311,7 +311,7 @@ export const day6 = {
     round: 'Round [1] of 4',
     voice: 'Breathe in through your nose. Hold it gently. Now let it out slowly through your mouth.',
     after:
-      'Notice how you feel now, compared to a minute ago. This tool is always in your Tools tab, and it opens after every SOS script.',
+      "Notice how you feel now, compared to a minute ago. This tool opens after every SOS script. After Day 7, it's in your Tools tab too.",
     again: 'Do it again',
     done: 'Done',
   },
@@ -397,7 +397,7 @@ export const day6 = {
       appVoice: 'Use the app voice instead',
     },
     replySaved: "Saved. Your voice is now your SOS script. You're ready for tomorrow.",
-    replyAppVoice: 'Okay. The app voice plays your script. Record your own any time in the Tools tab.',
+    replyAppVoice: 'Okay. The app voice plays your script. Record your own any time after Day 7, in the Tools tab.',
   },
   complete: {
     badge: 'Day 6: I am ready',

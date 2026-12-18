@@ -1,3 +1,4 @@
+import type { CommunityRequest } from '@/logic/community';
 /**
  * The whole app state. Stored locally only (expo-sqlite key-value store).
  * Nothing here ever leaves the device.
@@ -117,6 +118,8 @@ export interface AppState {
   };
   coach: { messages: ChatMessage[]; ratings: number[]; booking?: { at: number; minutes: number } };
   buddy: { status: 'none' | 'searching' };
+  /** WhatsApp group join request, saved on the phone only for the CRM later. Cleared by "Delete all data". */
+  communityRequest?: CommunityRequest;
   story?: { text: string; sentAt: number };
   mentorInterestAt?: number;
   /** Rotation counter for craving scripts. */
