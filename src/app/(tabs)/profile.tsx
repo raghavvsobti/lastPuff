@@ -11,6 +11,7 @@ import { Choice, Field } from '@/components/controls';
 import { Row } from '@/components/row';
 import { Screen } from '@/components/screen';
 import { Txt } from '@/components/text';
+import { ThemePicker } from '@/components/theme-picker';
 import { env } from '@/config/env';
 import { openSisterApp } from '@/services/sister-app';
 import { app, day0 } from '@/content';
@@ -84,6 +85,8 @@ export default function ProfileTab() {
       <Txt variant="display" accessibilityRole="header">
         {P.title}
       </Txt>
+
+      <ThemePicker />
 
       <Group>
         <Row icon="user" label={R.firstName.label} line={s.firstName ?? R.firstName.empty} action={R.firstName.action} onPress={() => {

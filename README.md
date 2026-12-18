@@ -108,7 +108,9 @@ docs/                    RELEASE, OTA, VIDEOS, CONTENT
 
 ## Design
 
-Skia draws the sunrise and moonlight scenes using the available view size. The interface uses slate blue for actions, apricot for wins only, a warm off-white background, red only for SOS and emergency. The mark is a smoke wisp rising into a sunrise, the sister of LastSip's drop with a sunrise. Headings use Bricolage Grotesque and body text Figtree (`@expo-google-fonts`). Spacing is on an 8-point grid and body text is 16 pt or larger. Every colour has a dark-mode value (`src/theme/colors.ts`). Text scales with the system text size (capped at 2x), interactive elements have accessibility roles and labels, and the breathing circle stops moving when Reduce Motion is on.
+Choose Harbour, Sienna, Nocturne, Pulse, Bloom or Grove using **Theme** on the age screen or in Profile. Until a theme is selected, the app uses Harbour in light mode and Nocturne in dark mode. Before consent, changes stay in memory. After consent they are saved on the device. Each app maintains its own preference.
+
+The [theme guide](docs/THEMES.md) covers shared components, artwork, typography and testing. The [artwork credits](assets/themes/CREDITS.md) and [font licenses](assets/fonts/README.md) accompany the offline assets.
 
 ## Rules that are tested
 

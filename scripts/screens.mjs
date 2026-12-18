@@ -2,7 +2,7 @@
 /**
  * Renders key screens from the web export at 390x844 for design review.
  *   npx expo export -p web --output-dir dist-web
- *   node scripts/screens.mjs <out-folder> [--dark]
+ *   node scripts/screens.mjs <out-folder> [--dark] [--theme=grove]
  * Needs Playwright (`npm i -g playwright && npx playwright install chromium`).
  * Native-only parts (video, native tabs) show their web fallback; that is fine for review.
  */
@@ -17,6 +17,10 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 
 const root = resolve('dist-web');
 const out = resolve(process.argv[2] ?? 'docs/screens/after');
+const themeId = process.argv.find((a) => a.startsWith('--theme='))?.slice(8);
+if (themeId && !['harbour', 'sienna', 'nocturne', 'pulse', 'bloom', 'grove'].includes(themeId)) {
+  throw new Error('Unknown theme: ' + themeId);
+}
 const dark = process.argv.includes('--dark');
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 mkdirSync(out, { recursive: true });
@@ -31,8 +35,8 @@ const server = createServer((req, res) => {
 }).listen(8765);
 
 const H = 3600e3, D = 24 * H, now = Date.now();
-const base = { version: 1, doctor: {}, reasons: [], program: { completedAt: {}, stepReached: {} }, triggers: [], voice: 'female', bankedFreeDays: 0, bestStreakDays: 0, slips: [], checkIns: [], milestonesSeen: [], settings: { privateNotifications: true, reminders: { morning: true, trigger: true, night: true, checkIn: true } }, coach: { messages: [], ratings: [] }, buddy: { status: 'none' }, scriptPlays: 0 };
-const numbers = { drinksPerWeek: 21, costPerDrink: 30, drinkingTime: '19:00', wakeTime: '07:00', bedTime: '23:00' };
+const base = { version: 1, themeId, doctor: {}, reasons: [], program: { completedAt: {}, stepReached: {} }, triggers: [], voice: 'female', bankedFreeDays: 0, bestStreakDays: 0, slips: [], checkIns: [], milestonesSeen: [], settings: { privateNotifications: true, reminders: { morning: true, trigger: true, night: true, checkIn: true } }, coach: { messages: [], ratings: [] }, buddy: { status: 'none' }, scriptPlays: 0 };
+const numbers = { usesPerDay: 15, costPerWeek: 140, hardTime: '19:00', wakeTime: '07:00', bedTime: '23:00' };
 const done = (n, t0) => Object.fromEntries(Array.from({ length: n + 1 }, (_, i) => [i, t0 + i * 13 * H]));
 const S = {
   fresh: {},
@@ -66,7 +70,7 @@ const shots = [
   ['21-breathing', '/breathing', 'after'],
 ];
 
-const browser = await playwright.chromium.launch({ executablePath: existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined });
+const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH ?? (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined) });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce' });
 for (const [name, route, state] of shots) {
   if (only && !name.includes(only)) continue;
@@ -76,7 +80,14 @@ for (const [name, route, state] of shots) {
   await page.evaluate((s) => { localStorage.clear(); if (s) localStorage.setItem('lastpuff.state.v1', JSON.stringify(s)); }, Object.keys(S[state]).length ? { ...base, ...S[state] } : null);
   await page.goto(`http://localhost:8765${route}`);
   await page.waitForTimeout(1800);
-  const file = join(out, `${name}${dark ? '-dark' : ''}.png`);
+  if (themeId && state === 'fresh') {
+    // Before consent the theme exists only in memory. Use the real picker.
+    await page.getByRole('button', { name: 'Theme', exact: true }).click();
+    await page.getByRole('radio', { name: new RegExp('^' + themeId + '$', 'i') }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.waitForTimeout(400);
+  }
+  const file = join(out, `${name}${themeId ? '-' + themeId : ''}${dark ? '-dark' : ''}.png`);
   await page.screenshot({ path: file });
   await page.close();
   console.log('shot', file);

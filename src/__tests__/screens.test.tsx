@@ -11,6 +11,7 @@ import { DAY } from '@/logic/time';
 import { LessonRunner } from '@/screens/lesson';
 import { Home } from '@/screens/home';
 import { resetState, setState } from '@/store';
+import { themes, type ThemeId, typography } from '@/theme';
 
 jest.mock('expo-router', () => {
   const React = jest.requireActual('react');
@@ -41,10 +42,16 @@ function finishedProgram(route: 'safe' | 'doctor' = 'safe') {
 
 beforeEach(() => resetState());
 
-describe('Home', () => {
+describe.each(Object.keys(themes) as ThemeId[])('Home in %s', (themeId) => {
+  beforeEach(() => setState({ themeId }));
+
   it('shows Day 0 and its Start button for a new user', async () => {
     setState({ consentAt: T });
     await render(<Home />);
+    expect(screen.getByText(app.brandName)).toHaveStyle({
+      color: themes[themeId].primary,
+      fontFamily: typography[themeId].fonts.headingBold,
+    });
     expect(screen.getByText('Day 0 of 7')).toBeTruthy();
     expect(screen.getByText(app.dayCards[0].title)).toBeTruthy();
     expect(screen.getByText('Start Day 0')).toBeTruthy();
@@ -57,6 +64,20 @@ describe('Home', () => {
     expect(screen.getByText('Day 1 of 7')).toBeTruthy();
     expect(screen.getByText(/^Day 1 opens in 11 h 59 min$/)).toBeTruthy();
     expect(screen.getByText('You stop for my kids and my sleep.')).toBeTruthy();
+  });
+
+  it('keeps vape-only lesson titles on Home', async () => {
+    setState({ consentAt: T, products: ['vapes'], program: { completedAt: { 0: T - DAY }, stepReached: {} } });
+    await render(<Home />);
+    expect(screen.getByText(app.dayCardsVapeOnly.title[1])).toBeTruthy();
+  });
+
+  it('uses the vape-only counter after the program', async () => {
+    finishedProgram();
+    setState({ products: ['vapes'] });
+    await render(<Home />);
+    expect(screen.getByText(after.progress.uses.labelVapeOnly)).toBeTruthy();
+    expect(screen.queryByText(after.progress.uses.label)).toBeNull();
   });
 
   it('shows days free, the check-in and the next health win after Day 7', async () => {
@@ -183,4 +204,15 @@ describe('2.2a The lies a craving tells', () => {
     expect(screen.getByText(L.items[0].truth)).toBeTruthy();
     for (const item of L.items) expect(`${item.says} ${item.truth}`).not.toMatch(/\[|\(no health claim\)/);
   });
+});
+
+it('distinguishes the current day from completed days in Pulse', async () => {
+  setState({
+    themeId: 'pulse', consentAt: T - 4 * DAY,
+    program: { completedAt: { 0: T - 3 * DAY, 1: T - DAY }, stepReached: {} },
+  });
+  await render(<Home />);
+  expect(screen.getByText('Day 2 of 7')).toBeTruthy();
+  expect(screen.getByText('1 of 7 done')).toBeTruthy();
+  expect(screen.getByRole('progressbar', { name: '1 of 7 done' })).toBeTruthy();
 });
