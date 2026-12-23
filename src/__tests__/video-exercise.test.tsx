@@ -61,7 +61,8 @@ it('shows only the current personal reason and switches to the chosen refusal li
   const vars = { 'reason 1': 'Rest [and sleep]', 'reason 2': 'Time', 'my no line': 'No thanks' };
   await render(<VideoExercise id="yourScript" vars={vars} onDone={jest.fn()} />);
   await act(() => listeners.get('timeUpdate')!({ currentTime: 58 }));
-  expect(screen.getByText(vars['reason 1'])).toBeTruthy();
+  // Dark ink on the film's paper sheet, in every theme.
+  expect(screen.getByText(vars['reason 1'])).toHaveStyle({ color: '#1F3248' });
   expect(screen.queryByText(vars['reason 2'])).toBeNull();
   await act(() => listeners.get('timeUpdate')!({ currentTime: 64 }));
   expect(screen.getByText(vars['reason 2'])).toBeTruthy();

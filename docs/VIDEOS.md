@@ -81,7 +81,7 @@ The video request carries no user data: same URL for everyone, no query paramete
 - If the device is offline, streaming fails, or loading stalls for 15 seconds, the app switches to the bundled version of the same lesson from the beginning. Reconnecting does not interrupt local playback.
 - If local playback also fails, the poster, **Try again** and the full transcript appear. Retrying creates a new local player. The transcript includes timestamps and highlights the current scene during playback.
 - **Done** always works, so a user is never stuck on a lesson without a connection.
-- Scenes whose on-screen text contains personal placeholders (`[reason 1]`, `[my no line]`) get that text drawn over the video, since the videos themselves never contain personal data. When personal text is available, the video stays inline so native fullscreen cannot hide it.
+- Scenes whose on-screen text contains personal placeholders (`[reason 1]`, `[my no line]`) get that text drawn over the video, since the videos themselves never contain personal data. Reasons sit on the film's blank paper sheet in dark ink, and the "no" line sits on a paper strip at the top. If you move the sheet in `soft_bg` (scripts/video/scenes.py), move `note` in `video-exercise.tsx` too. When personal text is available, the video stays inline so native fullscreen cannot hide it.
 - 7.5 "Your script": if the user recorded their own script on Day 6 and chose "My voice", the video uses the recording in scenes 2 to 8 while the recording is available, then restores the original audio. Scene times come from the `Sec` column of the scene table, so keep the video's scene timing in step with the copy.
 
 ## Updating posters

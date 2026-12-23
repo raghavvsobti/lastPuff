@@ -84,6 +84,29 @@ type PlayerProps = Omit<Props, 'vars' | 'onDone'> & {
   onScene: (index: number) => void;
 };
 
+// The film shows a blank sheet of lined paper (soft_bg in scripts/video/scenes.py). These boxes match it, so the
+// user's words sit on the paper. The paper is part of the film, so its ink is the same in every theme.
+const PAPER_INK = '#1F3248';
+const note = StyleSheet.create({
+  sheet: {
+    position: 'absolute', left: '19%', right: '8%', top: '25.5%', height: '41%',
+    justifyContent: 'center', transform: [{ rotate: '-0.9deg' }],
+  },
+  // A paper strip where the film's title strips sit, above the pictures.
+  strip: {
+    position: 'absolute', left: '6%', right: '6%', top: '3%', minHeight: '11%',
+    justifyContent: 'center', paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, backgroundColor: '#FBF5E6', borderRadius: 2,
+    boxShadow: '0px 2px 5px rgba(23, 24, 36, 0.35)', transform: [{ rotate: '-0.7deg' }],
+  },
+});
+
+/** Longer words get smaller text, so nothing the user wrote is cut off. */
+function noteSize(line: string, isNoLine: boolean) {
+  if (isNoLine) return line.length > 44 ? 'caption' : 'label';
+  if (line.length > 60) return 'label';
+  return line.length > 18 ? 'heading' : 'title';
+}
+
 function Cinema({ id, source, offline, timeline, ownRecordingUri, onFailure, onScene }: PlayerProps) {
   const { radius } = useTypography();
   const c = useColors();
@@ -166,14 +189,9 @@ function Cinema({ id, source, offline, timeline, ownRecordingUri, onFailure, onS
             </View>
           </Pressable>
         ) : line ? (
-          // Cover the film's sample reasons or sample refusal line, leaving the captions visible.
-          <View pointerEvents="none" style={{
-            position: 'absolute', left: '4%', right: '4%',
-            top: scene.isNoLine ? '10%' : '26%', height: scene.isNoLine ? '18%' : '42%',
-            justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: c.hero,
-          }}>
-            <Txt variant={scene.isNoLine ? 'label' : 'heading'} tone="onHero" numberOfLines={scene.isNoLine ? 3 : 5}
-              adjustsFontSizeToFit style={{ textAlign: 'center' }}>
+          <View pointerEvents="none" style={scene.isNoLine ? note.strip : note.sheet}>
+            <Txt variant={noteSize(line, scene.isNoLine)} numberOfLines={scene.isNoLine ? 3 : 8}
+              adjustsFontSizeToFit minimumFontScale={0.6} style={{ textAlign: 'center', color: PAPER_INK }}>
               {line}
             </Txt>
           </View>
