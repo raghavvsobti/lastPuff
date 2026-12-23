@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LastPuff</title>
+<meta name="claude:search" content="A one-page website for LastPuff, a 7-day app to stop smoking and vaping. A 3D paper theatre fills the first screen: a paper boat behind seven sheets of haze, and one sheet lifts for each day as you scroll. Below it: craving lies which tear in half, a breathing exercise drawn with Skia, paper films, app screens in six looks and a money calculator. Landing page, product site, app marketing page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LastPuff is a 7-day course to stop smoking and vaping. One short lesson a day, paper films, and tools for the cravings after. For adults 18 and over.">
+<meta property="og:title" content="LastPuff. Seven days, then your last puff.">
+<meta property="og:description" content="A 7-day course to stop smoking and vaping. One short lesson a day, and tools for the cravings after.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/share.jpg">
+<meta name="theme-color" content="#1f3344">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Idea: a paper theatre. The page starts in haze and ends in a clear morning. Colours come from the paper films. */
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:only light;--night:#1f3344;--deep:#10293a;--sea:#236f87;--sky:#a5d8dd;--sun:#f28f38;--glow:#f6c288;--paper:#fffaf0;--ink:#10293a;--g:clamp(18px,5vw,72px);--disp:Jost,"Century Gothic",Futura,sans-serif;--lift:0 1px 1px rgba(10,28,42,.16),0 6px 10px rgba(10,28,42,.14),0 18px 30px rgba(10,28,42,.13)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1;letter-spacing:-.03em;margin:0;text-wrap:balance}h2{font-size:clamp(38px,6.2vw,84px)}p{margin:0;text-wrap:pretty}a{color:inherit}img,video{display:block;max-width:100%;height:auto}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--g)}.band{position:relative;z-index:1;background:var(--b);padding-block:clamp(80px,11vw,168px)}
+.band::before{content:"";position:absolute;inset:-21px 0 auto;height:22px;background:var(--b);-webkit-mask:radial-gradient(34px 21px at 50% 100%,#000 98%,#0000) 50% 0/60px 22px repeat-x;mask:radial-gradient(34px 21px at 50% 100%,#000 98%,#0000) 50% 0/60px 22px repeat-x}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:0;border-radius:3px;background:var(--sun);color:var(--deep);font:600 17px/1 "Instrument Sans",sans-serif;text-decoration:none;cursor:pointer;box-shadow:var(--lift);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{transform:translateY(-3px) rotate(-.6deg)}.btn:active{transform:translateY(1px)}.btn.plain{background:var(--paper)}
+.src{font-size:14px;opacity:.78}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;z-index:9;inset:0 0 auto;display:flex;align-items:center;gap:26px;padding:14px var(--g);color:var(--paper);transition:background .3s,color .3s}
+header.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(10,28,42,.16)}
+header .logo{display:flex;align-items:center;gap:10px;margin-right:auto;min-height:44px;font:600 23px/1 var(--disp);letter-spacing:-.02em;text-decoration:none}
+header nav{display:flex;gap:24px}header nav a{text-decoration:none;font-weight:500;font-size:16px;line-height:44px}header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+header .btn{min-height:44px;padding:0 18px;font-size:16px;box-shadow:none}
+@media(max-width:860px){header nav{display:none}}
+#stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;opacity:0;transition:opacity 1s}#stage.on{opacity:1}
+#still{position:fixed;inset:0;z-index:0;background:linear-gradient(#1f3344,#46606f 60%,#2b4a61)}
+.hero{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:96px var(--g) 90px;color:var(--paper)}
+.hero h1{font-size:clamp(54px,10.4vw,158px);line-height:.9;letter-spacing:-.045em;max-width:8.2em}
+.hero p{max-width:33em;margin-top:clamp(20px,2.6vw,34px);font-size:clamp(17px,1.5vw,21px)}.hero .go{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.hero small{position:absolute;left:var(--g);right:var(--g);bottom:26px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-size:15px}
+@media(max-width:700px){.hero{justify-content:flex-start;padding-top:104px}}
+</style>
+<header id="top"><a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0b4f4a"/><path d="M7 16a9 9 0 0 1 18 0" fill="#f6c97f"/><path d="M4 18h24M7 21h18M11 24h10" stroke="#fff" stroke-width="1.5"/></svg>LastPuff</a>
+<nav aria-label="Main"><a href="#days">Seven days</a><a href="#lies">Craving lies</a><a href="#breathe">Breathe</a><a href="#app">The app</a><a href="#questions">Questions</a></nav><a class="btn" href="#get" data-get>Get LastPuff</a></header>
+<div id="still"></div><canvas id="stage" aria-hidden="true"></canvas>
+<main>
+<section class="hero" id="home">
+<h1>Seven days, then your last puff.</h1>
+<p>LastPuff is a 7-day course to stop smoking and vaping. You do one short lesson a day. You keep smoking or vaping as normal until Day 7. Then you stop, with a plan.</p>
+<div class="go"><a class="btn" href="#days">Start with Day 0</a><a class="btn plain" href="#breathe">Take a breath first</a></div>
+<small><span>Scroll down. Each day lifts one sheet of haze.</span><span>For adults 18 and over. It does not replace a doctor.</span></small>
+</section>
+
+<style>
+#days{position:relative;z-index:1}.day{min-height:112vh;display:flex;align-items:center;padding-inline:var(--g)}
+.day article{position:relative;width:min(440px,100%);padding:34px 34px 30px;background:var(--paper);box-shadow:var(--lift);transform:rotate(-.7deg);clip-path:none;border-radius:2px}
+.day:nth-child(even) article{transform:rotate(.6deg)}
+.day article::before{content:"";position:absolute;top:-15px;left:50%;width:112px;height:30px;margin-left:-56px;background:rgba(246,216,160,.82);transform:rotate(-2deg);box-shadow:0 1px 2px rgba(10,28,42,.18)}
+.day b{display:block;font:500 clamp(64px,8vw,104px)/.8 var(--disp);letter-spacing:-.05em;color:var(--sea)}.day h3{margin-top:18px;font-size:clamp(27px,2.7vw,36px);line-height:1.06}.day p{margin-top:12px}.day p+p{padding-top:12px;border-top:1.5px dashed rgba(16,41,58,.3)}
+#dots{position:fixed;z-index:2;right:max(10px,calc(var(--g) - 40px));top:50%;transform:translateY(-50%);display:grid;border-radius:26px;background:var(--paper);box-shadow:var(--lift);padding:4px;opacity:0;pointer-events:none;transition:opacity .3s}#dots.on{opacity:1;pointer-events:auto}
+#dots a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:500 17px/1 var(--disp);text-decoration:none}#dots a[aria-current]{background:var(--sun)}
+@media(max-width:860px){#dots{display:none}}
+@media(max-width:700px){.day{align-items:flex-end;padding-bottom:9vh}.day article{padding:26px 24px 24px}.day b{font-size:62px}}
+</style>
+<section id="days" aria-label="The seven days">
+<div class="day" id="day-0"><article><b>0</b><h3>Getting started</h3><p>A few questions to keep you safe. Pregnant, or living with heart disease, epilepsy or serious mental illness? LastPuff sends you to a doctor first.</p></article></div>
+<div class="day" id="day-1"><article><b>1</b><h3>Why do I smoke?</h3><p>See how the trap works. The edgy feeling a puff ends is the one the last puff left behind.</p><p>In real life: write down each one, with the time and the mood.</p></article></div>
+<div class="day" id="day-2"><article><b>2</b><h3>Myths about nicotine</h3><p>What do you believe about nicotine? Check five beliefs, and see what is true.</p></article></div>
+<div class="day" id="day-3"><article><b>3</b><h3>What smoke does to your body</h3><p>See what smoke does inside you, and what heals. No shock pictures.</p></article></div>
+<div class="day" id="day-4"><article><b>4</b><h3>Money and time</h3><p>What does it cost you each year? Put in your own numbers, then pick something better to spend it on.</p></article></div>
+<div class="day" id="day-5"><article><b>5</b><h3>Saying no</h3><p>Easy ways to say no. You pick your own line, and say it out loud before you need it.</p></article></div>
+<div class="day" id="day-6"><article><b>6</b><h3>Cravings, sleep and medicines</h3><p>A craving is a wave. It rises, it peaks, it falls. Watch the boat.</p><p>You also learn which medicines help, by name.</p></article></div>
+<div class="day" id="day-7"><article><b>7</b><h3>The last puff</h3><p>Your last puff, and your first day free.</p><p>Need a doctor first, or pregnant? Your Day 7 has no last puff.</p></article></div>
+</section>
+<nav id="dots" aria-label="Days"></nav>
+
+<style>
+#lies{--b:var(--glow)}#lies .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:40px clamp(30px,6vw,110px)}#lies .say{position:sticky;top:110px;align-self:start}#lies .say p{margin-top:24px;max-width:25em;font-size:19px}
+.lie{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;margin-bottom:18px}
+.lie .half{display:block;padding:24px 28px;background:var(--paper);font:500 clamp(23px,2.7vw,36px)/1.12 var(--disp);letter-spacing:-.02em;transition:transform .6s cubic-bezier(.2,.9,.25,1.05),opacity .4s;filter:drop-shadow(0 1px 1px rgba(10,28,42,.2)) drop-shadow(0 6px 9px rgba(90,50,10,.2))}
+.lie i{display:block;clip-path:var(--cut)}.lie .l{clip-path:polygon(0 0,57% 0,55% 12%,58% 22%,55% 34%,57% 47%,54% 58%,57% 71%,54% 84%,56% 100%,0 100%)}.lie .r{position:absolute;inset:0;clip-path:polygon(57% 0,100% 0,100% 100%,56% 100%,54% 84%,57% 71%,54% 58%,57% 47%,55% 34%,58% 22%,55% 12%)}
+.lie:hover .l{transform:rotate(-.6deg)}.lie:hover .r{transform:rotate(.8deg)}
+.lie[aria-expanded=true] .l{transform:translate(-5px,2px) rotate(-.9deg)}.lie[aria-expanded=true] .r{transform:translate(13px,9px) rotate(1.7deg)}
+.truth{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}.truth>div{overflow:hidden}.truth.on{grid-template-rows:1fr}.truth p{padding:8px 28px 6px;max-width:37em;font-size:18px}.truth .src{padding-top:0;padding-bottom:32px;font-size:15px}
+@media(max-width:860px){#lies .in{grid-template-columns:minmax(0,1fr)}#lies .say{position:static}.lie .half{padding:20px 20px}.truth p{padding-inline:20px}}
+</style>
+<section class="band" id="lies"><div class="wrap in">
+<div class="say"><h2>A craving lies to you.</h2><p>It sounds friendly. It sounds like your own thought. Some of what it says is false, and some is half true. Tear a line to see the truth behind it.</p></div>
+<div id="lielist"></div>
+</div></section>
+
+<style>
+#breathe{--b:var(--deep);color:var(--paper)}#breathe .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px clamp(30px,5vw,90px);align-items:center}
+#breathe .say p{margin-top:22px;max-width:30em}#breathe .say .safe{padding:16px 18px;border:1.5px dashed rgba(255,250,240,.45);font-size:16px}
+#breathe .go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}#breathe label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}#breathe input{width:24px;height:24px;margin:0;accent-color:var(--sun)}
+.bloom{position:relative;width:min(100%,600px);aspect-ratio:1;justify-self:center}.bloom canvas{position:absolute;inset:0;width:100%;height:100%}.bloom::before{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(#164f68 38%,#2b7f94 39% 54%,#5fb0b8 55% 70%,#f0a052 71%)}.bloom.on::before{display:none}
+.bloom output{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:500 clamp(18px,2vw,24px)/1.1 var(--disp);pointer-events:none;text-shadow:0 1px 6px rgba(8,30,44,.7)}.bloom output b{display:block;font-size:clamp(44px,6vw,76px);font-weight:500;letter-spacing:-.04em;line-height:1}
+@media(max-width:860px){#breathe .in{grid-template-columns:minmax(0,1fr)}.bloom{order:-1;width:min(100%,440px)}}
+</style>
+<section class="band" id="breathe"><div class="wrap in">
+<div class="say"><h2>Breathe through one now.</h2><p>This is the 4-7-8 breathing from Day 6. In for 4, hold for 7, out for 8. Four rounds take about 80 seconds. Sit or stand, and let your shoulders drop.</p>
+<p class="safe">Lung or heart problems, or pregnant? Skip the hold. Feel dizzy? Stop and breathe normally.</p>
+<div class="go"><button class="btn" id="b-go" type="button">Start breathing</button><label for="b-skip"><input type="checkbox" id="b-skip">Skip the hold: in 4, out 6</label></div></div>
+<div class="bloom" id="bloom"><canvas id="petals" aria-hidden="true"></canvas><output id="b-say" aria-live="polite"></output></div>
+</div></section>
+
+<style>
+#films{--b:#fff}#films .head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 60px;align-items:end}#films .head p{font-size:19px;max-width:30em}
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin-top:clamp(40px,5vw,72px)}
+.film{margin:0}.film:nth-child(2){margin-top:52px}.film .pic{position:relative;box-shadow:var(--lift);transform:rotate(-.8deg);background:#ddd}.film:nth-child(2) .pic{transform:rotate(.7deg)}.film video{width:100%;aspect-ratio:9/16;object-fit:cover}
+.film button{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer}.film button.on span{opacity:0}.film button.on:hover span,.film button.on:focus-visible span{opacity:1}.film button span{position:absolute;left:50%;top:52%;margin:-36px;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--sun);box-shadow:var(--lift);transition:transform .25s,opacity .25s}.film button:hover span{transform:scale(1.09)}
+.film figcaption{margin-top:20px;font:500 24px/1.15 var(--disp);letter-spacing:-.01em}.film figcaption span{display:block;margin-top:5px;font:16px/1.5 "Instrument Sans",sans-serif;letter-spacing:0}
+@media(max-width:700px){#films .head{grid-template-columns:minmax(0,1fr)}.reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--g)*-1);padding:10px var(--g) 24px;scroll-padding-inline:var(--g)}.film{flex:0 0 74%;scroll-snap-align:start}.film:nth-child(2){margin-top:0}}
+</style>
+<section class="band" id="films"><div class="wrap">
+<div class="head"><h2>Lessons made from cut paper.</h2><p>Each big idea comes as a short paper film, with captions and a voice. No shock pictures, and nobody tells you off. Three moments from them, with sound.</p></div>
+<div class="reel" id="reel"></div>
+</div></section>
+
+<style>
+#app{--b:#0b4f4a;--t:#fffaf0;color:var(--t);transition:color .5s;padding-bottom:clamp(60px,8vw,120px)}#app,#app::before{transition:background .5s,color .5s}
+#app .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px) minmax(0,1fr);gap:40px;align-items:center}
+.phone{position:relative;border-radius:46px;padding:10px;background:#0c1216;box-shadow:0 0 0 1.5px rgba(255,255,255,.2) inset,var(--lift),0 40px 70px rgba(0,0,0,.28)}.phone img{width:100%;aspect-ratio:645/1350;border-radius:37px;background:#fff}
+#app .top>div p{margin-top:22px;max-width:27em}#looks{display:grid;gap:4px;justify-items:start;margin:0;padding:0;border:0}#looks legend{padding:0 0 12px;font-size:16px}
+#looks label{display:flex;align-items:center;gap:14px;min-height:50px;font:500 clamp(24px,2.5vw,34px)/1 var(--disp);letter-spacing:-.02em;cursor:pointer;opacity:.62;transition:opacity .2s,transform .25s}#looks label:hover{opacity:1}#looks label:has(:checked){opacity:1;transform:translateX(8px)}#looks input{position:absolute;opacity:0}#looks i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--t)}#looks label:has(:focus-visible){outline:3px solid var(--sun);outline-offset:3px}
+.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,34px);margin-top:clamp(70px,9vw,130px)}.kit div.shot{overflow:hidden;aspect-ratio:1/1.24;border-radius:3px;box-shadow:var(--lift);background:#fff}.kit h3{margin-top:22px;font-size:27px;line-height:1.08}.kit p{margin-top:8px}
+@media(max-width:980px){#app .top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#app .top>div:first-child{grid-column:1/-1}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#app .top{gap:22px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.phone{border-radius:30px;padding:6px}.phone img{border-radius:25px}#looks label{gap:9px;font-size:22px}#looks label:has(:checked){transform:none}.kit h3{font-size:22px}.kit p{font-size:16px}}
+</style>
+<section class="band" id="app"><div class="wrap">
+<div class="top"><div><h2>It stays with you after Day 7.</h2><p>The course leaves your Home screen. In its place you get your days free, your money, and a red SOS button for the hard minutes.</p></div>
+<div class="phone"><img id="look" src="img/harbour.webp" width="645" height="1350" alt="LastPuff Home screen on day 24 without smoking or vaping, in the Harbour look"></div>
+<fieldset id="looks"><legend>Pick a look. The app has six.</legend></fieldset></div>
+<div class="kit" id="kit"></div>
+</div></section>
+
+<style>
+#back{--b:var(--sky)}#back .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:60px clamp(40px,7vw,120px);margin-top:clamp(40px,5vw,70px)}#back h3{font-size:clamp(28px,3vw,40px)}
+.sum{background:var(--paper);padding:clamp(24px,3vw,42px);box-shadow:var(--lift);transform:rotate(-.5deg);align-self:start}.sum .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin-top:24px}.sum label{display:block;font-size:15px}.sum input,.sum select{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 12px;border:0;border-bottom:2.5px solid var(--ink);border-radius:0;background:rgba(165,216,221,.32);font:500 24px/1 var(--disp)}
+.sum .yr{margin-top:30px;font:500 clamp(48px,6.6vw,92px)/.9 var(--disp);letter-spacing:-.05em;color:var(--sea);overflow-wrap:anywhere}.sum .yr+p{margin-top:12px}.sum p+p{margin-top:8px}
+.heal{list-style:none;margin:26px 0 0;padding:0;position:relative}.heal li{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);gap:20px;padding:17px 0;border-top:1.5px dashed rgba(16,41,58,.35)}.heal b{font:500 25px/1.1 var(--disp);letter-spacing:-.02em}
+@media(max-width:860px){#back .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.heal li{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section class="band" id="back"><div class="wrap"><h2>What you get back.</h2><div class="in">
+<form class="sum" id="sum"><h3>Your money</h3><div class="f"><label for="m-day">Cigarettes a day<input id="m-day" type="number" inputmode="numeric" min="1" max="100" value="15"></label><label for="m-pack">Price of a pack of 20<input id="m-pack" type="number" inputmode="decimal" min="0" step="any" value="20"></label><label for="m-cur">Currency<select id="m-cur"><option>AED</option><option>INR</option><option>USD</option><option>GBP</option><option>EUR</option><option>SAR</option></select></label></div>
+<div class="yr" id="m-year">AED 5,475</div><p>a year, if the price stays the same.</p><p id="m-more">About AED 456 a month, or AED 54,750 in 10 years.</p></form>
+<div><h3>Your body</h3><ol class="heal"><li><b>20 minutes</b><span>Your heart rate starts to come back to normal. <span class="src">NHS</span></span></li><li><b>8 hours</b><span>The carbon monoxide in your blood has dropped by half. <span class="src">NHS</span></span></li><li><b>48 hours</b><span>Your taste and smell start to get better. <span class="src">NHS</span></span></li><li><b>2 to 12 weeks</b><span>Blood flows better to your heart and muscles. Walking and running get easier. <span class="src">NHS</span></span></li><li><b>1 year</b><span>Your risk of a heart attack is about half a smoker's. <span class="src">NHS</span></span></li><li><b>10 years</b><span>Your risk of dying from lung cancer is about half a smoker's. <span class="src">NHS</span></span></li></ol><p class="src" style="margin-top:14px">These times are for people who stop smoking. For most people. Every body heals at its own pace.</p></div>
+</div></div></section>
+
+<style>
+#questions{--b:#fff}#questions .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:40px clamp(30px,6vw,110px)}#questions .say p{margin-top:24px;max-width:26em}
+#questions details{border-top:2px solid var(--ink)}#questions details:last-child{border-bottom:2px solid var(--ink)}#questions summary{display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:72px;padding:14px 0;list-style:none;cursor:pointer;font:500 clamp(21px,2vw,27px)/1.15 var(--disp);letter-spacing:-.015em}#questions summary::-webkit-details-marker{display:none}#questions summary::after{content:"";flex:none;width:20px;height:20px;background:linear-gradient(var(--sun) 0 0) 50%/20px 3px no-repeat,linear-gradient(var(--sun) 0 0) 50%/3px 20px no-repeat;transition:transform .3s}#questions details[open] summary::after{transform:rotate(45deg)}#questions details p{padding:0 44px 26px 0;max-width:40em}
+@media(max-width:860px){#questions .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="questions"><div class="wrap in">
+<div class="say"><h2>Honest answers.</h2><p>Every health fact in LastPuff names its source: the NHS, the WHO, the CDC, NICE, Cochrane reviews and published studies. These groups did not make LastPuff and do not endorse it.</p></div>
+<div><details open><summary>Do I need to stop on Day 1?</summary><p>No. You keep smoking or vaping as normal until Day 7. If you are pregnant, or your doctor told you to stop, LastPuff helps you stop now.</p></details>
+<details><summary>Is seven days enough?</summary><p>Seven days gets you ready and brings you to your last puff. Cravings go on after it. On average, withdrawal lasts 3 to 4 weeks (NHS). So the tools stay in the app: SOS, breathing, a daily check-in and sleep help.</p></details>
+<details><summary>Is willpower enough?</summary><p>You do not need to do this on willpower alone. Quit medicines help, and LastPuff names them: patches, gum, sprays and tablets. Ask a doctor or pharmacist which one suits you.</p></details>
+<details><summary>What if I slip?</summary><p>One slip is not the end. Tell the app. It asks what set it off, helps you with the next hour, and opens Days 6 and 7 again if you want them.</p></details>
+<details><summary>Does it work for vapes, shisha and midwakh?</summary><p>Yes. LastPuff covers cigarettes, vapes, heated tobacco, shisha, midwakh or dokha, and rolling tobacco. Tell it what you use on Day 0, and the lessons change to fit.</p></details>
+<details><summary>What happens to my answers?</summary><p>The app saves them on your phone and works without internet. If you sign in with Google, it saves a copy to your account so you do not lose it with your phone. There are no ads and no trackers in the app. You delete everything from Profile.</p></details>
+<details><summary>Is withdrawal dangerous?</summary><p>No. Nicotine withdrawal feels rough, and it is not dangerous (NHS). Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. Call your emergency number straight away.</p></details></div>
+</div></section>
+
+<style>
+#get{--b:#f28f38;overflow:clip;padding-bottom:0}#get .wrap{position:relative;z-index:2;text-align:center;padding-bottom:clamp(190px,24vw,330px)}#get h2{font-size:clamp(46px,9vw,136px);line-height:.92;letter-spacing:-.045em}#get p{margin:26px auto 0;max-width:32em;font-size:19px}#get .go{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:30px}#get .btn{background:var(--paper)}
+#get::before{background:#f28f38}#shore{position:absolute;inset:auto 0 0;width:100%;height:clamp(170px,22vw,310px);z-index:1}
+footer{position:relative;z-index:2;background:#103f58;color:var(--paper);padding:34px 0 44px}footer .wrap{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;font-size:16px}footer .wrap>:first-child{margin-right:auto;font:600 23px/1 var(--disp)}footer a{line-height:44px}footer p{flex-basis:100%;max-width:62em;font-size:15px;opacity:.86}
+</style>
+<section class="band" id="get"><div class="wrap"><h2>The morning after is clear.</h2><p id="get-say">LastPuff is almost ready. It opens on Android first, then on iPhone.</p><div class="go"><a class="btn" href="#days" id="get-btn">Walk through the days again</a></div></div>
+<canvas id="shore" aria-hidden="true"></canvas></section>
+</main>
+<footer><div class="wrap"><span>LastPuff</span><a href="https://github.com/raghavvsobti/lastPuff">Code on GitHub</a><a href="https://github.com/raghavvsobti/lastsip">LastSip, for alcohol</a><a href="#home">Back to the haze</a><p>LastPuff is for adults 18 and over. It gives information and practice. It does not replace a doctor, and it is not an emergency service. In danger, or thinking of hurting yourself? Call your local emergency number now.</p></div></footer>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>

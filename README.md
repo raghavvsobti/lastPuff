@@ -113,6 +113,8 @@ Choose Harbour, Sienna, Nocturne, Pulse, Bloom or Grove using **Theme** on the a
 
 The [theme guide](docs/THEMES.md) covers shared components, artwork, typography and testing. The [artwork credits](assets/themes/CREDITS.md) and [font licenses](assets/fonts/README.md) accompany the offline assets.
 
+The [website guide](docs/SITE.md) covers the marketing site in `site/`, its download link and Vercel hosting.
+
 The [sign-in and sync guide](docs/AUTH.md) covers Supabase, Google clients and the SHA-1 keys.
 
 The [community plan](docs/COMMUNITY.md) covers the WhatsApp groups, the saved join requests and the CRM step.

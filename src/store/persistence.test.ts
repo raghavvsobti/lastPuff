@@ -50,7 +50,7 @@ it('corrects the latest slip without restarting the counter or losing earlier sl
   actions.logSlip(1);
   const before = getState();
   actions.updateSlipAmount(2);
-  expect(getState()).toEqual({ ...before, slips: [before.slips[0], { ...before.slips[1], amount: 2 }] });
+  expect(getState()).toEqual({ ...before, changedAt: expect.any(Number), slips: [before.slips[0], { ...before.slips[1], amount: 2 }] });
 });
 
 /** Loads the store from a saved JSON string, as on app start. */
