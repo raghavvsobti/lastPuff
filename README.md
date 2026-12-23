@@ -53,7 +53,7 @@ Then `npm start` and open the project from the development build.
 | `npm run check` | typecheck + lint + tests (what CI runs) |
 | `npm run export:android` / `npm run export:ios` | Bundle the JS for a platform (proves the bundle builds) |
 | `node scripts/build-content.mjs` | Regenerate `src/content/generated/scripts.json` and `exercises.json` from the approved copy |
-| `python3 scripts/video/render.py <id> <out.mp4> <poster.jpg>` | Render a lesson video from its scene table (Piper voice, see docs/VIDEOS.md) |
+| `python3 scripts/video/render.py <id> <out.mp4> <poster.jpg>` | Render a lesson video from its scene table (paper cut-out art, Kokoro voice, see docs/VIDEOS.md) |
 | `python3 scripts/brand/mark.py assets/images <font.ttf>` | Re-render the icon, splash, notification icon and logo |
 | `node scripts/compress-posters.mjs <folder>` | Compress video poster PNGs into `assets/posters/*.jpg` (needs ImageMagick) |
 

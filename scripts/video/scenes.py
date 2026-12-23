@@ -27,10 +27,15 @@ def S(fn, **kw): return (fn, kw)
 
 # ---------------------------------------------------------------- shared pieces
 def floor(cr, at=0.8, colour='#C5CFDB'):
-    cr.rectangle(0, H * at, W, H * (1 - at) + 2); M.fill(cr, colour)
+    cr.rectangle(-30, H * at, W + 60, H * (1 - at) + 420); M.fill(cr, colour)
 
 def wall(cr, colour, upto=1.0):
-    cr.rectangle(0, 0, W, H * upto); M.fill(cr, colour)
+    cr.rectangle(-30, -260, W + 60, H * upto + (260 if upto < 1 else 700)); M.fill(cr, colour, lift=0)
+
+def sea_full(cr, horizon=0.5, sand=0.0, **kw):
+    """The sea scene, from edge to edge. horizon and sand are fractions of the art area."""
+    top, hh = 240, H + 240 + 330
+    M.sea(cr, -30, -top, W + 60, hh, horizon=(top + H * horizon) / hh, sand=(330 + H * sand) / hh if sand else 0.0, **kw)
 
 def thing(a, **kw):
     """What the lead holds or looks at: 'cig' or 'vape'."""
@@ -53,13 +58,13 @@ def puff_cloud(cr, a, x, y, size, alpha, t=None):
 
 def tile(cr, i, show, fn):
     """One of four picture tiles (2 x 2). show 0..1 pops it in."""
-    tw, th = 300, 360
+    tw, th = 284, 350
     if show <= 0: return
-    x = 20 + (i % 2) * (tw + 20); y = 20 + (i // 2) * (th + 20)
-    cr.save(); cr.translate(x + tw / 2, y + th / 2); sc = 0.9 + 0.1 * show; cr.scale(sc, sc); cr.translate(-tw / 2, -th / 2)
+    x = 30 + (i % 2) * (tw + 32); y = 18 + (i // 2) * (th + 34)
+    cr.save(); cr.translate(x + tw / 2, y + th / 2 - (1 - show) * 60); cr.rotate((-0.022, 0.016, 0.019, -0.013)[i % 4]); sc = 0.94 + 0.06 * show; cr.scale(sc, sc); cr.translate(-tw / 2, -th / 2)
     if show < 1: cr.push_group()
-    M.rrect(cr, 0, 0, tw, th, 24); M.fill(cr, M.CREAM, 0.9)
-    cr.save(); M.rrect(cr, 0, 0, tw, th, 24); cr.clip(); cr.new_path()
+    M.rrect(cr, -9, -9, tw + 18, th + 18, 8); M.fill(cr, M.CREAM); M.rrect(cr, 0, 0, tw, th, 5); M.fill(cr, ('#E2AF63', '#8FB3B2', '#C9804F', '#A9B98C')[i % 4], lift=0)
+    cr.save(); M.rrect(cr, 0, 0, tw, th, 5); cr.clip(); cr.new_path()
     fn(cr, tw, th)
     cr.restore()
     if show < 1:
@@ -85,9 +90,18 @@ def breath(a):
     return level, label
 
 def soft_bg(cr, a):
-    """Calm background for scenes where the app draws the user's own words. No empty boxes."""
-    for k, (fx, fy, r, col) in enumerate(((0.2, 0.25, 190, M.CREAM), (0.8, 0.5, 240, M.APRICOT_SOFT), (0.35, 0.85, 210, M.CREAM))):
-        M.circle(cr, W * fx + math.sin(a.t * 0.25 + k * 2) * 26, H * fy + math.cos(a.t * 0.2 + k) * 20, r); M.fill(cr, col, 0.55)
+    """A sheet of lined paper, taped up, where the app draws the user's own words. Leaves drift past."""
+    import paper
+    for k in range(7):
+        x = (90 + k * 197 + math.sin(a.t * 0.5 + k) * 24) % (W + 40) - 20; y = ((k * 173 + a.t * (15 + k * 2)) % 1300) - 260
+        cr.save(); cr.translate(x, y); cr.rotate(a.t * 0.25 + k); cr.new_path(); cr.move_to(0, -34); cr.curve_to(26, -12, 20, 22, 0, 34); cr.curve_to(-20, 22, -26, -12, 0, -34); cr.close_path()
+        M.fill(cr, ('#D98440', '#8A9A55', '#B4553A', '#E2AF63')[k % 4]); cr.restore()
+    cr.save(); cr.translate(W / 2, 330); cr.rotate(-0.015 + 0.004 * math.sin(a.t * 0.8)); cr.translate(-W / 2, -330)
+    M.rrect(cr, 34, 20, W - 68, 650, 5); M.fill(cr, M.CREAM)
+    for k in range(8): cr.new_path(); cr.move_to(74, 130 + k * 66); cr.line_to(W - 74, 130 + k * 66); M.stroke(cr, '#9FB7BE', 2.6, 0.8)
+    cr.new_path(); cr.move_to(112, 40); cr.line_to(112, 650); M.stroke(cr, '#D98F7A', 2.4, 0.7)
+    paper.tape(cr, 90, 26, 130, 36, -0.5); paper.tape(cr, W - 90, 26, 130, 36, 0.45)
+    M.heart(cr, W - 116, 610, 0.42 * (1 + 0.04 * math.sin(a.t * 3)), colour='#D4683F'); cr.restore()
 
 def speech(cr, x, y, w, h, tail_x, words=None, size=34, alpha=1.0, dots_t=None):
     M.rrect(cr, x, y, w, h, 28); M.fill(cr, M.CREAM, alpha)
@@ -97,10 +111,14 @@ def speech(cr, x, y, w, h, tail_x, words=None, size=34, alpha=1.0, dots_t=None):
         d = int(dots_t * 2.5) % 3
         for k in range(3): M.circle(cr, x + w / 2 + (k - 1) * 22, y + h / 2, 7); M.fill(cr, M.SLATE, (1.0 if k == d else 0.35) * alpha)
 
+def paper_tape(cr, x, y, rot=-0.05):
+    import paper
+    paper.tape(cr, x, y, 120, 34, rot)
+
 def dip_chart(cr, a, x, y, w, h, upto):
     """The core picture: a flat line marked Normal. The mood line sags below it as each one wears off.
     A puff lifts it back to the flat line, never above."""
-    M.rrect(cr, x, y, w, h, 20); M.fill(cr, M.CREAM, 0.92)
+    M.rrect(cr, x, y, w, h, 5); M.fill(cr, M.CREAM)
     ny = y + h * 0.34
     cr.new_path(); cr.move_to(x + 24, ny); cr.line_to(x + w - 24, ny); cr.set_dash([10, 8]); M.stroke(cr, M.PALE, 3.5); cr.set_dash([])
     M.text(cr, 'Normal', x + w - 24 - M.text_width(cr, 'Normal', 24), ny - 12, 24, M.SLATE)
@@ -117,26 +135,35 @@ def dip_chart(cr, a, x, y, w, h, upto):
             M.circle(cr, x + 30 + (w - 60) * c / n, ny, 9); M.fill(cr, M.SLATE)
 
 # ---------------------------------------------------------------- Day 1: The trap
+def mouse_room(cr, a, base):
+    """A kitchen corner at mouse height: wallpaper, skirting board, a mouse hole, floorboards."""
+    for k in range(9): cr.rectangle(-26 + k * 82, -260, 34, base + 200); M.fill(cr, '#8AA9AE', lift=0)
+    cr.rectangle(-30, base - 118, W + 60, 96); M.fill(cr, M.CREAM); cr.rectangle(-30, base - 118, W + 60, 14); M.fill(cr, '#E4D5B4')
+    cr.new_path(); cr.move_to(30, base - 22); cr.line_to(30, base - 62); cr.curve_to(30, base - 112, 118, base - 112, 118, base - 62); cr.line_to(118, base - 22); cr.close_path(); M.fill(cr, '#26333C', lift=0)
+    cr.rectangle(-30, base - 24, W + 60, 900); M.fill(cr, '#9A6B42')
+    for k in range(4): cr.rectangle(-30, base + 48 + k * 84, W + 60, 4); M.fill(cr, '#6F4A2B', lift=0)
+    for k, x in enumerate((210, 470, 90, 380)): cr.rectangle(x, base + (-22, 50, 134, 134)[k], 4, 74); M.fill(cr, '#6F4A2B', lift=0)
+
 def mouse_walk(cr, a):
-    base = H * 0.68
-    floor(cr, 0.68, '#C9D4E0')
-    M.circle(cr, W * 0.74, base - 80, 150); M.fill(cr, M.CREAM, 0.6)
-    M.trap(cr, W * 0.64, base, 1.25, bait='cheese')
-    for k, (dx, dy) in enumerate(((-70, -150), (60, -170), (95, -95))):
+    base = 560
+    mouse_room(cr, a, base)
+    M.circle(cr, 440, base - 120, 230); M.fill(cr, '#F6E3B0', 0.30); M.circle(cr, 470, base - 100, 150); M.fill(cr, '#F9EBC4', 0.45)
+    M.trap(cr, 440, base + 56, 1.2, bait='cheese')
+    for k, (dx, dy) in enumerate(((-70, -170), (60, -200), (105, -110))):
         tw = (math.sin(a.t * 2.2 + k * 2.1) + 1) / 2
-        M.circle(cr, W * 0.74 + dx, base - 30 + dy, 4 + 5 * tw); M.fill(cr, '#F6C445', 0.5 + 0.5 * tw)
-    M.mouse(cr, lerp(30, 96, ease(a.p * 1.2)), base + 60, 1.45, t=a.t, walking=a.p < 0.83)
+        M.circle(cr, 520 + dx, base + dy, 5 + 6 * tw); M.fill(cr, '#F2B92F', 0.8)
+    M.mouse(cr, lerp(74, 176, ease(a.p * 1.2)), base + 150, 1.3, t=a.t, walking=a.p < 0.83)
 
 def mouse_story(cr, a):
-    base = H * 0.72
-    floor(cr, 0.72, '#C9D4E0')
+    base = 560
+    mouse_room(cr, a, base)
     swap = a.ep(0.45, 0.72)
-    M.trap(cr, W * 0.64, base, 1.25, bait='cheese', swap=swap, product=a.product)
-    M.mouse(cr, 92, base + 50, 1.45, t=a.t, unsure=True)
+    M.trap(cr, 440, base + 56, 1.2, bait='cheese', swap=swap, product=a.product)
+    M.mouse(cr, 176, base + 150, 1.3, t=a.t, unsure=True)
     b = a.ep(0.1, 0.2)
-    if b > 0: speech(cr, 250, 130 + (1 - b) * 20, 380, 110, 520, 'You love this.', 40, alpha=b)
+    if b > 0: speech(cr, 240, 170 + (1 - b) * 20, 380, 120, 520, 'You love this.', 46, alpha=b)
     q = (math.sin(a.t * 1.6) + 1) / 2
-    M.text(cr, '?', 200, base - 200 - q * 10, 64, M.SLATE, center=True, a=0.5 + 0.4 * q)
+    M.text(cr, '?', 120, base - 150 - q * 12, 120, M.CREAM, center=True, a=0.95, font=M.TITLE)
 
 def title_card(cr, a):
     for k in range(3):
@@ -147,23 +174,23 @@ def title_card(cr, a):
 
 def school(cr, a):
     """New copy: first the teenager with friends, laughing, nothing in the hand. Then the first puff: a cough, not a smile."""
-    wall(cr, '#DCE5F0', 0.3)
-    cr.rectangle(0, 150, W, 420); M.fill(cr, '#D9C7B4')
+    wall(cr, '#A9C1C6', 0.3)
+    cr.rectangle(0, 150, W, 420); M.fill(cr, '#B9764F')
     for r_ in range(7):
         for c in range(6):
-            M.rrect(cr, c * 118 - (59 if r_ % 2 else 0) + 6, 160 + r_ * 58, 106, 46, 6); M.fill(cr, '#CDB8A2', 0.7)
-    floor(cr, 0.73, '#BFC8B0')
+            M.rrect(cr, c * 118 - (59 if r_ % 2 else 0) + 6, 160 + r_ * 58, 106, 46, 6); M.fill(cr, M.mix('#C98660', '#A9653F', ((r_ * 7 + c * 5) % 9) / 9), lift=0.5)
+    floor(cr, 0.73, '#7F9158')
     teen = 'teen_d' if a.vape else 'teen_a'
     before = bool(re.search(r'nothing in their hand|at a table', a.row['Visual direction'].lower())) and a.p < 0.36
     coughing = not before and a.p < 0.72
     c = (math.sin(a.t * 9) + 1) / 2 if coughing else 0
     side = 'laugh' if before else ('unsure' if coughing else 'smile')
     P(cr, 112, 750, 1.55, who='teen_b', face=side, t=a.t)
-    P(cr, 560, 750, 1.55, who='teen_c', face=side, t=a.t + 2)
+    P(cr, 582, 750, 1.5, who='teen_c', face=side, t=a.t + 2)
     if before:
         P(cr, 335, 762, 1.72, who=teen, face='laugh', l='down', r='up', t=a.t)
         return
-    P(cr, 335, 762, 1.72, who=teen, face='cough' if coughing else 'neutral', l='mouth' if coughing else 'down', r='out',
+    P(cr, 335, 762, 1.72, who=teen, face='cough' if coughing else 'neutral', l='mouth' if coughing else 'down', r='hold',
       hold=thing(a), lean=(-0.2 - 0.05 * c) if coughing else 0.0, t=a.t)
     if coughing:
         for k in range(3):
@@ -177,13 +204,13 @@ def routine(cr, a):
         if a.vape: M.vape(c, w * 0.66, h * 0.66 - 118, 0.95, wisp=False)
         else: M.cigarette(c, w * 0.52, h * 0.66 - 14, 130, wisp=True, t=a.t, wisp_h=120)
     def office(c, w, h):
-        c.rectangle(0, 0, w, h * 0.8); M.fill(c, '#C9D4E0')
+        c.rectangle(-5, -5, w + 10, h * 0.8); M.fill(c, '#8FB3B2', lift=0)
         M.rrect(c, 24, 70, 110, h * 0.8 - 70, 8); M.fill(c, M.SLATE)
         for k in range(2): M.rrect(c, 160 + k * 66, 50, 50, 60, 6); M.fill(c, M.CREAM, 0.7)
-        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#AEB9C6')
+        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#5E7F86')
         P(c, w * 0.68, h * 0.95, 0.78, who=a.lead, face='neutral', r='hold', hold=thing(a), t=a.t)
     def drive(c, w, h):
-        c.rectangle(0, h * 0.72, w, h * 0.28); M.fill(c, '#AEB9C6')
+        c.rectangle(0, h * 0.72, w, h * 0.28); M.fill(c, '#7E5837')
         M.car(c, w / 2, h * 0.78, 0.82)
         M.circle(c, w * 0.5, h * 0.27, 78); M.fill(c, M.MIST)
         M.vape(c, w * 0.5 - 14, h * 0.19, 0.8, t=a.t)
@@ -215,7 +242,7 @@ def seesaw(cr, a):
     dip_chart(cr, a, 230, 560, 400, 190, clamp(a.t / max(6.0, a.T - 2)))
 
 def desk(cr, a):
-    wall(cr, '#D5DDE6', 0.7)
+    wall(cr, '#A8B79A', 0.7); floor(cr, 0.7, '#8A6A4B')
     M.clock(cr, 530, 120, 70, hour=11, minute=(a.t * 2.5) % 60)
     bx, by = 165, 135
     M.circle(cr, bx, by, 100); M.fill(cr, M.CREAM); M.circle(cr, bx + 70, by + 104, 17); M.fill(cr, M.CREAM); M.circle(cr, bx + 100, by + 140, 10); M.fill(cr, M.CREAM)
@@ -232,7 +259,7 @@ def desk(cr, a):
     dip_chart(cr, a, 40, 566, 580, 190, clamp(a.t / max(6.0, a.T - 3)))
 
 def crowd(cr, a):
-    floor(cr, 0.86, '#C9D4E0')
+    floor(cr, 0.80, '#5E8089')
     M.crowd(cr, 24, 70, W - 48, 690, t=a.t, reveal=clamp(a.t / 4.5))
 
 def door(cr, a):
@@ -299,10 +326,18 @@ def scale_state(a):
     if not st['drop'] and not st['lift']: tilt += 0.015 * math.sin(a.t * 1.3)
     return left, right, tilt, drop, lift
 
+def scale_room(cr, y):
+    """Striped wallpaper and the table the scale stands on."""
+    for k in range(8): cr.rectangle(-24 + k * 92, -260, 40, y + 260); M.fill(cr, '#385874', lift=0)
+    cr.rectangle(-30, y - 8, W + 60, 900); M.fill(cr, '#7E5837'); cr.rectangle(-30, y - 8, W + 60, 26); M.fill(cr, '#A87444')
+    for k in range(3):
+        cr.new_path(); cr.move_to(-30, y + 80 + k * 95); cr.curve_to(200, y + 60 + k * 95, 420, y + 108 + k * 95, 690, y + 78 + k * 95); M.stroke(cr, '#694828', 3, 0.6)
+
 def scale_scene(cr, a):
     left, right, tilt, drop, lift = scale_state(a)
     inset = a.state.get('inset')
-    M.scale(cr, W / 2, 130 if inset else 210, 1.0 if inset else 1.25, tilt=tilt, left=left, right=right, drop=drop, lift=lift)
+    scale_room(cr, 468 if inset else 640)
+    M.scale(cr, W / 2, 130 if inset else 250, 1.0 if inset else 1.15, tilt=tilt, left=left, right=right, drop=drop, lift=lift)
     if inset == 'cloud':
         f = a.ep(0.2, 0.45) - a.ep(0.5, 0.62) + a.ep(0.7, 0.9) * 1.6
         M.cloud(cr, 330, 560, 0.8, colour=M.mix('#E9EEF4', '#6E7987', clamp(f / 1.6 + 0.15)))
@@ -326,6 +361,7 @@ def scale_scene(cr, a):
 
 def scale_person(cr, a):
     left, right, tilt, drop, lift = scale_state(a)
+    scale_room(cr, 480)
     M.scale(cr, 420, 190, 0.86, tilt=tilt, left=left, right=right)
     step = a.ep(0.7, 0.95) * 26
     P(cr, 118 - step, 765, 1.35, who=a.lead, face='calm', l='down', r='chest', t=a.t)
@@ -413,7 +449,8 @@ def spots(cr, a):
             M.circle(cr, W / 2 + dx * 1.25, 60 + dy * 1.25, 9 + 3 * math.sin(a.t * 2 + k)); M.fill(cr, M.APRICOT, f)
 
 def graph(cr, a):
-    x, y, w, h = 70, 90, 520, 480
+    M.rrect(cr, 24, 40, 612, 640, 4); M.fill(cr, M.CREAM); paper_tape(cr, 330, 42)
+    x, y, w, h = 80, 100, 490, 450
     cr.new_path(); cr.move_to(x, y); cr.line_to(x, y + h); cr.line_to(x + w, y + h); M.stroke(cr, M.DEEP, 5)
     n = int(100 * a.ep(0.05, 0.85)); cr.new_path()
     for i in range(n + 1):
@@ -423,13 +460,13 @@ def graph(cr, a):
     M.stroke(cr, '#E07A5F', 8)
     cr.new_path(); cr.move_to(x + w * 0.45, y + 10); cr.line_to(x + w * 0.45, y + h); cr.set_dash([8, 8]); M.stroke(cr, M.PALE, 3); cr.set_dash([])
     for k in range(5):
-        M.rrect(cr, x + w * 0.5 + k * 52, y + h + 24, 42, 42, 8); M.fill(cr, M.CREAM if a.p * 7 < k + 2.5 else M.APRICOT)
+        M.rrect(cr, x + w * 0.5 + k * 52, y + h + 24, 42, 42, 8); M.fill(cr, M.MIST if a.p * 7 < k + 2.5 else M.APRICOT)
 
 def spots_graph(cr, a):
     f = a.ep(0.45, 0.55)
     if f < 1: spots(cr, a)
     if f > 0:
-        cr.push_group(); cr.set_source_rgba(*M.rgb('#DCE5F0')); cr.paint()
+        cr.push_group(); cr.rectangle(-60, -300, W + 120, 1500); M.fill(cr, '#8FA88F', lift=0)
         t0 = a.t; a.t = max(0.0, a.t - a.T * 0.45); a.p = a.t / (a.T * 0.55); graph(cr, a); a.t = t0; a.p = t0 / a.T
         cr.pop_group_to_source(); cr.paint_with_alpha(f)
 
@@ -479,11 +516,11 @@ def timeline(cr, a, y=690, dark=False):
         x = 70 + (W - 140) * k / (n - 1)
         on = a.said(lab.lower()); lit = (a.t >= on) if on is not None else (a.p * (n + 0.5) > k + 0.5)
         M.circle(cr, x, y, 15); M.fill(cr, M.APRICOT if lit else M.CREAM); M.circle(cr, x, y, 15); M.stroke(cr, M.SLATE, 3)
-        M.text(cr, lab, x, y + 52, 26, (M.CREAM if dark else M.DEEP) if lit else ('#9DB4CF' if dark else '#6E7987'), center=True)
+        M.text(cr, lab, x, y + 52, 26, (M.CREAM if dark else M.DEEP) if lit else ('#B9C9D6' if dark else '#6A5A3C'), center=True)
 
 def heal_timeline(cr, a):
-    M.body_figure(cr, W / 2, 30, 1.08, colour='#C5D6EA', glow=a.p, warm=a.ep(0.05, 0.85))
-    timeline(cr, a)
+    M.body_figure(cr, W / 2, 24, 1.04, colour='#C5D6EA', glow=a.p, warm=a.ep(0.05, 0.85))
+    timeline(cr, a, 650)
 
 def stand_glow(cr, a):
     g = 0.8 + 0.2 * math.sin(a.t * 1.2)
@@ -492,7 +529,7 @@ def stand_glow(cr, a):
     gr.add_color_stop_rgba(0, *M.rgb('#F7C99A', 0.85 * g)); gr.add_color_stop_rgba(1, *M.rgb('#F7C99A', 0))
     cr.rectangle(0, 0, W, H); cr.set_source(gr); cr.fill()
     if 'timeline' in a.row['Visual direction'].lower():
-        P(cr, W / 2, 640, 1.75, who=a.lead, face='calm', t=a.t); timeline(cr, a, 690, dark=True)
+        P(cr, W / 2, 590, 1.65, who=a.lead, face='calm', t=a.t); timeline(cr, a, 636, dark=True)
     else: P(cr, W / 2, 730, 1.9, who=a.lead, face='calm', t=a.t)
 
 # ---------------------------------------------------------------- Day 4: the lost minutes
@@ -500,10 +537,15 @@ def family(a):
     return ('sara', 'ali', 'yusuf') if a.lead != 'sara' else ('omar', 'ali', 'grace')
 
 def dinner(cr, a, stay):
-    wall(cr, '#EADFD0', 0.84); floor(cr, 0.84, '#C9B8A2')
+    wall(cr, '#D9A56C', 0.84); floor(cr, 0.84, '#8E5F3C')
     # balcony door on the right
     M.rrect(cr, 470, 110, 170, 548, 10); M.fill(cr, '#AEBFD3' if not stay else '#56698A')
-    M.rrect(cr, 470, 110, 170, 548, 10); M.stroke(cr, M.CREAM, 10)
+    if stay:
+        M.circle(cr, 590, 200, 26); M.fill(cr, '#F6E3B0')
+        for (sx, sy) in ((500, 180), (530, 260), (600, 300), (560, 150)): M.circle(cr, sx, sy, 3.5); M.fill(cr, M.CREAM)
+    M.rrect(cr, 470, 110, 170, 548, 10); M.stroke(cr, M.CREAM, 12)
+    if stay: cr.new_path(); cr.move_to(476, 390); cr.line_to(634, 390); M.stroke(cr, M.CREAM, 9)
+    M.frame(cr, 60, 60, 110, 130, 0); M.frame(cr, 330, 90, 96, 84, 1)
     # lamp
     cr.new_path(); cr.move_to(240, 0); cr.line_to(240, 120); M.stroke(cr, M.DEEP, 4)
     M.poly(cr, [(190, 170), (290, 170), (268, 112), (212, 112)]); M.fill(cr, M.APRICOT)
@@ -529,28 +571,27 @@ def dinner(cr, a, stay):
             sc = 1.2 if who != child else 1.5
             P(cr, x, 720, sc, who=who, sit=True, face='smile' if not stay else 'laugh', l='table', r='table', t=a.t + x, **ch)
     # table in front of the seated family
-    M.rrect(cr, 14, 588, 448, 30, 12); M.fill(cr, M.WOOD)
-    cr.rectangle(30, 616, 416, 164); M.fill(cr, M.WOOD_DARK)
+    M.tablecloth(cr, 16, 600, 440, 92, 790)
     for x in (88, 228, 368):
         M.ellipse(cr, x, 592, 46, 11); M.fill(cr, M.CREAM)
         M.ellipse(cr, x, 588, 24, 7); M.fill(cr, ('#E07A5F', '#6A994E', '#F2B134')[x % 3])
     # the chat goes on
     d = int(a.t / 2.2) % 2
-    speech(cr, (40, 180)[d], 250, 120, 64, (88, 228)[d] + 10, dots_t=a.t)
+    speech(cr, (40, 180)[d], 268, 120, 64, (88, 228)[d] + 10, dots_t=a.t)
 
 def dinner_leave(cr, a): dinner(cr, a, False)
 def dinner_stay(cr, a): dinner(cr, a, True)
 
 def outside(cr, a):
     wet = a.ep(0.46, 0.56)
-    wall(cr, M.mix(M.WARM_SKY, '#B9C4D2', wet), 0.8)
-    M.rrect(cr, 30, 120, 330, 510, 10); M.fill(cr, '#8FA6C2')
+    wall(cr, M.mix(M.WARM_SKY, '#8C9DA8', wet), 0.8)
+    M.rrect(cr, 30, 60, 330, 570, 4); M.fill(cr, '#A9634A'); M.rrect(cr, 18, 44, 354, 30, 4); M.fill(cr, '#7E4632')
     for r_ in range(3):
-        for c in range(3): M.rrect(cr, 56 + c * 100, 150 + r_ * 100, 74, 70, 6); M.fill(cr, M.CREAM, 0.55)
+        for c in range(3): M.rrect(cr, 56 + c * 100, 150 + r_ * 100, 74, 70, 6); M.fill(cr, '#F3D48F' if (r_ + c) % 3 else '#6D8794')
     M.rrect(cr, 150, 450, 96, 180, 6); M.fill(cr, M.DEEP)
     hot = re.search(r'["“](\d+ ?°C)["”]', a.row['Visual direction'])
     if hot and wet < 1: M.pill(cr, hot.group(1), 198, 410, 30, bg=M.APRICOT, fg=M.INK, a=1 - wet)
-    floor(cr, 0.8, M.mix('#D9C3A8', '#9AA6B4', wet))
+    floor(cr, 0.8, M.mix('#B9794E', '#5F737E', wet))
     if wet < 1:
         cr.push_group(); M.sun(cr, 540, 120, 52, a.t)
         for k in range(3):
@@ -627,8 +668,11 @@ def clocks_stack(cr, a): clock_grid(cr, a, False)
 def clocks_colour(cr, a): clock_grid(cr, a, True)
 
 def cheer(cr, a):
-    wall(cr, '#CFE3F2', 0.62); floor(cr, 0.6, '#A7C796')
+    wall(cr, '#9CC3CC', 0.62); floor(cr, 0.6, '#7F9A4E')
     M.sun(cr, 560, 110, 50, a.t)
+    M.cloud(cr, 140, 90, 1.2, colour=M.CREAM); M.cloud(cr, 400, 190, 0.8, colour=M.CREAM)
+    for k in range(6): M.circle(cr, 30 + k * 125, 462, 62 + (k % 2) * 14); M.fill(cr, ('#55793F', '#6B8C46')[k % 2])
+    floor(cr, 0.6, '#7F9A4E')
     M.goal(cr, 40, 560, 250, 200)
     M.ball(cr, 150, 520 - abs(math.sin(a.t * 3)) * 30, 24)
     hop = abs(math.sin(a.t * 5)) * 14
@@ -636,7 +680,7 @@ def cheer(cr, a):
     P(cr, 520, 745 - abs(math.sin(a.t * 5 + 1)) * 8, 1.4, who=a.lead, face='laugh', l='up', r='up', t=a.t)
 
 def window_calm(cr, a):
-    wall(cr, '#E3DBD0')
+    wall(cr, '#C98F66')
     M.window_scene(cr, 70, 60, 520, 420, warm=True, sun=0.62)
     P(cr, 230, 1010, 1.6, who=a.lead, face='calm', t=a.t)
     fr, _ = breath(a)
@@ -644,25 +688,25 @@ def window_calm(cr, a):
 
 # ---------------------------------------------------------------- Day 6: ride the wave
 def sea_calm(cr, a):
-    M.sea(cr, 0, 0, W, H, waves=0.6, t=a.t, horizon=0.48, sun_rise=a.p)
+    sea_full(cr, waves=0.6, t=a.t, horizon=0.48, sun_rise=a.p)
 
 def beach(cr, a):
     flat = bool(re.search(r'flat', a.row['Visual direction'].lower()))
-    M.sea(cr, 0, 0, W, H, waves=0.3 if flat else 1.0, calm=flat, t=a.t, horizon=0.3, sand=0.5)
+    sea_full(cr, waves=0.3 if flat else 1.0, calm=flat, t=a.t, horizon=0.3, sand=0.5)
     if not flat:   # one wave starts to rise far out
         g = a.ep(0.1, 0.9)
-        M.wave_curve(cr, 40, H * 0.3 - 16 - 80 * g, 380, 16 + 80 * g, peak=0.5, colour='#C5CFDB', width=4, fillc='#5B7BA3')
-    P(cr, 480, 752, 1.22, who=a.lead, face='calm', t=a.t)
+        M.wave_path(cr, 40, H * 0.32 - 100 * g, 400, 20 + 100 * g); cr.close_path(); M.fill(cr, '#4F7299')
+    P(cr, 470, 770, 1.5, who=a.lead, face='calm', t=a.t)
 
 def wave_one(cr, a):
     """One clear wave: rise, peak, fall."""
     x, y, w, h = 40, 230, 580, 330
-    cr.rectangle(0, y + h, W, H - y - h); M.fill(cr, M.SLATE, 0.14)
-    cr.new_path(); cr.move_to(x, y + h); cr.line_to(x + w, y + h); M.stroke(cr, M.PALE, 4)
+    for k, (dy, col) in enumerate(((0, '#6F93AE'),)): cr.rectangle(-30, y + h - 4, W + 60, 800); M.fill(cr, col)
     draw_t = min(a.T * 0.7, 9.0)
     if a.t <= draw_t: upto = ease(a.t / draw_t)
     else: upto = ((a.t - draw_t) / 5.0) % 1.0
-    M.wave_curve(cr, x, y, w, h, upto=1.0 if a.t > draw_t else upto, fillc='#8FA6C2')
+    M.wave_curve(cr, x, y, w, h, upto=1.0 if a.t > draw_t else upto, colour=M.CREAM, fillc='#4F7299')
+    for k in range(3): M._swell(cr, -30, y + h + 60 + k * 70, W + 60, 1300, 12, 130 + 30 * k, (1 if k % 2 else -1) * a.t * 14 + k * 60); M.fill(cr, ('#5A7F9F', '#44668C', '#35557C')[k])
     px, py = M.wave_path(cr, x, y, w, h, upto=upto); cr.new_path()
     M.circle(cr, px, py, 26); M.fill(cr, M.APRICOT, 0.3); M.circle(cr, px, py, 15); M.fill(cr, M.APRICOT)
     if re.search(r'rise', a.row['On-screen text'].lower()):
@@ -674,32 +718,30 @@ def wave_one(cr, a):
 def timer_wave(cr, a):
     M.timer(cr, W / 2, 245, 165, a.p)
     amp = 1 - 0.82 * a.ep(0.08, 0.95)
-    cr.rectangle(0, 720, W, 60); M.fill(cr, M.SLATE, 0.14)
-    M.wave_curve(cr, 50, 480, 560, 240, amp=amp, fillc='#8FA6C2')
+    cr.rectangle(-30, 716, W + 60, 600); M.fill(cr, '#44668C')
+    M.wave_curve(cr, 10, 480, 640, 240, amp=amp, colour=M.CREAM, fillc='#4F7299')
+    M._swell(cr, -30, 770, W + 60, 1300, 12, 140, a.t * 14); M.fill(cr, '#35557C')
 
 def fight(cr, a):
-    M.sea(cr, 0, 0, W, H, waves=1.6, t=a.t, horizon=0.3, warm=False, sun=False, water='#6C8DB5')
+    sea_full(cr, waves=1.6, t=a.t, horizon=0.3, warm=False, sun=False, water='#4B7590')
     wx = lerp(760, -330, a.ep(0.12, 0.8))
     hit = a.ep(0.38, 0.5); up = a.ep(0.72, 0.9)
     rot = -1.25 * hit * (1 - up) - 0.12 * up
     y = 690 + 40 * hit * (1 - up) + math.sin(a.t * 3) * 4
     face = 'unsure' if hit < 0.5 else ('cough' if up < 0.5 else 'down')
     arms = 'fwd' if hit < 0.5 else 'down'
-    M.wave_path(cr, wx - 120, 330, 600, 300); cr.line_to(wx + 480, 640); cr.line_to(wx - 120, 640); cr.close_path(); M.fill(cr, '#7C9CC4')
-    M.wave_curve(cr, wx - 120, 330, 600, 300, colour='#F5F8FB', width=10)
+    M.wave_path(cr, wx - 120, 330, 600, 300); cr.line_to(wx + 480, 900); cr.line_to(wx - 120, 900); cr.close_path(); M.fill(cr, '#5E86A6')
+    M.wave_curve(cr, wx - 120, 330, 600, 300, colour=M.CREAM, width=12)
     P(cr, 300 - 50 * hit, y, 1.3, who=a.lead, face=face, l='down' if hit < 0.5 else 'out', r=arms, rot=rot, t=a.t)
-    cr.rectangle(0, 615, W, 170); M.fill(cr, '#6C8DB5', 0.85)
-    for k in range(2):
-        cr.new_path(); cr.move_to(-20, 650 + k * 60)
-        for i in range(7): cr.curve_to(30 + i * 100 + math.sin(a.t + k) * 14, 640 + k * 60, 70 + i * 100, 662 + k * 60, 90 + i * 100, 650 + k * 60)
-        M.stroke(cr, '#C5CFDB', 3.5, 0.7)
+    for k in range(3): M._swell(cr, -30, 622 + k * 58, W + 60, 1300, 20, 150 + 30 * k, (1 if k % 2 else -1) * a.t * 40 + k * 50); M.fill(cr, ('#5C8AA3', '#44708D', '#325877')[k])
 
 def surf(cr, a):
-    M.sea(cr, 0, 0, W, H, waves=0.8, t=a.t, horizon=0.26, sun_rise=0.5)
+    sea_full(cr, waves=0.8, t=a.t, horizon=0.26, sun_rise=0.5)
     f = a.ep(0.0, 1.0)
-    wx = lerp(-160, 120, f)
-    M.wave_path(cr, wx - 300, 330, 1300, 300, peak=0.5); cr.line_to(wx + 1000, 800); cr.line_to(wx - 300, 800); cr.close_path(); M.fill(cr, '#5B7BA3')
-    M.wave_curve(cr, wx - 300, 330, 1300, 300, peak=0.5, colour='#EEF4FA', width=8)
+    wx = lerp(-190, 20, f)
+    M.wave_path(cr, wx - 300, 330, 1300, 300, peak=0.5); cr.line_to(wx + 1000, 1300); cr.line_to(wx - 300, 1300); cr.close_path(); M.fill(cr, '#4F7F9C')
+    M.wave_curve(cr, wx - 300, 330, 1300, 300, peak=0.5, colour=M.CREAM, width=12)
+    for k in range(2): M._swell(cr, -30, 600 + k * 90, W + 60, 1300, 16, 170 + 40 * k, (1 - 2 * k) * a.t * 26); M.fill(cr, ('#3F6788', '#30507A')[k])
     sx = wx + 430; sy = 372 + math.sin(a.t * 1.7) * 7
     cr.save(); cr.translate(sx, sy); cr.rotate(0.12)
     M.ellipse(cr, 0, 0, 150, 20); M.fill(cr, '#F2B134')
@@ -714,14 +756,14 @@ def breathe_close(cr, a):
 def move(cr, a):
     def water(c, w, h): P(c, w * 0.45, h + 150, 1.25, who=a.lead, face='calm', r='hold', hold='glass', t=a.t)
     def walk(c, w, h):
-        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#BFC8B0')
-        for k in range(3): M.rrect(c, ((k * 140 - a.t * 40) % 420) - 80, 90 + (k % 2) * 40, 80, h * 0.8 - 90 - (k % 2) * 40, 8); M.fill(c, '#C9D4E0')
+        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#7F9158')
+        for k in range(3): M.rrect(c, ((k * 140 - a.t * 40) % 420) - 80, 90 + (k % 2) * 40, 80, h * 0.8 - 90 - (k % 2) * 40, 8); M.fill(c, '#B07A55')
         P(c, w / 2, h * 0.92 - abs(math.sin(a.t * 5)) * 7, 0.88, who=a.lead, face='calm', l='fwd' if math.sin(a.t * 5) > 0 else 'down', r='down' if math.sin(a.t * 5) > 0 else 'fwd', t=a.t)
     def chat(c, w, h): M.phone(c, w / 2, h / 2, 0.98, sos=False, chat=True, t=a.t)
     def sos(c, w, h): M.phone(c, w / 2, h / 2, 0.98, sos=True, t=a.t)
     def phone(c, w, h): M.phone(c, w / 2, h / 2, 0.98, sos=a.p > 0.8, chat=True, t=a.t)
     def gum(c, w, h):   # nicotine gum: medicine is help
-        M.rrect(c, 50, 90, 200, 150, 16); M.fill(c, '#C9D4E0')
+        M.rrect(c, 50, 90, 200, 150, 16); M.fill(c, '#35557C')
         for k in range(8):
             M.rrect(c, 70 + (k % 4) * 44, 110 + (k // 4) * 60, 32, 44, 10); M.fill(c, M.CREAM if k != 5 else '#AEB9C6')
         M.rrect(c, 128, 270 + math.sin(a.t * 1.5) * 5, 44, 58, 12); M.fill(c, M.CREAM); M.rrect(c, 128, 270 + math.sin(a.t * 1.5) * 5, 44, 58, 12); M.stroke(c, M.PALE, 3)
@@ -729,7 +771,7 @@ def move(cr, a):
     for i, fn in enumerate(shots): tile(cr, i, a.seq(i, 4, 0.6), fn)
 
 def words(cr, a):
-    M.sea(cr, 0, 0, W, H, waves=0.7, t=a.t, horizon=0.56, sun_rise=0.6)
+    sea_full(cr, waves=0.7, t=a.t, horizon=0.56, sun_rise=0.6)
     ws = re.findall(r'["“]([^"”]+)["”]', a.row['Visual direction'])[:4]
     for k, wd in enumerate(ws):
         f = a.seq(k, len(ws), 0.5, 0.8)
@@ -737,8 +779,8 @@ def words(cr, a):
 
 def weeks(cr, a):
     wall(cr, M.WARM_SKY, 0.45)
-    M.circle(cr, 470, 350, 70); M.fill(cr, M.APRICOT)
-    cr.rectangle(0, 350, W, 250); M.fill(cr, M.SLATE)
+    M.circle(cr, 470, 340, 80); M.fill(cr, M.APRICOT)
+    cr.rectangle(-30, 350, W + 60, 1000); M.fill(cr, M.SLATE); cr.rectangle(-30, 600, W + 60, 900); M.fill(cr, '#B98B5E')
     upto = a.ep(0.05, 0.85)
     for row in range(2):
         cr.new_path(); n = int(160 * upto)
@@ -746,7 +788,7 @@ def weeks(cr, a):
             f = i / 160
             yy = 400 + row * 80 - math.sin(f * 2 * math.pi * 5 + a.t * 1.5 + row) * (46 - row * 10) * math.exp(-f * 3.2)
             (cr.move_to if i == 0 else cr.line_to)(f * W, yy)
-        M.stroke(cr, '#DCE5F0', 5, 0.9)
+        M.stroke(cr, M.CREAM, 8)
     for k in range(4):
         x = 24 + k * 156
         lit = upto * 4 > k + 0.3
@@ -827,10 +869,14 @@ def balcony(cr, a, warm=0.0):
         M.circle(cr, 500, 430 - 250 * warm, 250); M.fill(cr, '#FBE6D2', 0.6 * warm)
         M.sun(cr, 500, 430 - 250 * warm, 62, a.t)
     for k, (bx, bw, bh) in enumerate(((20, 110, 190), (150, 80, 260), (250, 130, 150), (420, 90, 230), (530, 120, 170))):
-        M.rrect(cr, bx, 548 - bh, bw, bh + 10, 6); M.fill(cr, M.mix('#B4C0CE', '#E3B9A0', warm), 0.8)
-    floor(cr, 0.72, M.mix(M.COOL_FLOOR, '#D9C3A8', warm))
+        M.rrect(cr, bx, 548 - bh, bw, bh + 10, 6); M.fill(cr, M.mix('#8298A8', '#D98F62', warm))
+        for q in range(int(bh // 46)):
+            for c_ in range(int(bw // 34)):
+                if (q * 5 + c_ * 3 + k) % 4: M.rrect(cr, bx + 10 + c_ * 33, 566 - bh + q * 44, 15, 22, 2); M.fill(cr, M.mix('#A9BAC4', '#F6D08A', warm), lift=0)
+    floor(cr, 0.72, M.mix(M.COOL_FLOOR, '#B9794E', warm))
     for k in range(9): cr.rectangle(k * W / 8.2 + 8, 450, 9, H * 0.72 - 450); M.fill(cr, M.CREAM)
-    cr.rectangle(0, 440, W, 14); M.fill(cr, M.CREAM)
+    cr.rectangle(-30, 438, W + 60, 17); M.fill(cr, M.CREAM)
+    M.plant(cr, 54, 606, 0.9, a.t)
 
 def side_table(cr, a, x=520, with_product=True):
     M.rrect(cr, x - 70, 610, 140, 16, 8); M.fill(cr, M.WOOD_DARK); cr.rectangle(x - 8, 624, 16, 130); M.fill(cr, M.WOOD_DARK)
@@ -844,14 +890,18 @@ def lp_sit(cr, a):
     P(cr, 260, 752 - drop, 1.6, who=a.lead, sit=True, chair=True, face='calm', l='lap', r='lap', t=a.t)
 
 def palm(cr, a, cx, cy, s=1.0):
-    c = M.CAST[a.lead]; skin = M.SKIN[c['skin']]; shade = M.mix(skin, M.INK, 0.1)
-    M.rrect(cr, cx - 78 * s, cy + 90 * s, 156 * s, 500 * s, 60 * s); M.fill(cr, skin)
-    M.rrect(cr, cx - 96 * s, cy + 250 * s, 192 * s, 400 * s, 30 * s); M.fill(cr, c['top'])
-    for k in range(4):
-        M.rrect(cr, cx - 122 * s + k * 62 * s, cy - (232 - abs(k - 1.4) * 26) * s, 56 * s, 220 * s, 28 * s); M.fill(cr, skin)
-    cr.save(); cr.translate(cx + 120 * s, cy + 20 * s); cr.rotate(0.6); M.rrect(cr, -28 * s, -120 * s, 58 * s, 170 * s, 28 * s); M.fill(cr, skin); cr.restore()
-    M.rrect(cr, cx - 126 * s, cy - 110 * s, 252 * s, 250 * s, 80 * s); M.fill(cr, skin)
-    cr.new_path(); cr.move_to(cx - 80 * s, cy + 40 * s); cr.curve_to(cx - 30 * s, cy + 80 * s, cx + 40 * s, cy + 70 * s, cx + 84 * s, cy + 10 * s); M.stroke(cr, shade, 4 * s)
+    """An open hand, cut from one sheet."""
+    c = M.CAST[a.lead]; skin = M.SKIN[c['skin']]; shade = M.mix(skin, M.INK, 0.2)
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    M.poly(cr, [(-104, 250), (104, 250), (126, 900), (-126, 900)]); M.fill(cr, c['top'])
+    cr.new_path(); cr.move_to(-66, 262); cr.curve_to(-60, 190, -120, 130, -124, 20); cr.curve_to(-128, -30, -128, -70, -126, -130)
+    for x0, top_, w in ((-126, -196, 54), (-66, -240, 58), (-2, -232, 58), (62, -186, 52)):   # little finger to first finger
+        cr.line_to(x0, -90); cr.line_to(x0, top_ + 26); cr.curve_to(x0, top_ - 8, x0 + w, top_ - 8, x0 + w, top_ + 26); cr.line_to(x0 + w, -92)
+    cr.curve_to(118, -40, 120, -20, 122, 4)
+    cr.curve_to(150, -30, 168, -80, 186, -96); cr.curve_to(212, -112, 232, -88, 220, -62); cr.curve_to(200, 0, 160, 90, 112, 140); cr.curve_to(76, 190, 66, 230, 66, 262); cr.close_path(); M.fill(cr, skin)
+    for x0, y0 in ((-99, -96), (-37, -104), (27, -102), (88, -94)): cr.new_path(); cr.move_to(x0 - 17, y0); cr.curve_to(x0 - 6, y0 + 6, x0 + 6, y0 + 6, x0 + 17, y0); M.stroke(cr, shade, 3.4)
+    for p in (((-100, -20), (-50, -50, 20, -46, 76, -66)), ((-104, 30), (-50, 4, 20, 14, 92, -18)), ((96, 0), (30, 40, 10, 110, 4, 190))): cr.new_path(); cr.move_to(*p[0]); cr.curve_to(*p[1]); M.stroke(cr, shade, 4)
+    M.rrect(cr, -112, 236, 224, 44, 8); M.fill(cr, M.mix(c['top'], M.CREAM, 0.22)); cr.restore()
 
 def lp_palm(cr, a):
     bob = math.sin(a.t * 0.9) * 5
@@ -864,11 +914,14 @@ def lp_smell(cr, a):
     P(cr, W / 2, 1090 + math.sin(a.t * 0.8) * 4, 2.7, who=a.lead, face='down', r='chest', hold='vape_off' if a.vape else 'cig_unlit', t=a.t)
 
 def lp_float(cr, a):
-    def drift(k, speed, y):
-        return ((a.t * speed + k * 300) % (W + 300)) - 150, y + math.sin(a.t * 0.9 + k * 2) * 26
-    x, y = drift(0, 34, 180); M.item(cr, 'feather', x, y, 2.6)
-    x, y = drift(1, 26, 420); M.scale(cr, x, y - 80, 0.5, tilt=1.2, left_label=None, right_label=None)
-    x, y = drift(2, 40, 650); M.clock(cr, x, y, 78, hour=4, minute=(a.t * 4) % 60)
+    """Small pictures from Day 2 drift past, hung on threads."""
+    for k in range(4): M.cloud(cr, ((a.t * (6 + k * 3) + k * 210) % (W + 260)) - 130, (-60, 300, 560, 830)[k], (1.5, 1.1, 1.7, 1.3)[k], colour='#B7C6CF')
+    def hang(k, x0, y0, L):
+        sw = math.sin(a.t * 0.9 + k * 2.1) * 0.07; x = x0 + math.sin(a.t * 0.35 + k) * 26
+        cr.save(); cr.translate(x, -320); cr.rotate(sw); cr.new_path(); cr.move_to(0, 0); cr.line_to(0, y0 + 320 - L); M.stroke(cr, M.CREAM, 3, 0.9); cr.translate(0, y0 + 320)
+    hang(0, 170, 190, 70); M.item(cr, 'feather', 0, 0, 3.4); cr.restore()
+    hang(1, 440, 330, 10); M.scale(cr, 0, 0, 0.78, tilt=1.2, left=['feather'], right=['coin', 'heart', 'clock'], left_label=None, right_label=None); cr.restore()
+    hang(2, 180, 600, 92); M.clock(cr, 0, 0, 96, hour=4, minute=(a.t * 4) % 60); cr.restore()
 
 def lp_seat(cr, a, face, r, hold):
     balcony(cr, a); side_table(cr, a, with_product=False)
@@ -898,11 +951,10 @@ def lp_questions(cr, a):
 
 def lp_out(cr, a):
     """The cigarette pressed out (the smoke stops), or the vape switched off and put down."""
-    cr.rectangle(0, 470, W, 320); M.fill(cr, M.WOOD)
-    cr.rectangle(0, 470, W, 14); M.fill(cr, M.WOOD_DARK, 0.5)
+    cr.rectangle(-30, 440, W + 60, 900); M.fill(cr, M.WOOD_DARK); cr.rectangle(-30, 440, W + 60, 26); M.fill(cr, M.WOOD)
     c = M.CAST[a.lead]; skin = M.SKIN[c['skin']]
     away = a.ep(0.45, 0.8)
-    hx, hy = 470 + away * 260, 330 - away * 60
+    hx, hy = 452 + away * 330, 452 - away * 190
     if a.vape:
         on = a.p < 0.35
         product(cr, a, W / 2 - 20, 540, 1.1, on=on)
@@ -912,9 +964,14 @@ def lp_out(cr, a):
         M.stub(cr, W / 2 - 40, 540, 250)
         fade = 1 - a.ep(0.1, 0.5)
         if fade > 0: M.smoke(cr, W / 2 + 62, 512, 240 * (0.4 + 0.6 * fade), w=12, a=0.6 * fade, t=a.t)
-    cr.new_path(); cr.move_to(hx + 320, hy - 210); cr.line_to(hx + 60, hy - 30); M.stroke(cr, c['top'], 92)
-    M.circle(cr, hx, hy, 62); M.fill(cr, skin)
-    for k in range(3): M.rrect(cr, hx - 70 + k * 30, hy + 10 + k * 8, 34, 76, 17); M.fill(cr, skin)
+    top = c['top']
+    M._limb(cr, hx + 330, hy - 250, 74, hx + 74, hy - 52, 52); M.fill(cr, top)
+    M._limb(cr, hx + 96, hy - 70, 56, hx + 78, hy - 56, 56); M.fill(cr, M.mix(top, M.CREAM, 0.22))
+    cr.save(); cr.translate(hx, hy); cr.rotate(0.66)     # the hand, seen from the side: fingers pinch, thumb below
+    M._limb(cr, 44, -8, 48, -34, 6, 40); M.fill(cr, skin)
+    for k in range(3): M._limb(cr, -30, -18 + k * 24, 17, -92 + k * 8, 24 + k * 16, 14); M.fill(cr, M.mix(skin, M.INK, 0.03 * k), lift=0.6)
+    M._limb(cr, 18, 34, 18, -48, 62, 15); M.fill(cr, M.mix(skin, M.INK, 0.08), lift=0.7)
+    cr.restore()
 
 def bags(cr, a):
     """Packs, lighters and pipes go in one bag. The vape, pods and charger go in a second, smaller bag with a
@@ -922,9 +979,11 @@ def bags(cr, a):
     vis = a.row['Visual direction'].lower()
     two = bool(re.search(r'second|two tied bags|battery mark|both bags', vis))
     ebin = not two or bool(re.search(r'e-waste|battery box|battery bin', vis))
-    floor(cr, 0.82, '#AEB9C6')
+    floor(cr, 0.82, '#6E8288')
     if 'door' in vis:
-        M.rrect(cr, 500, 90, 190, 560, 8); M.fill(cr, '#7F93AB'); M.circle(cr, 524, 380, 9); M.fill(cr, M.APRICOT)
+        M.rrect(cr, 478, 72, 230, 580, 4); M.fill(cr, M.CREAM); M.rrect(cr, 496, 90, 212, 562, 3); M.fill(cr, '#2C6E69')
+        for q in range(2): M.rrect(cr, 534, 130 + q * 250, 150, 200, 4); M.fill(cr, '#235A56')
+        M.circle(cr, 516, 390, 11); M.fill(cr, M.APRICOT)
     base = 690
     bx = 170
     sx_, ex = (360, 545) if (two and ebin) else (455, 480)
@@ -933,10 +992,16 @@ def bags(cr, a):
     order = [(k, 0) for k in to_bag] + [(k, 1) for k in to_bin]
     if a.vape: order = [(k, 1) for k in to_bin] + [(k, 0) for k in to_bag]
     n = len(order)
+    t2 = a.said(r'\b(vapes?|pods?)\b')
+    if t2 and (t2 < 2.5 or t2 > a.T * 0.6): t2 = None
     tx = sx_ if two else ex
     ttop = base - (200 * 0.95 if two else 206 * 1.5)
     for i, (kind, where) in enumerate(order):
-        f = clamp((a.p - 0.05 - i * 0.62 / n) / (0.62 / n * 0.95))
+        if t2 and not a.vape:      # each thing falls while the narrator talks about it
+            k, m = (i, len(to_bag)) if where == 0 else (i - len(to_bag), len(to_bin))
+            t0, t1 = (0.6, t2 - 0.3) if where == 0 else (t2 + 0.3, min(a.T * 0.72, t2 + 9))
+            f = clamp((a.t - t0 - (t1 - t0) * k / m) / min(2.6, (t1 - t0) / m * 0.95))
+        else: f = clamp((a.p - 0.05 - i * 0.62 / n) / (0.62 / n * 0.95))
         if 0 < f < 1:
             x = bx if where == 0 else tx
             top = base - 200 * 1.4 if where == 0 else ttop
@@ -961,10 +1026,12 @@ def lp_final(cr, a):
     P(cr, 280, 752, 1.65, who=a.lead, face='smile', l='open', r='open', t=a.t)
 
 # ---------------------------------------------------------------- Day 7: no-smoke version
-def room(cr, a, warm=0.0, open_=False):
-    wall(cr, M.mix('#D5DDE6', '#F3E4D2', warm), 0.8); floor(cr, 0.8, M.mix(M.COOL_FLOOR, '#D9C3A8', warm))
+def room(cr, a, warm=0.0, open_=False, pictures=True):
+    wall(cr, M.mix('#A3B2B8', '#E9BE8A', warm), 0.8); floor(cr, 0.8, M.mix(M.COOL_FLOOR, '#B9794E', warm))
     if warm > 0.5: M.window_scene(cr, 330, 70, 280, 380, warm=True, sun=0.75 - 0.25 * warm, open_=open_)
     else: M.window_scene(cr, 330, 70, 280, 380, warm=False)
+    if pictures: M.frame(cr, 60, 40, 130, 150, 0); M.frame(cr, 210, 90, 90, 80, 1)
+    M.plant(cr, 590, 690, 1.25, a.t)
 
 def ns_sit(cr, a):
     room(cr, a)
@@ -983,11 +1050,13 @@ def prepare_nosmoke(rows, variant):
 def outline(cr, a, cx=W / 2, alpha=1.0, y=560):
     if alpha <= 0.01: return
     if a.vape: product(cr, a, cx, y - 40, 1.0, dashed=True, alpha=alpha)
-    else: M.cigarette(cr, cx - 150, y - 34, 300, dashed=True, alpha=alpha)
+    else: M.cigarette(cr, cx - 150, y - 6, 300, dashed=True, alpha=alpha)
 
 def ns_table(cr, a, warm=0.0):
     room(cr, a, warm)
-    M.rrect(cr, 30, 560, 600, 30, 12); M.fill(cr, M.WOOD); cr.rectangle(60, 588, 540, 200); M.fill(cr, M.WOOD_DARK)
+    f_ = 'closed' if re.search(r'smell|picture', a.row['On-screen text'].lower()) else ('smile' if warm > 0.6 else 'neutral')
+    P(cr, 250, 742, 1.5, who=a.lead, sit=True, chair=True, face=f_, l='table', r='table', t=a.t)
+    M.tablecloth(cr, 6, 610, 648, 96, 800, check='#3E6B73')
 
 def ns_outline(cr, a):
     st = a.state; a0, a1 = st.get('a0', 1.0), st.get('a1', 1.0)
@@ -1000,20 +1069,19 @@ def ns_fade(cr, a):
     st = a.state; f = a.ep(0.1, 0.75)
     ns_table(cr, a, warm=f * 0.9)
     outline(cr, a, 250, lerp(st.get('a0', 0.55), 0.0, f))
-    M.circle(cr, 250, 500, 60 + 90 * f); M.fill(cr, '#FBE6D2', 0.5 * f)
 
 def ns_wave(cr, a):
     ns_table(cr, a)
     outline(cr, a, 250, a.state.get('a1', 0.55))
-    dip_chart(cr, a, 40, 60, 270, 230, clamp(a.t / max(4.0, a.T - 2)))
+    dip_chart(cr, a, 30, 20, 290, 240, clamp(a.t / max(4.0, a.T - 2)))
 
 def ns_questions(cr, a):
-    room(cr, a)
+    room(cr, a, pictures=False)
     P(cr, 190, 752, 1.5, who=a.lead, sit=True, chair=True, face='neutral', l='lap', r='lap', t=a.t)
-    question_marks(cr, a, [(130, 120), (250, 230), (150, 330)])
+    question_marks(cr, a, [(84, 130), (222, 106), (150, 232)])
 
 def ns_breathe(cr, a):
-    wall(cr, '#D5DDE6')
+    wall(cr, '#93B0B4')
     fr, lab = breath(a)
     M.breathing_circle(cr, W / 2, 285, 225, fr, lab)
     P(cr, W / 2, 1020, 1.5, who=a.lead, sit=True, face='closed', l='lap', r='lap')
@@ -1021,18 +1089,19 @@ def ns_breathe(cr, a):
 def ns_final(cr, a):
     warm = 0.6 + 0.4 * a.ep(0.0, 0.5)
     room(cr, a, warm, open_=True)
-    M.circle(cr, 470, 300, 330); M.fill(cr, '#FBE6D2', 0.35 * warm)
-    P(cr, 220, 752, 1.6, who=a.lead, face='smile', l='open', r='open', t=a.t)
+    M.poly(cr, [(330, 450), (610, 450), (520, 1200), (-40, 1200)]); M.fill(cr, '#F9DFA8', 0.34 * warm, lift=0)
+    P(cr, 230, 752, 1.6, who=a.lead, face='smile', l='open', r='open', t=a.t)
 
 # ---------------------------------------------------------------- Day 7.5: your script
 def scale_tipped(cr, a):
     left, right, tilt, _, _ = scale_state(a)
-    M.scale(cr, W / 2, 210, 1.25, tilt=tilt, left=left, right=right)
+    scale_room(cr, 640)
+    M.scale(cr, W / 2, 250, 1.15, tilt=tilt, left=left, right=right)
 
 def tools(cr, a):
     def water(c, w, h): M.glass(c, w / 2, h / 2 + 10, 1.9)
     def walk(c, w, h):
-        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#BFC8B0')
+        c.rectangle(0, h * 0.8, w, h * 0.2); M.fill(c, '#7F9158')
         s = math.sin(a.t * 5)
         P(c, w / 2, h * 0.92 - abs(s) * 7, 0.88, who=a.lead, face='calm', l='fwd' if s > 0 else 'down', r='down' if s > 0 else 'fwd', t=a.t)
     def circle_(c, w, h):
@@ -1051,26 +1120,26 @@ def sos(cr, a):
 
 # ---------------------------------------------------------------- registry
 DRAW = {
-    'mouse_walk': S(mouse_walk), 'mouse_story': S(mouse_story), 'title': S(title_card, bg=M.SLATE, cam='none'), 'school': S(school),
-    'routine': S(routine, cam='none'), 'seesaw': S(seesaw, cam='none'), 'desk': S(desk, cam='none'), 'crowd': S(crowd),
+    'mouse_walk': S(mouse_walk, bg='#7D9CA3'), 'mouse_story': S(mouse_story, bg='#7D9CA3'), 'title': S(title_card, bg=M.SLATE, cam='none'), 'school': S(school),
+    'routine': S(routine, bg='#B98B5E', cam='none'), 'seesaw': S(seesaw, bg='#E5CFA0', cam='none'), 'desk': S(desk, cam='none'), 'crowd': S(crowd, bg='#86A9AE'),
     'door': S(door, bg='#2B3A4F'), 'door_open': S(door_open, bg='#2B3A4F'),
-    'scale': S(scale_scene, bg='#C3D2E4', cam='none'), 'scale_person': S(scale_person, bg='#C3D2E4'), 'scale_tipped': S(scale_tipped, bg='#C3D2E4'),
-    'body_turn': S(body_turn), 'body_glow': S(body_glow, bg='#F3E9DC'), 'smoke_in': S(smoke_in), 'lungs_grey': S(lungs_grey), 'lungs_heal': S(lungs_heal, bg='#F3E9DC'),
-    'heart_co': S(heart_co), 'heart_heal': S(heart_heal, bg='#F3E9DC'), 'spots': S(spots), 'spots_graph': S(spots_graph, cam='none'), 'graph': S(graph, cam='none'), 'senses': S(senses),
-    'vapes': S(vapes), 'shisha': S(shisha), 'globe': S(globe), 'body_breathe': S(body_breathe, cam='none'),
-    'heal_timeline': S(heal_timeline, bg='#F3E9DC', cam='none'), 'stand_glow': S(stand_glow, bg='#22364F'),
-    'dinner_leave': S(dinner_leave), 'dinner_stay': S(dinner_stay), 'outside': S(outside), 'foggy': S(foggy, cam='none'),
-    'clocks_stack': S(clocks_stack, cam='none'), 'clocks_colour': S(clocks_colour, cam='none'), 'cheer': S(cheer), 'window_calm': S(window_calm),
-    'sea': S(sea_calm), 'beach': S(beach), 'wave_one': S(wave_one, bg='#EEF3F8', cam='none'), 'timer': S(timer_wave, bg='#EEF3F8', cam='none'),
-    'fight': S(fight), 'surf': S(surf), 'breathe': S(breathe_close, cam='none'), 'move': S(move, cam='none'), 'words': S(words),
-    'weeks': S(weeks, cam='none'), 'emergency': S(emergency, bg='#DCE5F0', cam='none'),
-    'lp_sit': S(lp_sit, bg=M.COOL_SKY), 'lp_palm': S(lp_palm, bg='#CFD8E2'), 'lp_smell': S(lp_smell, bg=M.COOL_SKY, cam='none'), 'lp_float': S(lp_float, bg='#CFD8E2', cam='none'),
-    'lp_puff': S(lp_puff, bg=M.COOL_SKY), 'lp_exhale': S(lp_exhale, bg=M.COOL_SKY), 'lp_questions': S(lp_questions, bg=M.COOL_SKY, cam='none'),
-    'soft': S(soft_bg, bg='#E6ECF3', cam='none'), 'lp_out': S(lp_out, bg='#CFD8E2'), 'bags': S(bags, bg='#D5DDE6', cam='none'),
+    'scale': S(scale_scene, bg='#2F4B66', cam='none'), 'scale_person': S(scale_person, bg='#2F4B66'), 'scale_tipped': S(scale_tipped, bg='#2F4B66'),
+    'body_turn': S(body_turn, bg='#35506A'), 'body_glow': S(body_glow, bg='#2F4B66'), 'smoke_in': S(smoke_in, bg='#35506A'), 'lungs_grey': S(lungs_grey, bg='#A9B2AE'), 'lungs_heal': S(lungs_heal, bg='#EBD3A6'),
+    'heart_co': S(heart_co, bg='#A9B2AE'), 'heart_heal': S(heart_heal, bg='#EBD3A6'), 'spots': S(spots, bg='#35506A'), 'spots_graph': S(spots_graph, bg='#35506A', cam='none'), 'graph': S(graph, bg='#C9D3C8', cam='none'), 'senses': S(senses),
+    'vapes': S(vapes, bg='#A9BBAF'), 'shisha': S(shisha, bg='#8FA88F'), 'globe': S(globe), 'body_breathe': S(body_breathe, bg='#93B0B4', cam='none'),
+    'heal_timeline': S(heal_timeline, bg='#EBD3A6', cam='none'), 'stand_glow': S(stand_glow, bg='#22364F'),
+    'dinner_leave': S(dinner_leave), 'dinner_stay': S(dinner_stay), 'outside': S(outside), 'foggy': S(foggy, bg='#6F8796', cam='none'),
+    'clocks_stack': S(clocks_stack, bg='#6F8796', cam='none'), 'clocks_colour': S(clocks_colour, bg='#6F8796', cam='none'), 'cheer': S(cheer), 'window_calm': S(window_calm),
+    'sea': S(sea_calm), 'beach': S(beach), 'wave_one': S(wave_one, bg='#D8DDC9', cam='none'), 'timer': S(timer_wave, bg='#D8DDC9', cam='none'),
+    'fight': S(fight), 'surf': S(surf), 'breathe': S(breathe_close, bg='#93B0B4', cam='none'), 'move': S(move, bg='#5E8089', cam='none'), 'words': S(words),
+    'weeks': S(weeks, cam='none'), 'emergency': S(emergency, bg='#86A0AE', cam='none'),
+    'lp_sit': S(lp_sit, bg=M.COOL_SKY), 'lp_palm': S(lp_palm, bg='#9FB3C0'), 'lp_smell': S(lp_smell, bg=M.COOL_SKY, cam='none'), 'lp_float': S(lp_float, bg='#9FB3C0', cam='none'),
+    'lp_puff': S(lp_puff, bg=M.COOL_SKY, cam=(1.03, 1.3, 330, 600)), 'lp_exhale': S(lp_exhale, bg=M.COOL_SKY, cam=(1.12, 1.62, 330, 560)), 'lp_questions': S(lp_questions, bg=M.COOL_SKY, cam='none'),
+    'soft': S(soft_bg, bg='#C99A66', cam='none'), 'lp_out': S(lp_out, bg='#9FB3C0'), 'bags': S(bags, bg='#A9B8B4', cam='none'),
     'lp_breathe': S(lp_breathe, bg=M.COOL_SKY, cam='none'), 'lp_final': S(lp_final, bg=M.WARM_SKY),
     'ns_sit': S(ns_sit), 'ns_outline': S(ns_outline, cam='none'), 'ns_fade': S(ns_fade, cam='none'), 'ns_wave': S(ns_wave, cam='none'),
     'ns_questions': S(ns_questions, cam='none'), 'ns_breathe': S(ns_breathe, cam='none'), 'ns_final': S(ns_final),
-    'tools': S(tools, cam='none'), 'sos': S(sos, cam='none'),
+    'tools': S(tools, bg='#5E8089', cam='none'), 'sos': S(sos, bg='#93B0B4', cam='none'),
 }
 
 VIDEOS = {

@@ -1,18 +1,17 @@
 """Renders one LastPuff lesson video from the approved scene table.
 
 Usage:
-  python3 render.py <video_key> <out.mp4> <poster.jpg> [smoke|vape] [--scenes 3,5] [--voice path.onnx]
+  python3 render.py <video_key> <out.mp4> <poster.jpg> [smoke|vape] [--scenes 3,5]
   python3 render.py --list [smoke|vape]        # prints which art each scene of every video gets, renders nothing
 
 Reads src/content/generated/scripts.json (the parsed approved copy; build it with
 `node scripts/build-content.mjs`) and scenes.py (which art each scene shows).
 
-- Voice: Piper (offline), voice file in $PIPER_VOICE or --voice.
+- Voice: Kokoro (voice.py). Piano, paper and sea: sound.py.
 - Timing: every scene lasts exactly its Sec value from the copy, so the app's transcript highlighting
   and scene seeking stay in step. If the voice runs long, it is spoken a little faster to fit.
-- Picture: 720x1280, 12 fps. The art card fills most of the frame (660x780), the caption sits below it.
-  Every frame is drawn (cairo) and piped to ffmpeg, so scenes move: breathing circles, waves, a slow push-in,
-  and a short crossfade at each scene change. Static layers (header, title, caption) are drawn once per caption.
+- Picture: 720x1280, 12 fps, paper cut-out (paper.py). Art fills the screen, the caption sits on a torn strip.
+  Every frame is drawn (cairo) and piped to ffmpeg. Paper and camera are nudged twice a second, like stop-motion.
 - Captions show the sentence being spoken. Very short sentences are joined to their neighbour.
 - Source tags ([NHS]) are never spoken or shown. Personal placeholders ([reason 1]) are never drawn:
   the app overlays them.
@@ -37,39 +36,20 @@ _setup_fonts()
 import cairocffi as cairo
 sys.path.insert(0, HERE)
 import motifs as M
+import paper
 import scenes as SC
 
 W, H = 720, 1280
 FPS = 12
-CARD = (30, 200, SC.CW, SC.CH)        # 660 x 780 art card
-CAP_TOP = CARD[1] + CARD[3] + 18      # caption box top
-CAP_H = H - CAP_TOP - 24
-XFADE = 0.42                          # seconds of crossfade at a scene change
-RATE = 22050
-LENGTH_SCALE = 1.08
-GAP = 0.28                            # silence after each caption group
+SLIDE = 5                             # frames a new page takes to slide in
+LENGTH_SCALE = 1.09
+GAP = 0.34                            # silence after each caption group
 
 # ---------------------------------------------------------------- voice
-_voice = None
+import voice as V
+RATE = V.RATE
 def tts(text, length_scale):
-    """Returns 16-bit mono PCM at RATE for the text."""
-    global _voice
-    path = os.environ.get('PIPER_VOICE', '/home/claude/tts/en_US-lessac-medium.onnx')
-    try:
-        try: from piper_tts import PiperVoice, SynthesisConfig
-        except ImportError: from piper import PiperVoice, SynthesisConfig
-        if _voice is None: _voice = PiperVoice.load(path)
-        chunks = list(_voice.synthesize(text, SynthesisConfig(length_scale=length_scale)))
-        assert chunks and chunks[0].sample_rate == RATE, 'unexpected voice sample rate'
-        return (b'\x00\x00' * int(RATE * 0.2)).join(c.audio_int16_bytes for c in chunks)
-    except ImportError:
-        tmp = tempfile.mktemp(suffix='.wav')
-        subprocess.run([sys.executable, '-m', 'piper', '-m', path, '-f', tmp, '--length-scale', str(length_scale), '--sentence-silence', '0.2'],
-                       input=text.encode(), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        with wave.open(tmp) as w:
-            assert w.getframerate() == RATE
-            pcm = w.readframes(w.getnframes())
-        os.unlink(tmp); return pcm
+    return V.tts(text, 1 / length_scale)
 
 def silence(sec):
     return b'\x00\x00' * max(0, int(round(RATE * sec)))
@@ -128,6 +108,9 @@ def build_scene_audio(vo, target, warn):
             ls = max(0.8, ls * room / speech * 0.985)
             clips = synth(ls); speech = sum(secs(c) for c in clips)
             warn(f'voice spoken faster to fit {target:.0f}s (length scale {ls:.2f})')
+    elif says:      # room to spare: longer breaths between sentences, not one long silence at the end
+        spare = target - need() - 1.1
+        if spare > 0: gap += min(0.95, spare / len(says))
     pscale = 1.0
     if need() > target:
         over = need() - target
@@ -168,35 +151,49 @@ def wrap(cr, text, size, width, font=M.FONT):
 def fit(cr, text, sizes, width, max_lines, font=M.FONT):
     for size in sizes:
         lines = wrap(cr, text, size, width, font)
-        if len(lines) <= max_lines: return size, lines
+        if len(lines) <= max_lines:
+            lo = width * 0.5      # even line lengths: no single word left on the last line
+            for w_ in range(int(lo), int(width), 14):
+                even = wrap(cr, text, size, w_, font)
+                if len(even) == len(lines) and max(M.text_width(cr, l, size, font) for l in even) <= width: return size, even
+            return size, lines
     return sizes[-1], lines[:max_lines]
 
-def chrome(day_label, title, caption):
-    """Header, title and caption: the static layer, drawn once per caption."""
-    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); cr = cairo.Context(s)
-    cr.set_source_rgba(*M.rgb('#F5F5F1')); cr.paint()
-    M.circle(cr, 46, 52, 9); M.fill(cr, M.APRICOT)
-    M.text(cr, 'LastPuff', 64, 62, 28, M.INK, font=M.TITLE)
-    wd = M.text_width(cr, day_label, 26)
-    M.text(cr, day_label, W - 34 - wd, 61, 26, '#4A5568')
-    x, y, w, h = CARD
+ART_Y = 188                           # the 660 x 780 art area sits here, scaled to the full width; its paper runs on to every edge
+ART_K = W / SC.CW
+CAP_TOP = 1068
+
+def chrome(title, caption, boil):
+    """Title and caption: a layer with a clear background, drawn once per caption and per hand-cut variant."""
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cr = cairo.Context(s)
+    paper.tick(boil + 50)
     if title:
         parts = [p.strip() for p in title.split(' / ')]
-        if len(parts) > 1:
-            size, lines = (34, parts[:3]) if max(M.text_width(cr, p, 34, M.TITLE) for p in parts) <= W - 60 else fit(cr, title, (32, 28), W - 60, 3, M.TITLE)
+        if len(parts) > 1: size, lines = fit_parts(cr, parts[:3])
         else:
-            size, lines = fit(cr, title, (50, 44, 40), W - 70, 1, M.TITLE)
-            if len(wrap(cr, title, size, W - 70, M.TITLE)) > 1: size, lines = fit(cr, title, (38, 34, 30), W - 70, 2, M.TITLE)
-        lh = size * 1.14
-        ty = 92 + (y - 92) / 2 - (len(lines) - 1) * lh / 2 + size * 0.34
-        for i, ln in enumerate(lines): M.text(cr, ln, W / 2, ty + i * lh, size, M.DEEP, font=M.TITLE, center=True)
-    M.rrect(cr, x, CAP_TOP, w, CAP_H, 26); M.fill(cr, M.SLATE)
+            size, lines = fit(cr, title, (62, 56, 50), W - 90, 1, M.TITLE)
+            if len(wrap(cr, title, size, W - 90, M.TITLE)) > 1: size, lines = fit(cr, title, (52, 46, 40), W - 90, 2, M.TITLE)
+        lh = size * 1.1
+        ty = 112 - (len(lines) - 1) * lh / 2 + size * 0.34
+        pad = 30; wd = max(M.text_width(cr, ln, size, M.TITLE) for ln in lines) + pad * 2; ht = len(lines) * lh + 34
+        cr.save(); cr.translate(W / 2, 112); cr.rotate(-0.012); cr.translate(-W / 2, -112)
+        paper.torn(cr, W / 2 - wd / 2, 112 - ht / 2, wd, ht, M.rgb(M.CREAM), seed=len(title) + boil, edges='tblr', rough=3.0, lift=0.9)
+        for i, ln in enumerate(lines): M.text(cr, ln, W / 2, ty + i * lh, size, M.INK, font=M.TITLE, center=True)
+        cr.restore()
     if caption:
-        size, lines = fit(cr, caption, (38, 34, 31, 28), w - 56, 4)
-        lh = size * 1.28
-        ty = CAP_TOP + CAP_H / 2 - (len(lines) - 1) * lh / 2 + size * 0.35
-        for i, ln in enumerate(lines): M.text(cr, ln, W / 2, ty + i * lh, size, '#FFFFFF', center=True)
+        size, lines = fit(cr, caption, (42, 38, 35, 32), W - 92, 4)
+        lh = size * 1.26
+        ht = max(150, len(lines) * lh + 62)
+        top = H - ht - 8
+        paper.torn(cr, -20, top, W + 40, ht + 60, M.rgb(M.CREAM), seed=7 + boil, edges='t', rough=6.0)
+        ty = top + 8 + (H - top) / 2 - (len(lines) - 1) * lh / 2 + size * 0.33
+        for i, ln in enumerate(lines): M.text(cr, ln, W / 2, ty + i * lh, size, M.INK, center=True)
     return s
+
+def fit_parts(cr, parts):
+    for size in (48, 42, 37, 33):
+        if max(M.text_width(cr, p, size, M.TITLE) for p in parts) <= W - 90: break
+    return size, parts
 
 class Anim:
     """What a scene drawer knows about time: t (seconds into the scene), T (scene length), p (0..1), the caption segments."""
@@ -230,11 +227,10 @@ def main(argv):
     opts = {}
     it = iter(argv)
     for a in it:
-        if a.startswith('--'): opts[a[2:]] = next(it, '') if a in ('--scenes', '--voice', '--variant') else True
+        if a.startswith('--'): opts[a[2:]] = next(it, '') if a in ('--scenes', '--variant') else True
     variant = opts.get('variant') or next((a for a in args if a in ('smoke', 'vape')), 'smoke')
     args = [a for a in args if a not in ('smoke', 'vape')]
     assert variant in ('smoke', 'vape'), 'variant is smoke or vape'
-    if opts.get('voice'): os.environ['PIPER_VOICE'] = opts['voice']
     data = json.load(open(os.path.join(ROOT, 'src/content/generated/scripts.json')))
     if opts.get('list'):
         for key, spec in SC.VIDEOS.items():
@@ -264,56 +260,105 @@ def main(argv):
         pcm, segs = build_scene_audio(vo, target, lambda m, n=n: print(f'  {key} scene {n}: {m}', file=sys.stderr))
         scenes.append(dict(n=n, T=target, pcm=pcm, segs=segs, title=clean_onscreen(row.get('On-screen text', '')), pick=picks[i], state=states[i], row=row))
     total = sum(s['T'] for s in scenes)
-    t_voice = time.time()
-    wav = os.path.join(work, 'voice.wav')
-    with wave.open(wav, 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(b''.join(s['pcm'] for s in scenes))
+    wav = os.path.join(work, 'mix.wav')
+    import sound
+    sound.mix(key, scenes, wav)
 
+    t_voice = time.time()
     # 2. picture: draw every frame, pipe to ffmpeg
     keys, acc = [], 0.0
     for s in scenes: keys.append(f'{acc:.3f}'); acc += s['T']
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr0', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav,
-                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '31', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-g', str(FPS * 10),
-                           '-force_key_frames', ','.join(keys), '-c:a', 'aac', '-b:a', '40k', '-ac', '1', '-t', f'{total:.3f}', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); cr = cairo.Context(surf)
-    prev = None; poster_done = False; nframes = 0
-    x, y, w, h = CARD
-    for si, s in enumerate(scenes):
-        name, (draw, sargs) = s['pick']
-        a = Anim(s['T'], s['segs'], variant, lead, s['state'], s['row'])
-        chromes = {}
-        cam = sargs.get('cam', 'push')
+                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-g', str(FPS * 10), '-force_key_frames', ','.join(keys),
+                           '-c:a', 'aac', '-b:a', '192k', '-t', f'{total:.3f}', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+    prev = None; nframes = 0
+    for s in scenes:
+        page = Page(s, variant, lead)
         for f in range(int(round(s['T'] * FPS))):
-            t = f / FPS; a.at(t)
-            cap = a.seg['text']
-            if cap not in chromes: chromes[cap] = chrome(spec['day'], s['title'], cap)
-            cr.set_source_surface(chromes[cap], 0, 0); cr.paint()
-            cr.save()
-            M.rrect(cr, x, y, w, h, 30); cr.clip(); cr.new_path()
-            cr.set_source_rgba(*M.rgb(sargs.get('bg', '#DCE5F0'))); cr.paint()
-            cr.translate(x, y)
-            if cam == 'push':
-                z = 1.0 + 0.045 * M.ease(t / s['T'])
-                cr.translate(w / 2, h / 2); cr.scale(z, z); cr.translate(-w / 2, -h / 2)
-            cr.save(); draw(cr, a); cr.restore()
-            cr.restore(); cr.new_path()
-            if a.seg['kind'] == 'pause' and a.seg['dur'] >= 1.5:   # a quiet ring: the screen stays alive in a pause
-                fr = (t - a.seg['start']) / a.seg['dur']
-                M.circle(cr, W - 66, CAP_TOP + 34, 12); M.stroke(cr, '#FFFFFF', 4, 0.3)
-                cr.new_path(); cr.arc(W - 66, CAP_TOP + 34, 12, -math.pi / 2, -math.pi / 2 + 2 * math.pi * fr); M.stroke(cr, '#FFFFFF', 4, 0.95)
-            if prev is not None and t < XFADE:
-                cr.set_source_surface(prev, 0, 0); cr.paint_with_alpha(1 - M.ease(t / XFADE))
-            surf.flush()
-            if not poster_done and (t >= 1.5 or f == int(round(s['T'] * FPS)) - 1):
-                surf.write_to_png(os.path.join(work, 'poster.png')); poster_done = True
-            ff.stdin.write(surf.get_data()); nframes += 1
-        prev = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); pc = cairo.Context(prev); pc.set_source_surface(surf, 0, 0); pc.paint()
+            surf = page.frame(f)
+            if prev is not None and f < SLIDE: surf = slide(prev, surf, (f + 1) / (SLIDE + 1))
+            surf.flush(); ff.stdin.write(surf.get_data()); nframes += 1
+        prev = page.frame(int(round(s['T'] * FPS)) - 1)
     ff.stdin.close()
     if ff.wait() != 0: raise SystemExit('ffmpeg failed')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(work, 'poster.png'), '-q:v', '4', poster], check=True)
+    first = Page(scenes[0], variant, lead)
+    first.frame(int(min(scenes[0]['T'] - 0.2, 6) * FPS)).write_to_png(os.path.join(work, 'poster.png'))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(work, 'poster.png'), '-q:v', '3', poster], check=True)
     dt = time.time() - t_start
     print(f'{key} ({variant}): {total:.0f}s, {len(scenes)} scenes, {nframes} frames -> {out} '
           f'[{os.path.getsize(out) / 1e6:.2f} MB, render {dt:.0f}s: voice {t_voice - t_start:.0f}s, picture {time.time() - t_voice:.0f}s]')
+
+class Page:
+    """One scene: draws any frame of it."""
+    def __init__(self, s, variant, lead):
+        self.s = s; self.name, (self.draw, self.args) = s['pick']
+        self.a = Anim(s['T'], s['segs'], variant, lead, s['state'], s['row']); self.layers = {}
+        self.bg = None
+    def frame(self, f):
+        s, a, t = self.s, self.a, f / FPS; a.at(t)
+        surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); cr = cairo.Context(surf)
+        boil = (f // 6) % 3; step = f // 6 * 6 / FPS       # paper and camera are nudged together, twice a second
+        paper.tick(0)
+        if self.bg is None:
+            self.bg = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(self.bg)
+            c.rectangle(-20, -20, W + 40, H + 40); M.fill(c, self.args.get('bg', '#DCE5F0'), lift=0)
+        cr.set_source_surface(self.bg, 0, 0); cr.paint()
+        paper.tick(boil)
+        cr.save()
+        cam = self.args.get('cam', 'push'); z, fx, fy = 1.03, W / 2, ART_Y + 425
+        if cam == 'push': z += 0.05 * M.ease(step / s['T'])
+        elif cam != 'none': z = M.lerp(cam[0], cam[1], M.ease(step / s['T'])); fx, fy = cam[2], cam[3]
+        cr.translate(fx, fy); cr.scale(z, z); cr.translate(-fx, -fy)
+        cr.translate(0, ART_Y); cr.scale(ART_K, ART_K)
+        self.draw(cr, a); cr.restore(); cr.new_path()
+        key = (a.seg['text'], boil)
+        if key not in self.layers: self.layers[key] = chrome(s['title'], a.seg['text'], boil)
+        cr.set_source_surface(self.layers[key], 0, 0); cr.paint()
+        light(cr)
+        return surf
+
+_light = None
+def light(cr):
+    """One lamp above on the left: warm there, darker in the far corners."""
+    global _light
+    if _light is None:
+        _light = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(_light)
+        g = cairo.RadialGradient(W * 0.36, H * 0.30, 60, W * 0.46, H * 0.44, H * 0.74)
+        for at, al in ((0, 0), (0.45, 0.0), (0.75, 0.09), (1, 0.27)): g.add_color_stop_rgba(at, 0.09, 0.07, 0.12, al)
+        c.set_source(g); c.paint()
+        g = cairo.RadialGradient(W * 0.28, H * 0.12, 10, W * 0.28, H * 0.12, H * 0.55)
+        g.add_color_stop_rgba(0, 1, 0.90, 0.68, 0.13); g.add_color_stop_rgba(1, 1, 0.90, 0.68, 0); c.set_source(g); c.paint()
+    cr.set_source_surface(_light, 0, 0); cr.paint()
+
+def slide(prev, new, u):
+    """The next sheet slides over the last one from the right, with its shadow in front of it."""
+    out = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); cr = cairo.Context(out)
+    cr.set_source_surface(prev, 0, 0); cr.paint()
+    x = W * (1 - M.ease(u)) ** 1.4
+    g = cairo.LinearGradient(x - 40, 0, x, 0); g.add_color_stop_rgba(0, 0.05, 0.06, 0.1, 0); g.add_color_stop_rgba(1, 0.05, 0.06, 0.1, 0.35)
+    cr.rectangle(x - 40, 0, 40, H); cr.set_source(g); cr.fill()
+    cr.set_source_surface(new, x, 0); cr.paint()
+    return out
+
+def stills(shots, out, cols=5, width=300, variant='smoke'):
+    """Contact sheet of single frames, without rendering the voice: shots = [(video, scene, fraction 0..1), ...]."""
+    import numpy as np, cv2
+    data = json.load(open(os.path.join(ROOT, 'src/content/generated/scripts.json')))
+    ims = []
+    for key, n, p in shots:
+        spec = SC.VIDEOS[key]; rows = data['sections'][spec['section']]['tables'][spec.get('table', 0)]['rows']
+        picks, states = SC.plan(spec, rows, variant); i = n - 1; row = rows[i]; T = float(row['Sec'])
+        says = [v for k, v in group_captions(split_voice(re.sub(r'\s*\[[^\]]*\]', '', row['Voice-over']))) if k == 'say']
+        tot = sum(len(v) for v in says) or 1; segs = []; t = 0.3
+        for v in says: d = (T - 0.3) * len(v) / tot; segs.append(dict(start=t, dur=d, kind='say', text=v)); t += d
+        segs.insert(0, dict(start=0, dur=0.3, kind='lead', text=says[0] if says else ''))
+        s = dict(n=n, T=T, segs=segs, title=clean_onscreen(row.get('On-screen text', '')), pick=picks[i], state=states[i], row=row)
+        surf = Page(s, variant, spec.get('lead', {}).get(variant, 'omar')).frame(int(T * p * FPS)); surf.flush()
+        im = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4)[..., :3].copy()
+        ims.append(im if width == W else cv2.resize(im, (width, width * H // W), interpolation=cv2.INTER_AREA))
+    while len(ims) % cols: ims.append(np.full_like(ims[0], 255))
+    g = 8; ims = [cv2.copyMakeBorder(i, g, g, g, g, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for i in ims]
+    cv2.imwrite(out, np.vstack([np.hstack(ims[r:r + cols]) for r in range(0, len(ims), cols)]))
 
 if __name__ == '__main__':
     main(sys.argv[1:])

@@ -2,25 +2,36 @@
 
 ## How these videos are made
 
-The v1 videos are rendered from the approved scene tables in `content/full_scripts.md`, so they always match the transcript the app shows:
+The videos are rendered from the approved scene tables in `content/full_scripts.md`, so they always match the transcript the app shows. The look is **handmade paper cut-out, filmed like stop-motion**. No AI images or AI video clips are used.
 
 ```bash
-pip install piper-tts cairocffi pillow --break-system-packages   # plus ffmpeg
-# Voice model (offline): en_US-lessac-medium from huggingface.co/rhasspy/piper-voices
-PIPER_VOICE=/path/en_US-lessac-medium.onnx python3 scripts/video/render.py trap assets/videos/Day1_The_trap.mp4 assets/posters/Day1_The_trap_poster.jpg
+pip install cairocffi numpy scipy opencv-python soundfile kokoro-onnx --break-system-packages   # plus ffmpeg
+export KOKORO_DIR=/path/kokoro                        # kokoro-v1.0.onnx and voices-v1.0.bin (link in voice.py)
+export PIANO_DIR="/path/VSCO-2-CE/Keys/Upright Piano"  # github.com/sgossner/VSCO-2-CE
+python3 scripts/video/render.py trap out/Day1_The_trap.mp4 out/Day1_The_trap_poster.jpg
+scripts/video/pack.sh out                             # compresses into assets/videos and assets/posters
 ```
 
-Each scene lasts its `Sec` value. Captions show the sentence being spoken. Source tags are never spoken or shown. Personal placeholders are never drawn; the app overlays them. The art is flat illustration (`scripts/video/motifs.py`, `scenes.py`), with no shock images. They are good enough to test and to launch a pilot; replace them with produced animation and a recorded voice when the budget allows (same file names).
+| File | What it does |
+|---|---|
+| `paper.py` | Turns every shape into cut paper: hand-cut edge, shadow, lit rim, grain. Torn strips and tape |
+| `motifs.py` | People (jointed paper puppets), props, sea, brain, body |
+| `scenes.py` | Which picture each scene shows, and how it moves |
+| `voice.py` | The narrator: Kokoro-82M, voice `af_heart`. `SAY` fixes words she reads wrongly (COPD, lozenge, dokha, midwakh). It never changes the caption |
+| `sound.py` | Mix: narrator, a quiet written piano piece per video, paper rustle at page changes, sea in the wave scenes |
+| `render.py` | Timing, captions, camera, light. `stills()` draws single frames in seconds, use it before a full render |
 
-The eight lesson videos are **bundled in the app** from `assets/videos/` (720 x 1280, H.264 CRF 30, mono AAC 40k, about 23 MB in total), so they play offline with no hosting needed. Posters (`assets/posters/*.jpg`) are bundled too.
+Rules: each scene lasts its `Sec` value. Captions show the sentence being spoken. Source tags are never spoken or shown. Personal placeholders are never drawn; the app overlays them on the taped paper sheet. No shock images. Nobody smiles while they hold a cigarette or a vape. Red is for SOS and the warning triangle.
+
+Licences: Kokoro-82M is Apache 2.0. The piano recordings (VSCO 2 Community Edition) are CC0.
+
+The narrator is still a computer voice. A recorded human voice is the best next upgrade: keep the scene lengths and replace the clips.
+
+The eight lesson videos are **bundled in the app** from `assets/videos/` (720 x 1280, H.264, stereo AAC 64k), so they play offline with no hosting needed. Posters (`assets/posters/*.jpg`) are bundled too.
 
 Optional: set `EXPO_PUBLIC_VIDEO_BASE_URL` to stream full-quality versions from a host instead (steps below). The app falls back to bundled video if streaming fails.
 
-To refresh a bundled video, compress it the same way and replace the file in `assets/videos/` (new build or OTA update):
-
-```bash
-ffmpeg -i in.mp4 -vf scale=720:1280 -c:v libx264 -preset veryfast -crf 30 -tune animation -pix_fmt yuv420p -c:a aac -b:a 40k -ac 1 -movflags +faststart assets/videos/Day1_The_trap.mp4
-```
+To refresh the bundled videos, run `scripts/video/pack.sh <folder>` and commit (new build or OTA update).
 
 ## File names the app expects
 

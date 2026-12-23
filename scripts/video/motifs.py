@@ -8,6 +8,7 @@ Art rules (docs/reviews/PERSONA_REVIEW.md, item 12):
 Most motifs take an optional time `t` in seconds so they can move."""
 import math, random
 import cairocffi as cairo
+import paper
 
 FONT = 'Figtree'
 TITLE = 'Bricolage Grotesque'
@@ -27,17 +28,18 @@ def ease(x):
     x = clamp(x); return x * x * (3 - 2 * x)
 def lerp(a, b, f): return a + (b - a) * f
 
-SLATE = '#3D5A80'; DEEP = '#22364F'; MIST = '#DCE5F0'; PALE = '#8FA6C2'; CREAM = '#FFFDF8'
-APRICOT = '#F0A35E'; APRICOT_SOFT = '#FBE6D2'; GREY = '#9AA3AD'; DULL = '#B9B4AA'; INK = '#17243A'
-WOOD = '#C9A66B'; WOOD_DARK = '#8B6B4A'; RED = '#C2412D'; GREEN = '#6A994E'; TEAL = '#2A9D8F'
-SAND = '#EBD9B8'; COOL_SKY = '#C9D4E0'; COOL_FLOOR = '#AEB9C6'; WARM_SKY = '#F8D9B4'
-SKIN = ['#F3CDAA', '#E3B088', '#C68F66', '#A26D49', '#74482F']
+SLATE = '#35557C'; DEEP = '#1F3248'; MIST = '#CBD6DC'; PALE = '#86A0B4'; CREAM = '#FBF5E6'
+APRICOT = '#EE9443'; APRICOT_SOFT = '#F6D9B4'; GREY = '#9AA3AD'; DULL = '#B9B4AA'; INK = '#17243A'
+WOOD = '#C99A58'; WOOD_DARK = '#7E5837'; RED = '#C2412D'; GREEN = '#66863F'; TEAL = '#2A9D8F'
+SAND = '#E3C48E'; COOL_SKY = '#9FB3C0'; COOL_FLOOR = '#74899A'; WARM_SKY = '#F3BE7E'
+SKIN = ['#EFC09A', '#DDA077', '#BC8055', '#94603D', '#673E29']
 
-def fill(cr, c, a=1.0):
-    cr.set_source_rgba(*rgb(c, a)); cr.fill()
+def fill(cr, c, a=1.0, **kw):
+    """Every shape is a piece of cut paper (paper.py)."""
+    paper.fill(cr, rgb(c), a, **kw)
 
 def stroke(cr, c, w, a=1.0, cap=cairo.LINE_CAP_ROUND):
-    cr.set_source_rgba(*rgb(c, a)); cr.set_line_width(w); cr.set_line_cap(cap); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke()
+    paper.stroke(cr, rgb(c), w, a, cap)
 
 def rrect(cr, x, y, w, h, r):
     r = min(r, w / 2, h / 2)
@@ -79,27 +81,27 @@ def pill(cr, s, cx, cy, size=30, bg=CREAM, fg=INK, a=1.0, pad=22):
 CAST = {
     # leads
     'omar':   dict(skin=2, hair='short', hair_col='#2B2B33', beard='beard', beard_col='#55555F', outfit='shirt', top=SLATE, bottom=INK, build=1.06),
-    'sara':   dict(skin=1, hair='long', hair_col='#4A2F22', outfit='shirt', top=TEAL, bottom='#2F3E55'),
-    'lina':   dict(skin=0, hair='bun', hair_col='#2B2B33', outfit='hoodie', top='#8E6C8A', bottom='#2F3E55', build=0.95),
-    'zayd':   dict(skin=3, hair='curly', hair_col='#1E1E24', outfit='tee', top='#E07A5F', bottom='#3A4658', build=0.98),
+    'sara':   dict(skin=1, hair='long', hair_col='#4A2F22', outfit='shirt', top='#23796F', bottom='#2F3E55'),
+    'lina':   dict(skin=0, hair='bun', hair_col='#2B2B33', outfit='hoodie', top='#8A5275', bottom='#2F3E55', build=0.95),
+    'zayd':   dict(skin=3, hair='curly', hair_col='#1E1E24', outfit='tee', top='#D4683F', bottom='#3A4658', build=0.98),
     # supporting cast
     'khalid': dict(skin=2, hair='ghutra', hair_col='#8E8E96', beard='beard', beard_col='#A9A9B0', outfit='kandura', top='#FAFAF7', bottom='#FAFAF7', build=1.1),
-    'fatima': dict(skin=1, hair='hijab', hair_col='#C98BA0', outfit='abaya', top='#33384A', bottom='#33384A'),
-    'noura':  dict(skin=3, hair='hijab', hair_col='#E9EEF4', outfit='scrubs', top='#5FB3A8', bottom='#5FB3A8'),
+    'fatima': dict(skin=1, hair='hijab', hair_col='#C06C84', outfit='abaya', top='#33384A', bottom='#33384A'),
+    'noura':  dict(skin=3, hair='hijab', hair_col='#E9EEF4', outfit='scrubs', top='#4C9D94', bottom='#4C9D94'),
     'raj':    dict(skin=3, hair='hardhat', hair_col='#1E1E24', beard='moustache', beard_col='#1E1E24', outfit='hivis', top='#F28C28', bottom='#3A4658', build=1.05),
-    'tariq':  dict(skin=2, hair='cap', hair_col='#3A4658', beard='stubble', beard_col='#2B2B33', outfit='tee', top='#F2B134', bottom='#3A4658', build=1.12),
-    'grace':  dict(skin=4, hair='bun', hair_col='#B9BDC4', glasses=True, outfit='cardigan', top='#B56A8A', bottom='#4A4458', build=1.05, scale=0.94),
+    'tariq':  dict(skin=2, hair='cap', hair_col='#3A4658', beard='stubble', beard_col='#2B2B33', outfit='tee', top='#E2A02B', bottom='#3A4658', build=1.12),
+    'grace':  dict(skin=4, hair='bun', hair_col='#B9BDC4', glasses=True, outfit='cardigan', top='#A84F6B', bottom='#4A4458', build=1.05, scale=0.94),
     'james':  dict(skin=0, hair='bald', hair_col='#B9BDC4', beard='stubble', beard_col='#9AA3AD', glasses=True, outfit='tie', top='#E9EEF4', bottom='#2F3E55', build=1.1),
     'mei':    dict(skin=0, hair='pony', hair_col='#1E1E24', outfit='tie', top='#E9EEF4', bottom='#4A4458', build=0.94, scale=0.95),
-    'amina':  dict(skin=4, hair='curly', hair_col='#1E1E24', outfit='dress', top='#F2B134', bottom='#3A4658'),
-    'yusuf':  dict(skin=1, hair='short', hair_col='#B9BDC4', beard='beard', beard_col='#D5D8DC', outfit='cardigan', top='#6A7F5E', bottom='#4A4458', build=1.08, scale=0.96),
+    'amina':  dict(skin=4, hair='curly', hair_col='#1E1E24', outfit='dress', top='#E2A02B', bottom='#3A4658'),
+    'yusuf':  dict(skin=1, hair='short', hair_col='#B9BDC4', beard='beard', beard_col='#D5D8DC', outfit='cardigan', top='#5C7548', bottom='#4A4458', build=1.08, scale=0.96),
     # children and teenagers
     'ali':    dict(skin=2, hair='short', hair_col='#2B2B33', outfit='tee', top=GREEN, bottom='#3A4658', scale=0.6, head=1.28),
-    'mira':   dict(skin=1, hair='pony', hair_col='#4A2F22', outfit='dress', top='#E07A5F', bottom='#3A4658', scale=0.55, head=1.3),
+    'mira':   dict(skin=1, hair='pony', hair_col='#4A2F22', outfit='dress', top='#D4683F', bottom='#3A4658', scale=0.55, head=1.3),
     'teen_a': dict(skin=2, hair='short', hair_col='#2B2B33', outfit='hoodie', top=SLATE, bottom=INK, scale=0.86, head=1.08),
-    'teen_b': dict(skin=4, hair='curly', hair_col='#1E1E24', outfit='tee', top='#F2B134', bottom='#3A4658', scale=0.84, head=1.08),
-    'teen_c': dict(skin=0, hair='long', hair_col='#8B5E3C', outfit='hoodie', top='#8E6C8A', bottom='#2F3E55', scale=0.82, head=1.08),
-    'teen_d': dict(skin=0, hair='bun', hair_col='#2B2B33', outfit='hoodie', top='#8E6C8A', bottom='#2F3E55', scale=0.84, head=1.08),
+    'teen_b': dict(skin=4, hair='curly', hair_col='#1E1E24', outfit='tee', top='#E2A02B', bottom='#3A4658', scale=0.84, head=1.08),
+    'teen_c': dict(skin=0, hair='long', hair_col='#8B5E3C', outfit='hoodie', top='#8A5275', bottom='#2F3E55', scale=0.82, head=1.08),
+    'teen_d': dict(skin=0, hair='bun', hair_col='#2B2B33', outfit='hoodie', top='#8A5275', bottom='#2F3E55', scale=0.84, head=1.08),
 }
 CROWD = ['khalid', 'noura', 'raj', 'sara', 'james', 'fatima', 'tariq', 'grace', 'zayd', 'mei', 'omar', 'amina', 'yusuf', 'lina']
 
@@ -110,176 +112,217 @@ ARMS = {  # (elbow, hand) for the arm on the viewer's right, origin at the hips,
     'table': ((58, -52), (40, -22)),
 }
 
+def _limb(cr, x0, y0, w0, x1, y1, w1):
+    """A tapered strip with rounded ends."""
+    a = math.atan2(y1 - y0, x1 - x0); nx, ny = -math.sin(a), math.cos(a)
+    cr.new_path(); cr.move_to(x0 + nx * w0, y0 + ny * w0)
+    cr.arc(x0, y0, w0, a + math.pi / 2, a + 1.5 * math.pi); cr.line_to(x1 - nx * w1, y1 - ny * w1)
+    cr.arc(x1, y1, w1, a - math.pi / 2, a + math.pi / 2); cr.close_path()
+
+def _hand(cr, x, y, ang, side, skin):
+    """A mitten with a thumb, pointing along the forearm."""
+    cr.save(); cr.translate(x, y); cr.rotate(ang)
+    rrect(cr, -1, -12 * side - 2.5, 14, 8, 4); fill(cr, mix(skin, INK, 0.06), lift=0.5)
+    rrect(cr, -9, -10, 27, 20, 9.5); fill(cr, skin, lift=0.7)
+    cr.restore()
+
 def person(cr, cx, base, s=1.0, who='omar', sit=False, l='down', r='down', face='calm', hold=None, lean=0.0, rot=0.0,
            t=None, chair=False, alpha=1.0, **over):
-    """A friendly flat figure. (cx, base) is the point between the feet. hold: cig, vape, cup, glass, phone, dish
-    (in the hand on the viewer's right). face: calm, smile, laugh, neutral, closed, cough, unsure, down."""
+    """A paper puppet: jointed limbs, a cut-out face. (cx, base) is the point between the feet. hold: cig, vape, cup,
+    glass, phone, dish (in the hand on the viewer's right). face: calm, smile, laugh, neutral, closed, cough, unsure, down."""
     c = dict(CAST[who]); c.update(over)
     if hold in ('cig', 'vape', 'cig_unlit', 'vape_off') and face in ('smile', 'laugh', 'calm', 'closed'): face = 'neutral'
-    k = c.get('scale', 1.0) * s
-    b = c.get('build', 1.0)
-    skin = SKIN[c['skin'] % len(SKIN)]
-    top, bottom, hc = c['top'], c['bottom'], c['hair_col']
-    outfit, hair = c['outfit'], c['hair']
-    long = outfit in ('kandura', 'abaya')
-    leg = 70 if sit else 112
+    k = c.get('scale', 1.0) * s; b = c.get('build', 1.0); skin = SKIN[c['skin'] % len(SKIN)]
+    top, bottom, hc, outfit, hair = c['top'], c['bottom'], c['hair_col'], c['outfit'], c['hair']
+    long = outfit in ('kandura', 'abaya'); leg = 70 if sit else 116
+    dark, lite = mix(top, INK, 0.22), mix(top, CREAM, 0.22)
+    ph = 0.0 if t is None else t + c['skin'] * 1.3 + len(who)
+    nod = 0.0 if t is None else math.sin(ph * 0.9) * 0.035      # the puppet is nudged a little between frames
+    breathe = 0.0 if t is None else math.sin(ph * 1.5) * 1.0
     if alpha < 1.0: cr.push_group()
     cr.save(); cr.translate(cx, base); cr.scale(k, k)
-    if rot:
-        cr.translate(0, -150); cr.rotate(rot); cr.translate(0, 150)
+    if rot: cr.translate(0, -150); cr.rotate(rot); cr.translate(0, 150)
     if chair:
-        rrect(cr, -52 * b, -leg - 128, 104 * b, 150, 14); fill(cr, WOOD_DARK)
-        for sx in (-44 * b, 44 * b - 10): cr.rectangle(sx, -leg + 10, 10, leg - 10); fill(cr, WOOD_DARK)
-    # legs and shoes
-    if not long:
-        legcol = bottom
-        cr.new_path()
-        for sx in (-1, 1):
-            if sit:
-                cr.move_to(sx * 17 * b, -leg); cr.line_to(sx * 24 * b, -leg + 12); cr.line_to(sx * 24 * b, -8)
-            else:
-                cr.move_to(sx * 17 * b, -leg); cr.line_to(sx * 18 * b, -8)
-        stroke(cr, legcol, 24 * b)
+        for sx in (-46 * b, 46 * b - 11): cr.rectangle(sx, -leg - 6, 11, leg + 4); fill(cr, WOOD_DARK)
+        rrect(cr, -54 * b, -leg - 120, 108 * b, 22, 9); fill(cr, WOOD_DARK)
+        rrect(cr, -54 * b, -leg - 82, 108 * b, 20, 9); fill(cr, WOOD_DARK)
+        for sx in (-52 * b, 52 * b - 12): cr.rectangle(sx, -leg - 126, 12, 134); fill(cr, mix(WOOD_DARK, INK, 0.12))
+    # shoes, then legs
     for sx in (-1, 1):
-        fx = sx * ((24 if sit else 18) * b + 4)
-        ellipse(cr, fx, -6, 17, 8); fill(cr, '#2B2B33' if not long else '#5A4A3A')
+        fx = sx * (22 if sit else 17) * b
+        cr.new_path(); cr.move_to(fx - sx * 11, 1); cr.line_to(fx - sx * 11, -13); cr.curve_to(fx + sx * 4, -19, fx + sx * 22, -12, fx + sx * 24, 1); cr.close_path()
+        fill(cr, '#2A2A32' if not long else '#5A4030')
+    if not long:
+        for sx in (-1, 1):
+            if sit: _limb(cr, sx * 17 * b, -leg + 2, 14.5 * b, sx * 21 * b, -17, 10.5 * b)
+            else: _limb(cr, sx * 15 * b, -leg + 2, 14.5 * b, sx * 16.5 * b, -19, 9.5 * b)
+            fill(cr, bottom if sx < 0 else mix(bottom, CREAM, 0.05))
     cr.translate(0, -leg)
     if lean: cr.rotate(lean)
+    cr.translate(0, breathe)
     hs = c.get('head', 1.0)
-    # back layers of hair
     def head_space():
-        cr.save(); cr.translate(0, -118); cr.scale(hs, hs); cr.translate(0, 118)
+        cr.save(); cr.translate(0, -112); cr.rotate(nod); cr.scale(hs, hs); cr.translate(0, 112)
     head_space()
     if hair == 'long':
-        rrect(cr, -41, -188, 82, 98, 38); fill(cr, hc)
+        cr.new_path(); cr.move_to(-36, -166); cr.curve_to(-52, -130, -48, -104, -40, -84); cr.line_to(-10, -92); cr.line_to(12, -88); cr.line_to(42, -84)
+        cr.curve_to(48, -104, 52, -130, 36, -166); cr.close_path(); fill(cr, hc)
     elif hair == 'pony':
-        ellipse(cr, 36, -150, 11, 26); fill(cr, hc)
+        cr.new_path(); cr.move_to(28, -176); cr.curve_to(62, -178, 58, -130, 44, -108); cr.curve_to(40, -130, 38, -146, 24, -156); cr.close_path(); fill(cr, hc)
+    elif hair == 'hijab':
+        cr.new_path(); cr.move_to(-34, -160); cr.curve_to(-50, -120, -52 * b, -92, -40 * b, -78); cr.line_to(40 * b, -78); cr.curve_to(52 * b, -92, 50, -120, 34, -160); cr.close_path(); fill(cr, mix(hc, INK, 0.14))
     cr.restore()
-    # body
+    # neck, then body
+    rrect(cr, -12, -128, 24, 34, 6); fill(cr, mix(skin, INK, 0.16))
+    def torso(hem, hw):
+        cr.new_path(); cr.move_to(-13, -113); cr.curve_to(-30 * b, -111, -43 * b, -106, -44 * b, -86)
+        cr.line_to(-hw * b, hem); cr.line_to(hw * b, hem); cr.line_to(44 * b, -86)
+        cr.curve_to(43 * b, -106, 30 * b, -111, 13, -113); cr.close_path()
     if long:
-        hem = leg - 12
-        poly(cr, [(-40 * b, -100), (40 * b, -100), (54 * b, hem), (-54 * b, hem)]); fill(cr, top)
-        rrect(cr, -42 * b, -116, 84 * b, 60, 26); fill(cr, top)
+        hem = leg - 14; torso(hem, 53); fill(cr, top)
         if outfit == 'kandura':
-            poly(cr, [(-40 * b, -100), (-54 * b, hem), (54 * b, hem), (40 * b, -100)], close=False); stroke(cr, '#CFD3D8', 2)
-            cr.new_path(); cr.move_to(0, -112); cr.line_to(0, -62); stroke(cr, '#CFD3D8', 2.5)
+            cr.new_path(); cr.move_to(0, -112); cr.line_to(0, -58); stroke(cr, '#BDB9AC', 2.6)
+            for sx in (-24, 26): cr.new_path(); cr.move_to(sx, -20); cr.line_to(sx * 1.25, hem - 8); stroke(cr, '#D6D2C5', 2.4)
+        else:
+            cr.new_path(); cr.move_to(0, -100); cr.line_to(3, hem - 6); stroke(cr, lite, 3)
+    elif outfit == 'dress':
+        torso(46 if not sit else 14, 57); fill(cr, top)
+        rrect(cr, -41 * b, -38, 82 * b, 9, 4); fill(cr, dark, lift=0.4)
+        for i in range(5): circle(cr, (-34 + i * 17) * b, 16 - (i % 2) * 24, 4); fill(cr, lite)
     else:
-        rrect(cr, -42 * b, -116, 84 * b, 122, 28); fill(cr, top)
-        if outfit == 'dress':
-            poly(cr, [(-42 * b, -30), (42 * b, -30), (54 * b, 44 if not sit else 16), (-54 * b, 44 if not sit else 16)]); fill(cr, top)
+        torso(8, 39); fill(cr, top)
+        if outfit in ('shirt', 'cardigan'):
+            if outfit == 'cardigan':
+                poly(cr, [(-12, -113), (12, -113), (6, 7), (-6, 7)]); fill(cr, mix(top, CREAM, 0.72), lift=0)
+            else:
+                rrect(cr, -4.5, -108, 9, 114, 3); fill(cr, dark, lift=0.3)
+                rrect(cr, 13 * b, -80, 19 * b, 21, 3); fill(cr, dark, lift=0.4)
+            for sx in (-1, 1): poly(cr, [(sx * 1, -108), (sx * 15, -119), (sx * 23, -103), (sx * 9, -93)]); fill(cr, lite, lift=0.5)
+            for i in range(4): circle(cr, 0, -84 + i * 25, 2.6); fill(cr, CREAM)
+        elif outfit == 'tee':
+            cr.new_path(); cr.arc(0, -114, 17, 0.08 * math.pi, 0.92 * math.pi); cr.close_path(); fill(cr, mix(skin, INK, 0.08), lift=0)
+            for i in range(3): rrect(cr, -40.5 * b, -72 + i * 25, 81 * b, 8.5, 2); fill(cr, lite, lift=0)
         elif outfit == 'tie':
-            poly(cr, [(-6, -112), (6, -112), (8, -50), (0, -38), (-8, -50)]); fill(cr, SLATE)
+            for sx in (-1, 1): poly(cr, [(0, -106), (sx * 15, -118), (sx * 21, -103), (sx * 8, -94)]); fill(cr, CREAM, lift=0.5)
+            poly(cr, [(-5, -106), (5, -106), (8, -48), (0, -36), (-8, -48)]); fill(cr, SLATE, lift=0.5)
         elif outfit == 'scrubs':
-            poly(cr, [(-12, -116), (12, -116), (0, -94)]); fill(cr, skin)
-            rrect(cr, 12 * b, -84, 18, 12, 3); fill(cr, CREAM)
+            poly(cr, [(-15, -114), (15, -114), (0, -88)]); fill(cr, skin, lift=0)
+            rrect(cr, 10 * b, -78, 20, 20, 3); fill(cr, dark, lift=0.4); cr.new_path(); cr.move_to(17 * b, -86); cr.line_to(17 * b, -66); stroke(cr, CREAM, 3)
         elif outfit == 'hivis':
-            for sx in (-20 * b, 20 * b - 8): cr.rectangle(sx, -114, 8, 112); fill(cr, '#F7E27A')
-            cr.rectangle(-42 * b, -46, 84 * b, 9); fill(cr, '#F7E27A')
+            for sx in (-24 * b, 24 * b - 9): cr.rectangle(sx, -108, 9, 115); fill(cr, '#EFE08A', lift=0.3)
+            cr.rectangle(-40 * b, -44, 80 * b, 11); fill(cr, '#EFE08A', lift=0.3)
         elif outfit == 'hoodie':
-            cr.new_path(); cr.arc(0, -112, 20, 0.1 * math.pi, 0.9 * math.pi); stroke(cr, mix(top, INK, 0.25), 4)
-            rrect(cr, -20 * b, -40, 40 * b, 22, 8); fill(cr, mix(top, INK, 0.18))
-        elif outfit == 'cardigan':
-            cr.rectangle(-7, -114, 14, 118); fill(cr, mix(top, CREAM, 0.75))
-    # arms
+            cr.new_path(); cr.move_to(-26, -112); cr.curve_to(-20, -84, 20, -84, 26, -112); cr.curve_to(12, -100, -12, -100, -26, -112); cr.close_path(); fill(cr, dark, lift=0.5)
+            for sx in (-7, 7): cr.new_path(); cr.move_to(sx, -92); cr.line_to(sx * 1.2, -68); stroke(cr, CREAM, 2.6)
+            poly(cr, [(-21 * b, -34), (21 * b, -34), (28 * b, -6), (-28 * b, -6)]); fill(cr, dark, lift=0.4)
+    # arms: upper arm, forearm, cuff, hand
     hand = {}
     for side, pose in ((-1, l), (1, r)):
         (ex, ey), (hx, hy) = ARMS[pose]
-        cr.new_path(); cr.move_to(side * 38 * b, -100); cr.line_to(side * ex * b, ey); cr.line_to(side * hx * b, hy)
-        stroke(cr, top, 20 * b)
-        circle(cr, side * hx * b, hy, 11.5); fill(cr, skin)
-        hand[side] = (side * hx * b, hy)
+        X0, Y0, X1, Y1, X2, Y2 = side * 37 * b, -94, side * ex * b, ey, side * hx * b, hy
+        ang = math.atan2(Y2 - Y1, X2 - X1)
+        _hand(cr, X2, Y2, ang, side if math.cos(ang) >= 0 else -side, skin)
+        bare = outfit == 'tee'
+        fx, fy = X2 - math.cos(ang) * 8, Y2 - math.sin(ang) * 8
+        _limb(cr, X1, Y1, 9.6 * b if not bare else 7.4, fx, fy, 7.6 if not bare else 6.6); fill(cr, lite if not bare else skin, lift=0.8)
+        _limb(cr, X0, Y0, 12.5 * b, X1, Y1, 10.2 * b); fill(cr, top, lift=0.8)
+        hand[side] = (X2, Y2)
     # head
-    cr.rectangle(-9, -126, 18, 16); fill(cr, mix(skin, INK, 0.12))
     head_space()
-    if hair == 'hijab':
-        ellipse(cr, 0, -110, 47 * b, 24); fill(cr, hc)
-        circle(cr, 0, -152, 41); fill(cr, hc)
-    elif hair == 'ghutra':
-        for sx in (-1, 1):
-            poly(cr, [(sx * 34, -176), (sx * 58, -84), (sx * 26, -84), (sx * 20, -150)]); cr.set_source_rgba(*rgb('#FAFAF7')); cr.fill_preserve(); stroke(cr, '#CFD3D8', 2)
-        circle(cr, 0, -155, 40); fill(cr, '#FAFAF7')
-    circle(cr, 0, -152, 34 if hair not in ('hijab',) else 32); fill(cr, skin)
-    # beard under the face features
-    beard = c.get('beard')
-    if beard in ('beard', 'stubble'):
-        cr.new_path(); cr.arc(0, -152, 34.6, 0.04 * math.pi, 0.96 * math.pi)
-        cr.curve_to(-25, -141, -15, -127, 0, -127); cr.curve_to(15, -127, 25, -141, 34.3, -147.7); cr.close_path()
-        fill(cr, c.get('beard_col', hc), 0.95 if beard == 'beard' else 0.3)
+    if hair == 'ghutra':
+        cr.new_path(); cr.move_to(-32, -180); cr.curve_to(-54, -140, -58, -110, -50, -80); cr.line_to(-18, -92); cr.line_to(18, -92); cr.line_to(50, -80); cr.curve_to(58, -110, 54, -140, 32, -180); cr.close_path(); fill(cr, '#F4F0E4')
+    if hair == 'curly':
+        for i in range(9):
+            a_ = math.pi * (0.93 + 1.14 * i / 8); circle(cr, math.cos(a_) * 31, -156 + math.sin(a_) * 30, 15 + (i % 3) * 1.5); fill(cr, hc)
+    if hair not in ('hijab', 'ghutra', 'long'):
+        for sx in (-1, 1): ellipse(cr, sx * 33.5, -148, 7, 9.5); fill(cr, mix(skin, INK, 0.07), lift=0.6)
+    def skull():
+        cr.new_path(); cr.move_to(-32, -160); cr.curve_to(-32, -200, 32, -200, 32, -160)
+        cr.curve_to(33, -138, 22, -113, 0, -113); cr.curve_to(-22, -113, -33, -138, -32, -160); cr.close_path()
+    skull(); fill(cr, skin)
     back = face == 'back'
+    beard = None if back else c.get('beard')
+    if beard == 'beard':
+        cr.new_path(); cr.move_to(-32.5, -152); cr.curve_to(-33, -126, -18, -106, 0, -106); cr.curve_to(18, -106, 33, -126, 32.5, -152)
+        cr.curve_to(27, -143, 21, -140, 13, -140); cr.curve_to(6, -143, -6, -143, -13, -140); cr.curve_to(-21, -140, -27, -143, -32.5, -152); cr.close_path(); fill(cr, c.get('beard_col', hc), lift=0.5)
+    elif beard == 'stubble':
+        cr.new_path(); cr.move_to(-31, -140); cr.curve_to(-26, -120, -14, -113, 0, -113); cr.curve_to(14, -113, 26, -120, 31, -140); cr.curve_to(14, -128, -14, -128, -31, -140); cr.close_path(); fill(cr, mix(skin, c.get('beard_col', hc), 0.32), lift=0)
     if back:
-        circle(cr, 0, -152, 34.5); fill(cr, hc if hair not in ('bald', 'cap', 'hardhat') else skin)
-        beard = None; face = 'none'
-    # eyes
-    blink = t is not None and ((t + c['skin'] * 0.7) % 4.3) < 0.17
-    ey = -154
-    if face in ('closed',) or blink:
-        for ex in (-12, 12):
-            cr.new_path(); cr.arc(ex, ey - 2, 5.5, 0.12 * math.pi, 0.88 * math.pi); stroke(cr, INK, 2.8)
-    elif face == 'down':
-        for ex in (-12, 12):
-            cr.new_path(); cr.arc(ex, ey + 1, 5, 0.05 * math.pi, 0.95 * math.pi); cr.close_path(); fill(cr, INK)
-    elif face == 'cough':
-        for ex, d in ((-12, -1), (12, 1)):   # eyes squeezed shut
-            cr.new_path(); cr.move_to(ex - 5 * d, ey - 4); cr.line_to(ex + 4 * d, ey); cr.line_to(ex - 5 * d, ey + 4); stroke(cr, INK, 2.6)
-    elif face != 'none':
-        for ex in (-12, 12): circle(cr, ex, ey, 3.9); fill(cr, INK)
-    if face == 'unsure':
-        cr.new_path(); cr.move_to(-18, ey - 13); cr.line_to(-6, ey - 10); cr.move_to(6, ey - 12); cr.line_to(18, ey - 16); stroke(cr, INK, 2.6)
-    if c.get('glasses') and not back:
-        for ex in (-12, 12): circle(cr, ex, ey, 9.5); stroke(cr, INK, 2.2)
-        cr.new_path(); cr.move_to(-2.5, ey); cr.line_to(2.5, ey); stroke(cr, INK, 2.2)
-    # mouth
-    my = -137
-    cr.new_path()
-    if face == 'smile':
-        cr.arc(0, my - 6, 11, 0.15 * math.pi, 0.85 * math.pi); stroke(cr, INK, 2.8)
-    elif face == 'laugh':
-        cr.arc(0, my - 4, 10, 0, math.pi); cr.close_path(); fill(cr, '#5A2A2A')
-    elif face in ('calm', 'closed'):
-        cr.arc(0, my - 11, 13, 0.3 * math.pi, 0.7 * math.pi); stroke(cr, INK, 2.8)
-    elif face == 'cough':
-        ellipse(cr, 0, my + 1, 6, 7); fill(cr, '#5A2A2A')
-    elif face == 'unsure':
-        cr.move_to(-8, my + 1); cr.curve_to(-3, my - 3, 3, my + 4, 8, my - 1); stroke(cr, INK, 2.8)
-    elif face != 'none':
-        cr.move_to(-7, my); cr.line_to(7, my); stroke(cr, INK, 2.8)
-    if beard == 'moustache':
-        cr.new_path(); cr.arc(0, my - 2, 11, 1.15 * math.pi, 1.85 * math.pi); stroke(cr, c.get('beard_col', hc), 5)
+        skull(); fill(cr, hc if hair not in ('bald', 'cap', 'hardhat') else skin); face = 'none'
+    # face
+    blink = t is not None and (ph % 4.3) < 0.17
+    ey = -155
+    if face != 'none':
+        for sx in (-1, 1): circle(cr, sx * 20, -139, 6.5); fill(cr, '#D4683F', 0.20, grain=False)
+        wide = 1.35 if face in ('unsure', 'cough') else 1.0
+        if face == 'closed' or blink:
+            for ex in (-12.5, 12.5): cr.new_path(); cr.arc(ex, ey - 3, 6, 0.12 * math.pi, 0.88 * math.pi); stroke(cr, INK, 2.8)
+        elif face == 'down':
+            for ex in (-12.5, 12.5): cr.new_path(); cr.arc(ex, ey, 5.4, 0.0, math.pi); cr.close_path(); fill(cr, INK)
+        elif face == 'cough':
+            for ex, d in ((-12, -1), (12, 1)): cr.new_path(); cr.move_to(ex - 5 * d, ey - 4); cr.line_to(ex + 4 * d, ey); cr.line_to(ex - 5 * d, ey + 4); stroke(cr, INK, 2.8)
+        elif face == 'laugh':
+            for ex in (-12.5, 12.5): cr.new_path(); cr.arc(ex, ey + 3, 6, 1.12 * math.pi, 1.88 * math.pi); stroke(cr, INK, 3)
+        else:
+            for ex in (-12.5, 12.5): ellipse(cr, ex, ey, 3.7, 4.8); fill(cr, INK, grain=False)
+        # brows carry the mood
+        bi, bo = dict(unsure=(-15, -9), cough=(-8, -13), laugh=(-14, -13), smile=(-13, -12.5), down=(-12, -11)).get(face, (-12, -12))
+        bc = INK if hair in ('hijab', 'bald', 'cap', 'hardhat', 'ghutra') or c.get('hair_col') in ('#2B2B33', '#1E1E24') else mix(hc, INK, 0.35)
+        for sx in (-1, 1): cr.new_path(); cr.move_to(sx * 7, ey + bi); cr.line_to(sx * 19, ey + bo); stroke(cr, bc, 3.6)
+        if c.get('glasses'):
+            for ex in (-13, 13): circle(cr, ex, ey, 10); stroke(cr, INK, 2.4)
+            cr.new_path(); cr.move_to(-3, ey); cr.line_to(3, ey); stroke(cr, INK, 2.4)
+        cr.new_path(); cr.move_to(-1, -153); cr.curve_to(5, -146, 9, -141, 6, -138); cr.line_to(-5, -138); cr.close_path(); fill(cr, mix(skin, '#A0452A', 0.22), lift=0.5)
+        my = -128; cr.new_path(); lip = '#7A2E24' if beard != 'beard' else '#E9B9A0'
+        if face == 'smile': cr.arc(0, my - 8, 11, 0.16 * math.pi, 0.84 * math.pi); stroke(cr, lip, 3)
+        elif face == 'laugh':
+            cr.arc(0, my - 5, 11, 0, math.pi); cr.close_path(); fill(cr, '#5A1F1C', lift=0)
+            cr.rectangle(-8, my - 5, 16, 3.6); fill(cr, CREAM)
+        elif face in ('calm', 'closed'): cr.arc(0, my - 14, 14, 0.32 * math.pi, 0.68 * math.pi); stroke(cr, lip, 3)
+        elif face == 'cough': ellipse(cr, 0, my, 6.5, 6.5); fill(cr, '#5A1F1C')
+        elif face == 'unsure': cr.move_to(-8, my + 1); cr.curve_to(-3, my - 4, 3, my + 4, 8, my - 1); stroke(cr, lip, 3)
+        else: cr.move_to(-7, my); cr.line_to(7, my); stroke(cr, lip, 3)
+        if beard == 'moustache':
+            cr.new_path(); cr.move_to(0, -138); cr.curve_to(8, -141, 16, -135, 18, -128); cr.curve_to(10, -131, 4, -132, 0, -133); cr.curve_to(-4, -132, -10, -131, -18, -128); cr.curve_to(-16, -135, -8, -141, 0, -138); cr.close_path(); fill(cr, c.get('beard_col', hc), lift=0.4)
     # hair and headwear in front
-    def cap(col, lift=-176, r_=35.4, cy=-152):
-        cr.new_path(); cr.arc(0, cy, r_, math.pi, 2 * math.pi); cr.curve_to(r_ * 0.62, lift, -r_ * 0.62, lift, -r_, cy); cr.close_path(); fill(cr, col)
-    if hair in ('short', 'long', 'bun', 'pony'):
-        cap(hc, -180 if hair == 'short' else -172)
-        if hair == 'bun': circle(cr, 0, -193, 14); fill(cr, hc)
-    elif hair == 'curly':
-        for i in range(8):
-            a_ = math.pi * (1.0 + i / 7); circle(cr, math.cos(a_) * 29, -156 + math.sin(a_) * 29, 13.5); fill(cr, hc)
-    elif hair == 'bald':
-        for sx in (-1, 1): ellipse(cr, sx * 33, -150, 5, 12); fill(cr, hc)
-    elif hair == 'hijab':
-        cap(hc, -164, 33.5)
-    elif hair == 'ghutra':
-        cap('#FAFAF7', -166, 36)
-        cr.new_path(); cr.arc(0, -150, 38, 1.2 * math.pi, 1.8 * math.pi); stroke(cr, '#1E1E24', 6.5, cap=cairo.LINE_CAP_BUTT)
-    elif hair == 'cap':
-        cap(hc, -166, 36)
-        rrect(cr, -4, -172, 52, 9, 4); fill(cr, mix(hc, INK, 0.3))
-    elif hair == 'hardhat':
-        cr.new_path(); cr.arc(0, -162, 38, math.pi, 2 * math.pi); cr.close_path(); fill(cr, '#F2C230')
-        rrect(cr, -46, -166, 92, 10, 5); fill(cr, '#E0AE1C')
+    if not back or hair in ('cap', 'hardhat', 'ghutra', 'hijab'):
+        if hair == 'short':
+            cr.new_path(); cr.move_to(-34, -151); cr.curve_to(-41, -196, -14, -205, 6, -202); cr.curve_to(33, -201, 40, -180, 34, -151)
+            cr.line_to(29, -168); cr.curve_to(16, -172, 8, -180, 2, -179); cr.curve_to(-10, -172, -20, -171, -29, -168); cr.close_path(); fill(cr, hc)
+        elif hair in ('long', 'bun', 'pony'):
+            if hair == 'bun': circle(cr, 3, -205, 15); fill(cr, hc)
+            cr.new_path(); cr.move_to(-35, -146); cr.curve_to(-42, -196, -18, -203, 0, -203); cr.curve_to(24, -203, 42, -192, 35, -146)
+            cr.curve_to(31, -164, 20, -176, -4, -184); cr.curve_to(-14, -172, -30, -168, -35, -146); cr.close_path(); fill(cr, hc)
+        elif hair == 'curly':
+            for i in range(5): circle(cr, -24 + i * 12, -184 - (2 - abs(i - 2)) * 4, 12); fill(cr, hc)
+        elif hair == 'bald':
+            for sx in (-1, 1): ellipse(cr, sx * 32, -158, 5.5, 11); fill(cr, hc)
+        elif hair == 'hijab':
+            cr.new_path(); cr.arc(0, -154, 43, 0.78 * math.pi, 2.22 * math.pi); cr.curve_to(20, -106, -20, -106, 43 * math.cos(0.78 * math.pi), -154 + 43 * math.sin(0.78 * math.pi)); cr.close_path()
+            if not back:   # the opening for the face
+                cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); cr.new_sub_path(); cr.save(); cr.translate(0, -149); cr.scale(28, 33); cr.arc(0, 0, 1, 0, 2 * math.pi); cr.restore(); cr.close_path()
+            fill(cr, hc); cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+        elif hair == 'ghutra':
+            cr.new_path(); cr.move_to(-37, -156); cr.curve_to(-42, -206, 42, -206, 37, -156); cr.curve_to(22, -176, -22, -176, -37, -156); cr.close_path(); fill(cr, '#F4F0E4')
+            cr.new_path(); cr.move_to(-36, -180); cr.curve_to(-14, -190, 14, -190, 36, -180); stroke(cr, '#1E1E24', 7, cap=cairo.LINE_CAP_BUTT)
+        elif hair == 'cap':
+            cr.new_path(); cr.move_to(-35, -166); cr.curve_to(-36, -208, 36, -208, 35, -166); cr.close_path(); fill(cr, hc)
+            cr.new_path(); cr.move_to(-6, -170); cr.curve_to(20, -176, 48, -172, 58, -162); cr.line_to(-6, -162); cr.close_path(); fill(cr, mix(hc, INK, 0.3))
+        elif hair == 'hardhat':
+            cr.new_path(); cr.move_to(-37, -170); cr.curve_to(-38, -214, 38, -214, 37, -170); cr.close_path(); fill(cr, '#E8B62A')
+            rrect(cr, -6, -206, 12, 36, 5); fill(cr, '#CF9C17', lift=0.4); rrect(cr, -46, -175, 92, 11, 5); fill(cr, '#CF9C17')
     cr.restore()
     # held object, in the hand on the viewer's right
     if hold:
         hx, hy = hand[1]
-        if hold in ('cig', 'cig_unlit'): cigarette(cr, hx + 4, hy - 6, 44, wisp=hold == 'cig', lit=hold == 'cig', t=t, wisp_h=70)
-        elif hold in ('vape', 'vape_off'): vape(cr, hx - 9, hy - 44, 0.5, wisp=hold == 'vape' and r in ('mouth', 'hold'), t=t, on=hold == 'vape')
+        if hold in ('cig', 'cig_unlit'): cigarette(cr, hx + 4, hy - 7, 46, wisp=hold == 'cig', lit=hold == 'cig', t=t, wisp_h=80)
+        elif hold in ('vape', 'vape_off'): vape(cr, hx - 9, hy - 46, 0.5, wisp=hold == 'vape' and r in ('mouth', 'hold'), t=t, on=hold == 'vape')
         elif hold == 'cup': cup(cr, hx + 4, hy - 16, 0.42, t=t)
         elif hold == 'glass': glass(cr, hx + 2, hy - 18, 0.5)
-        elif hold == 'phone': rrect(cr, hx - 11, hy - 34, 24, 40, 5); fill(cr, DEEP); rrect(cr, hx - 8, hy - 30, 18, 30, 3); fill(cr, MIST)
+        elif hold == 'phone': rrect(cr, hx - 11, hy - 36, 24, 42, 5); fill(cr, DEEP); rrect(cr, hx - 8, hy - 32, 18, 32, 3); fill(cr, MIST)
         elif hold == 'dish':
-            ellipse(cr, hx + 10, hy - 6, 34, 9); fill(cr, CREAM); ellipse(cr, hx + 10, hy - 12, 20, 8); fill(cr, '#E07A5F')
-        if hold in ('cup', 'glass'):
-            circle(cr, hx, hy, 11.5); fill(cr, skin)
+            ellipse(cr, hx + 10, hy - 6, 36, 10); fill(cr, CREAM); ellipse(cr, hx + 10, hy - 12, 22, 9); fill(cr, '#D4683F')
+        rrect(cr, hx - 7, hy - 5, 16, 10, 5); fill(cr, skin, lift=0.4)
     cr.restore()
     if alpha < 1.0:
         cr.pop_group_to_source(); cr.paint_with_alpha(alpha)
@@ -317,7 +360,7 @@ def cigarette(cr, x, y, L, wisp=True, lit=True, dashed=False, t=None, wisp_h=Non
     h = L * 0.15
     cr.save(); cr.translate(x, y); cr.rotate(angle)
     if dashed:
-        rrect(cr, 0, -h / 2, L, h, h / 2); cr.set_dash([8, 7]); stroke(cr, '#7F8A96', 4, alpha); cr.set_dash([])
+        rrect(cr, 0, -h / 2, L, h, h / 2); cr.set_dash([13, 11]); stroke(cr, CREAM, 6, alpha); cr.set_dash([])
         cr.restore(); return
     rrect(cr, 0, -h / 2, L, h, h / 2); fill(cr, CREAM, alpha)
     rrect(cr, 0, -h / 2, L, h, h / 2); stroke(cr, '#C9C4BA', max(1.0, L * 0.012), alpha)
@@ -341,8 +384,8 @@ def stub(cr, x, y, L, alpha=1.0):
 def vape(cr, x, y, s=1.0, wisp=True, t=None, on=True, dashed=False, alpha=1.0, colour=DEEP):
     """A pod vape, (x, y) = top left of the body. on=False: the light is off."""
     if dashed:
-        rrect(cr, x, y, 34 * s, 120 * s, 12 * s); cr.set_dash([8, 7]); stroke(cr, '#7F8A96', 4, alpha); cr.set_dash([])
-        rrect(cr, x + 8 * s, y - 26 * s, 18 * s, 26 * s, 6 * s); cr.set_dash([8, 7]); stroke(cr, '#7F8A96', 4, alpha); cr.set_dash([]); return
+        rrect(cr, x, y, 34 * s, 120 * s, 12 * s); cr.set_dash([13, 11]); stroke(cr, CREAM, 6, alpha); cr.set_dash([])
+        rrect(cr, x + 8 * s, y - 26 * s, 18 * s, 26 * s, 6 * s); cr.set_dash([13, 11]); stroke(cr, CREAM, 6, alpha); cr.set_dash([]); return
     rrect(cr, x + 8 * s, y - 26 * s, 18 * s, 34 * s, 6 * s); fill(cr, PALE, alpha)
     rrect(cr, x, y, 34 * s, 120 * s, 12 * s); fill(cr, colour, alpha)
     rrect(cr, x + 5 * s, y + 8 * s, 6 * s, 60 * s, 3 * s); fill(cr, CREAM, 0.18 * alpha)
@@ -373,8 +416,8 @@ def midwakh(cr, x, y, s=1.0, t=None):
     rrect(cr, x + 60 * s, y + 26 * s, 90 * s, 14 * s, 7 * s); fill(cr, '#8B6B4A')
 
 def cup(cr, cx, cy, s=1.0, steam=True, t=None):
-    poly(cr, [(cx - 40 * s, cy - 40 * s), (cx + 40 * s, cy - 40 * s), (cx + 32 * s, cy + 40 * s), (cx - 32 * s, cy + 40 * s)]); fill(cr, CREAM)
-    cr.new_path(); cr.arc(cx + 44 * s, cy - 6 * s, 16 * s, -math.pi / 2, math.pi / 2); stroke(cr, CREAM, 8 * s)
+    poly(cr, [(cx - 40 * s, cy - 40 * s), (cx + 40 * s, cy - 40 * s), (cx + 32 * s, cy + 40 * s), (cx - 32 * s, cy + 40 * s)]); fill(cr, '#C4552F')
+    cr.new_path(); cr.arc(cx + 42 * s, cy - 6 * s, 16 * s, -math.pi / 2, math.pi / 2); stroke(cr, '#C4552F', 9 * s)
     rrect(cr, cx - 40 * s, cy - 44 * s, 80 * s, 10 * s, 4 * s); fill(cr, '#8B5E3C')
     if steam:
         for dx in (-14, 8): smoke(cr, cx + dx * s, cy - 50 * s, 60 * s, w=5 * s, a=0.6, colour='#EEF2F6', t=None if t is None else t + dx)
@@ -431,7 +474,7 @@ def item(cr, kind, cx, cy, s=1.0, alpha=1.0):
     if alpha < 1: cr.push_group()
     if kind == 'feather':
         cr.new_path(); cr.move_to(-22, 22); cr.curve_to(-26, -14, 6, -34, 26, -26); cr.curve_to(30, -4, 10, 24, -22, 22); cr.close_path()
-        cr.set_source_rgba(*rgb('#FFFFFF')); cr.fill_preserve(); stroke(cr, SLATE, 3)
+        fill(cr, '#FFFFFF')
         cr.new_path(); cr.move_to(-30, 30); cr.line_to(20, -20); stroke(cr, SLATE, 3)
         for k in (0.3, 0.55, 0.8):
             px, py = -30 + 50 * k, 30 - 50 * k
@@ -464,7 +507,7 @@ def scale(cr, cx, cy, s=1.0, tilt=0.0, left=(), right=(), left_label='Gives', ri
     """Balance scale, (cx, cy) = the pivot. tilt > 0 tips the right (Takes) side down.
     drop = (side, kind, f): an item falling into a pan, f = 0..1. lift = (kind, n, f): n left items floating away.
     Items stay on their pan once they have landed."""
-    brass, brass_d = '#C99B45', '#A87C2E'
+    brass, brass_d = '#D9A441', '#B07D26'
     rrect(cr, cx - 9 * s, cy - 6 * s, 18 * s, 330 * s, 7 * s); fill(cr, brass)
     rrect(cr, cx - 90 * s, cy + 316 * s, 180 * s, 22 * s, 10 * s); fill(cr, brass_d)
     a = max(-0.5, min(0.5, tilt * 0.3))
@@ -496,7 +539,7 @@ def scale(cr, cx, cy, s=1.0, tilt=0.0, left=(), right=(), left_label='Gives', ri
             item(cr, drop[1], ix + flo, lerp(py - 430 * s, iy, f if drop[1] == 'feather' else f * f), isz * (1.6 - 0.6 * f))
         cr.new_path(); cr.move_to(sx - 94 * s, py); cr.curve_to(sx - 72 * s, py + 48 * s, sx + 72 * s, py + 48 * s, sx + 94 * s, py); cr.close_path(); fill(cr, brass)
         rrect(cr, sx - 98 * s, py - 5 * s, 196 * s, 10 * s, 5 * s); fill(cr, brass_d)
-        if lab: text(cr, lab, sx, py + 88 * s, 38 * s, DEEP, center=True)
+        if lab: text(cr, lab, sx, py + 92 * s, 40 * s, CREAM, center=True)
 
 # ---------------------------------------------------------------- body
 def heart(cr, cx, cy, s=1.0, colour='#E07A5F'):
@@ -517,10 +560,20 @@ def lungs(cr, cx, cy, s=1.0, healthy=True, grey=None):
         cr.move_to(cx + side * 60 * s, cy); cr.line_to(cx + side * 96 * s, cy - 10 * s); stroke(cr, vein, lerp(7, 4, g) * s)
 
 def brain(cr, cx, cy, s=1.0, dull=False):
-    col = DULL if dull else '#F4B6C2'
-    for (dx, dy, r) in ((-50, -10, 60), (0, -40, 62), (50, -10, 60), (-30, 35, 50), (30, 35, 50)):
-        circle(cr, cx + dx * s, cy + dy * s, r * s); fill(cr, col)
-    cr.new_path(); cr.move_to(cx, cy - 90 * s); cr.curve_to(cx - 10 * s, cy - 30 * s, cx + 10 * s, cy + 20 * s, cx, cy + 80 * s); stroke(cr, '#C98A97' if not dull else '#8A847C', 4 * s)
+    """A side view of a brain with its folds."""
+    col = DULL if dull else '#E79AA0'; fold = mix(col, '#8E3B4A', 0.42)
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    rrect(cr, 24, 44, 26, 62, 12); fill(cr, mix(col, INK, 0.16))
+    ellipse(cr, 66, 52, 36, 24); fill(cr, mix(col, '#8E3B4A', 0.22))
+    for i in range(3):
+        cr.new_path(); cr.move_to(38, 46 + i * 8); cr.curve_to(56, 42 + i * 10, 78, 46 + i * 9, 96, 52 + i * 5); stroke(cr, fold, 2.2)
+    cr.new_path(); cr.move_to(-108, 12); cr.curve_to(-122, -30, -96, -70, -58, -78); cr.curve_to(-30, -102, 14, -102, 40, -84)
+    cr.curve_to(82, -80, 114, -46, 108, -6); cr.curve_to(110, 26, 82, 44, 46, 42); cr.curve_to(28, 58, -8, 60, -26, 48)
+    cr.curve_to(-56, 58, -100, 46, -108, 12); cr.close_path(); fill(cr, col)
+    for pts in (((-88, -4), (-70, -34, -46, -30, -40, -52), (-36, -66, -22, -70, -10, -62)), ((-60, 30), (-50, 6, -24, 12, -14, -8), (-8, -24, 8, -30, 20, -20)),
+                ((4, -82), (10, -64, 34, -62, 40, -46), (44, -34, 60, -32, 70, -40)), ((12, 34), (18, 14, 40, 18, 50, 2), (58, -8, 74, -8, 86, 4)), ((-98, 16), (-86, 24, -74, 20, -66, 12), (-62, 8, -58, 2, -54, -6)), ((66, -66), (76, -58, 84, -46, 86, -30), (88, -24, 94, -20, 98, -18))):
+        cr.new_path(); cr.move_to(*pts[0]); cr.curve_to(*pts[1]); cr.curve_to(*pts[2]); stroke(cr, fold, 4.6)
+    cr.restore()
 
 def body_figure(cr, cx, top, s=1.0, colour='#C5D6EA', glow=0.0, squash=1.0, warm=0.0):
     """A simple standing body with arms and legs (not a pawn). warm 0..1 fills it with warm light from the feet up."""
@@ -530,14 +583,23 @@ def body_figure(cr, cx, top, s=1.0, colour='#C5D6EA', glow=0.0, squash=1.0, warm
         cr.rectangle(cx - 340 * s, top - 110 * s, 680 * s, 700 * s); cr.set_source(g); cr.fill()
     cr.save(); cr.translate(cx, top); cr.scale(s * squash, s)
     def shape():
-        cr.new_path(); cr.arc(0, 50, 46, 0, 2 * math.pi)
-        rrect(cr, -66, 106, 132, 210, 44)
-        for sx in (-1, 1):
-            rrect(cr, sx * 92 - 20, 116, 40, 200, 20)
-            rrect(cr, sx * 32 - 25, 280, 50, 250, 24)
+        """One silhouette, cut from a single sheet."""
+        cr.new_path(); cr.move_to(0, 4)
+        half = [(26, 4, 37, 22, 36, 46), (35, 68, 26, 84, 17, 92), (16, 104, 22, 108, 34, 112), (62, 116, 80, 126, 84, 156),
+                (92, 200, 104, 250, 116, 300), (124, 322, 116, 338, 106, 334), (96, 330, 96, 312, 90, 298), (78, 262, 70, 232, 62, 200),
+                (56, 236, 60, 262, 66, 296), (72, 360, 62, 420, 54, 500), (54, 516, 70, 520, 72, 532), (60, 538, 36, 538, 22, 534), (22, 470, 20, 400, 6, 322)]
+        for h_ in half: cr.curve_to(*h_)
+        # back up the other side, mirrored
+        pts = [(0, 4)]
+        for h_ in half: pts.append((h_[4], h_[5]))
+        cr.line_to(-half[-1][4], half[-1][5])
+        for i in range(len(half) - 1, -1, -1):
+            x1, y1, x2, y2, _, _ = half[i]; ex, ey = pts[i]
+            cr.curve_to(-x2, y2, -x1, y1, -ex, ey)
+        cr.close_path()
     shape(); fill(cr, colour)
     if warm > 0:
-        shape(); cr.clip(); cr.rectangle(-130, 530 - 540 * warm, 260, 540 * warm + 10); fill(cr, '#F7C99A')
+        cr.save(); shape(); cr.clip(); cr.new_path(); _swell(cr, -140, 540 - 545 * warm + 8, 280, 560, 8, 70, 0); fill(cr, '#F2A45C'); cr.restore()
     cr.restore()
 
 def face_senses(cr, cx, cy, s, bright):
@@ -582,29 +644,43 @@ def calendar(cr, x, y, w, h, grey_days=0, colour_days=0, mark=None):
         rrect(cr, cx - cw * 0.35, cy - ch * 0.35, cw * 0.7, ch * 0.7, 6); fill(cr, c)
 
 # ---------------------------------------------------------------- sea and waves
+def _swell(cr, x, y, w, bottom, amp, length, ph):
+    """A strip of paper with a scalloped top edge, like the waves in a toy theatre."""
+    cr.new_path(); cr.move_to(x, y); step = 14; n = int(w / step)
+    for i in range(n + 1):
+        px = x + w * i / n; u = ((px + ph) / length) % 1.0
+        cr.line_to(px, y - amp * (1 - abs(2 * u - 1) ** 1.8))
+    cr.line_to(x + w, bottom); cr.line_to(x, bottom); cr.close_path()
+
 def sea(cr, x, y, w, h, sun=True, waves=1.0, calm=False, t=0.0, horizon=0.5, warm=True, sand=0.0, sun_rise=0.0, water=SLATE):
-    """Sky, sea and (optionally) a sand strip at the bottom. Waves move gently with t."""
-    g = cairo.LinearGradient(0, y, 0, y + h * horizon)
-    if warm: g.add_color_stop_rgb(0, *rgb('#F3D9BE')[:3]); g.add_color_stop_rgb(1, *rgb('#FBEBDB')[:3])
-    else: g.add_color_stop_rgb(0, *rgb('#C3CFDD')[:3]); g.add_color_stop_rgb(1, *rgb('#DCE5F0')[:3])
-    cr.rectangle(x, y, w, h * horizon + 2); cr.set_source(g); cr.fill()
-    if sun: circle(cr, x + w * 0.68, y + h * horizon - sun_rise * h * 0.1, w * 0.11); fill(cr, APRICOT)
-    cr.rectangle(x, y + h * horizon, w, h * (1 - horizon)); fill(cr, water)
-    n = 4
-    for k in range(n):
-        yy = y + h * (horizon + 0.05 + k * (1 - horizon - sand) / (n + 0.3))
-        amp = (3 if calm else 9) * waves * (0.7 + k * 0.25)
-        ph = t * (0.5 + k * 0.13) + k * 1.7
-        cr.new_path(); cr.move_to(x - 40, yy)
-        segs = 6
-        for i in range(segs + 1):
-            x0 = x - 40 + (w + 80) * i / segs + math.sin(ph) * 16
-            cr.curve_to(x0 + w * 0.045, yy - amp, x0 + w * 0.12, yy + amp, x0 + (w + 80) / segs, yy)
-        stroke(cr, '#C5CFDB', 3.5, 0.75)
+    """Paper sky in bands, a paper sun, and strips of sea which slide past each other. Sand (optional) in front."""
+    hy = y + h * horizon; end = y + h * (1 - sand) + (30 if sand else 0)
+    bands = ('#F0B878', '#F3C88F', '#F6D8AB', '#F8E6C8') if warm else ('#8FA3B2', '#9DB0BD', '#ACBDC8', '#BCCAD2')
+    cr.rectangle(x, y, w, hy - y + 70); fill(cr, bands[0], lift=0)
+    for i, f in enumerate((0.34, 0.60, 0.82)):
+        _swell(cr, x, y + (hy - y) * f, w, hy + 70, 26 - i * 5, 420 - i * 60, i * 170 + t * 2); fill(cr, bands[i + 1], lift=0.5)
+    if sun:
+        sx, sy = x + w * 0.70, hy - 10 - sun_rise * 90
+        for r, a in ((118, 0.22), (92, 0.32)): circle(cr, sx, sy, r); fill(cr, '#F6C268', a)
+        circle(cr, sx, sy, 68); fill(cr, APRICOT)
+    for i in range(3):   # gulls
+        gx, gy = x + ((w * (0.2 + 0.23 * i) + t * (7 + i * 2)) % (w + 60)) - 30, y + (hy - y) * (0.66 + 0.07 * ((i * 2) % 3)); fl = 5 + 4 * math.sin(t * 5 + i * 2)
+        cr.new_path(); cr.move_to(gx - 17, gy - fl); cr.curve_to(gx - 8, gy - fl - 4, gx - 3, gy - 2, gx, gy); cr.curve_to(gx + 3, gy - 2, gx + 8, gy - fl - 4, gx + 17, gy - fl); stroke(cr, mix(INK, '#8A6A50' if warm else '#5B6E7C', 0.35), 3.2)
+    if warm and not sand:   # a paper boat, far away
+        bx, by = x + w * 0.2 + t * 3, hy + 16 + math.sin(t * 1.2) * 3
+        cr.save(); cr.translate(bx, by); cr.rotate(math.sin(t * 1.0) * 0.05)
+        poly(cr, [(-4, -8), (-4, -66), (-40, -10)]); fill(cr, CREAM); poly(cr, [(3, -8), (3, -56), (32, -10)]); fill(cr, '#E8D3A8'); poly(cr, [(-46, -6), (46, -6), (30, 18), (-30, 18)]); fill(cr, '#B4553A'); cr.restore()
+    n = 6 if not sand else 4
+    for i in range(n):
+        f = i / n; yy = hy + (end - hy) * (f ** 1.15)
+        amp = (3 if calm else 13) * waves * (0.55 + 0.6 * f) + 2
+        _swell(cr, x - 40, yy + amp + math.sin(t * 0.9 + i) * 3, w + 80, end + 60, amp, 96 + 40 * i, (1 if i % 2 else -1) * (t * (9 + 5 * i)) + i * 57)
+        fill(cr, mix(mix(water, CREAM, 0.30), mix(water, INK, 0.28), f), lift=0.9)
     if sand > 0:
-        cr.new_path(); cr.move_to(x, y + h * (1 - sand) + 14 + math.sin(t * 0.8) * 4)
-        cr.curve_to(x + w * 0.3, y + h * (1 - sand) - 14, x + w * 0.7, y + h * (1 - sand) + 20, x + w, y + h * (1 - sand) - 4)
-        cr.line_to(x + w, y + h); cr.line_to(x, y + h); cr.close_path(); fill(cr, SAND)
+        cr.new_path(); cr.move_to(x, end + 12 + math.sin(t * 0.8) * 4)
+        cr.curve_to(x + w * 0.3, end - 26, x + w * 0.7, end + 22, x + w, end - 8); cr.line_to(x + w, y + h); cr.line_to(x, y + h); cr.close_path()
+        fill(cr, '#F7EBD0', lift=0.6)
+        cr.new_path(); cr.move_to(x, end + 28); cr.curve_to(x + w * 0.3, end - 8, x + w * 0.7, end + 40, x + w, end + 10); cr.line_to(x + w, y + h); cr.line_to(x, y + h); cr.close_path(); fill(cr, SAND)
 
 def wave_path(cr, x, y, w, h, peak=0.5, upto=1.0, amp=1.0):
     """One clear rise, peak, fall line in the box. Returns the point at `upto` (0..1 along the line)."""
@@ -616,25 +692,54 @@ def wave_path(cr, x, y, w, h, peak=0.5, upto=1.0, amp=1.0):
         (cr.move_to if i == 0 else cr.line_to)(x + w * f, yy); last = (x + w * f, yy)
     return last
 
-def wave_curve(cr, x, y, w, h, peak=0.5, upto=1.0, amp=1.0, colour=SLATE, width=10, fillc=None):
+def wave_curve(cr, x, y, w, h, peak=0.5, upto=1.0, amp=1.0, colour=SLATE, width=10, fillc=None, fill_a=1.0):
     if fillc:
-        wave_path(cr, x, y, w, h, peak, 1.0, amp); cr.line_to(x + w, y + h); cr.line_to(x, y + h); cr.close_path(); fill(cr, fillc, 0.5)
+        wave_path(cr, x, y, w, h, peak, 1.0, amp); cr.line_to(x + w, y + h); cr.line_to(x, y + h); cr.close_path(); fill(cr, fillc, fill_a)
     p = wave_path(cr, x, y, w, h, peak, upto, amp); stroke(cr, colour, width)
     return p
 
 def breathing_circle(cr, cx, cy, r, frac=0.7, label=None):
-    """frac 0..1: how full the breath is. The inner disc really grows and shrinks."""
-    circle(cr, cx, cy, r); fill(cr, CREAM, 0.7)
-    circle(cr, cx, cy, r); stroke(cr, PALE, 3)
-    circle(cr, cx, cy, r * (0.34 + 0.62 * clamp(frac))); fill(cr, SLATE, 0.88)
-    if label: text(cr, label, cx, cy + r * 0.11, r * 0.34, CREAM, center=True)
+    """frac 0..1: how full the breath is. Stacked discs open like a flower, each a little after the one inside it."""
+    circle(cr, cx, cy, r); fill(cr, CREAM)
+    f = clamp(frac)
+    for k, col in enumerate(('#C5D3CF', '#93B4B8', '#5E8AA0', SLATE)):
+        circle(cr, cx, cy, r * (0.30 + 0.64 * f ** (1 + 0.0 * k) * (1 - k * 0.19) + 0.10 * (3 - k) * 0.55 * (1 - f * 0.55))); fill(cr, col)
+    if label: text(cr, label, cx, cy + r * 0.12, r * 0.36, CREAM, center=True)
+
+def plant(cr, cx, base, s=1.0, t=0.0, pot='#C4693D'):
+    """A house plant in a clay pot."""
+    for i, (a, L) in enumerate(((-1.05, 88), (-0.62, 118), (-0.2, 138), (0.24, 132), (0.66, 112), (1.08, 84))):
+        cr.save(); cr.translate(cx, base - 52 * s); cr.rotate(a + math.sin(t * 0.8 + i) * 0.03); cr.scale(s, s)
+        cr.new_path(); cr.move_to(0, 6); cr.curve_to(-26, -L * 0.4, -16, -L * 0.8, 0, -L); cr.curve_to(16, -L * 0.8, 26, -L * 0.4, 0, 6); cr.close_path(); fill(cr, ('#55793F', '#7A9A52', '#48693A')[i % 3])
+        cr.restore()
+    poly(cr, [(cx - 34 * s, base - 58 * s), (cx + 34 * s, base - 58 * s), (cx + 25 * s, base), (cx - 25 * s, base)]); fill(cr, pot)
+    rrect(cr, cx - 39 * s, base - 66 * s, 78 * s, 17 * s, 4 * s); fill(cr, mix(pot, CREAM, 0.14))
+
+def frame(cr, x, y, w, h, kind=0):
+    """A small framed picture for a wall."""
+    rrect(cr, x, y, w, h, 4); fill(cr, WOOD_DARK); rrect(cr, x + 9, y + 9, w - 18, h - 18, 2); fill(cr, CREAM, lift=0.4)
+    cr.save(); rrect(cr, x + 18, y + 18, w - 36, h - 36, 2); cr.clip_preserve(); fill(cr, ('#E9B770', '#9FC0C2')[kind % 2], lift=0)
+    circle(cr, x + w * 0.62, y + h * 0.42, w * 0.13); fill(cr, ('#D4683F', CREAM)[kind % 2], lift=0.4)
+    _swell(cr, x, y + h * 0.66, w, y + h, h * 0.14, w * 0.7, 20 * kind); fill(cr, ('#55793F', SLATE)[kind % 2], lift=0.5); cr.restore()
+
+def tablecloth(cr, x, y, w, drop, bottom, t=0.0, cloth='#F1E3C3', check='#B4553A'):
+    """A table with a cloth: checks and a scalloped hem."""
+    for sx in (x + 26, x + w - 48): cr.rectangle(sx, y + drop - 20, 22, bottom - y - drop + 20); fill(cr, WOOD_DARK)
+    cr.new_path(); cr.move_to(x, y); cr.line_to(x + w, y); cr.line_to(x + w + 6, y + drop); n = max(4, int(w / 52))
+    for i in range(n): cr.curve_to(x + w + 6 - (w + 12) * (i + 0.2) / n, y + drop + 18, x + w + 6 - (w + 12) * (i + 0.8) / n, y + drop + 18, x + w + 6 - (w + 12) * (i + 1) / n, y + drop)
+    cr.close_path(); p = cr.copy_path(); fill(cr, cloth)
+    cr.save(); cr.append_path(p); cr.clip(); cr.new_path()
+    for i in range(int(w / 40) + 1): cr.rectangle(x + i * 40 + 8, y, 15, drop + 20); fill(cr, check, 0.42, lift=0)
+    for i in range(int(drop / 40) + 1): cr.rectangle(x - 10, y + 16 + i * 40, w + 20, 15); fill(cr, check, 0.42, lift=0)
+    cr.restore()
+    rrect(cr, x - 10, y - 14, w + 20, 24, 8); fill(cr, cloth)
 
 # ---------------------------------------------------------------- places and props
 def door(cr, cx, base, s=1.0, open_=1.0, t=0.0):
     """A door in a dark wall. open_ 0..1; light pours through when open."""
     o = clamp(open_)
     if o > 0:
-        poly(cr, [(cx - 76 * s, base), (cx + 76 * s, base), (cx + (76 + 190 * o) * s, base + 150 * s), (cx - (76 + 330 * o) * s, base + 150 * s)]); fill(cr, '#F7C99A', 0.5 * o)
+        poly(cr, [(cx - 76 * s, base), (cx + 76 * s, base), (cx + (76 + 190 * o) * s, base + 150 * s), (cx - (76 + 330 * o) * s, base + 150 * s)]); fill(cr, '#E9A95F', 0.72 * o, lift=0)
     rrect(cr, cx - 92 * s, base - 304 * s, 184 * s, 304 * s, 8 * s); fill(cr, '#101B2B')
     g = cairo.RadialGradient(cx, base - 150 * s, 10, cx, base - 150 * s, 230 * s)
     pulse = 0.04 * math.sin(t * 1.5)
@@ -667,7 +772,7 @@ def phone(cr, cx, cy, s=1.0, sos=True, t=0.0, chat=False):
 def warning_triangle(cr, cx, cy, s=1.0):
     """Red warning triangle with an exclamation mark. Used instead of a red cross (a protected emblem)."""
     cr.new_path(); cr.move_to(cx, cy - 46 * s); cr.line_to(cx + 52 * s, cy + 40 * s); cr.line_to(cx - 52 * s, cy + 40 * s); cr.close_path()
-    cr.set_source_rgba(*rgb(RED)); cr.set_line_width(14 * s); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve(); cr.fill()
+    fill(cr, RED)
     rrect(cr, cx - 5 * s, cy - 22 * s, 10 * s, 34 * s, 5 * s); fill(cr, CREAM)
     circle(cr, cx, cy + 26 * s, 6 * s); fill(cr, CREAM)
 
