@@ -8,6 +8,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { authEnabled } from '@/config/env';
 import { pending } from '@/content/app-strings';
+import { sosOpen } from '@/logic/program';
 import { startAuth, useAuth } from '@/services/auth';
 import { NotificationBridge } from '@/services/notification-bridge';
 import { retryStorage, useApp, useStorageFailure } from '@/store';
@@ -38,6 +39,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
 export default function RootLayout() {
   const scheme = isDarkTheme(useThemeId()) ? 'dark' : 'light';
   const consented = useApp((s) => s.consentAt !== undefined);
+  const sos = useApp(sosOpen);
   const auth = useAuth();
   // Builds with sign-in need a session after consent. auth.ready is true at once when sign-in is off.
   const needsSignIn = auth.ready && auth.session === null && authEnabled;
@@ -107,13 +109,15 @@ export default function RootLayout() {
           <Stack.Screen name="trigger-scripts" />
           <Stack.Screen name="urge-surf" />
           <Stack.Screen name="lesson/[day]" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="sos" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="unwell" options={{ presentation: 'modal' }} />
           <Stack.Screen name="emergency" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="crisis" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="check-in" options={{ presentation: 'modal' }} />
           <Stack.Screen name="slip" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="milestone" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={inApp && sos}>
+          <Stack.Screen name="sos" options={{ presentation: 'fullScreenModal' }} />
         </Stack.Protected>
       </Stack>
       {failure === 'save' ? (

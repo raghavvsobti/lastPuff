@@ -89,3 +89,10 @@ export function timeUntil(opens: number, now: number): { hours: number; minutes:
   const totalMinutes = Math.ceil(ms / 60_000);
   return { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 };
 }
+
+/**
+ * SOS shows only once Day 7 is done. A slip reopens Days 6 and 7: SOS stays then, because the user needs it most.
+ * Before Day 7, "I feel unwell" (emergency and crisis help) is in Profile.
+ */
+export const sosOpen = (s: { program: { completedAt: Partial<Record<number, number>> }; slipRedo?: boolean }) =>
+  s.program.completedAt[7] !== undefined || s.slipRedo === true;

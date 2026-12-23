@@ -311,7 +311,7 @@ export const day6 = {
     round: 'Round [1] of 4',
     voice: 'Breathe in through your nose. Hold it gently. Now let it out slowly through your mouth.',
     after:
-      "Notice how you feel now, compared to a minute ago. This tool opens after every SOS script. After Day 7, it's in your Tools tab too.",
+      "Notice how you feel now, compared to a minute ago. After Day 7, this tool opens after every SOS script. It's in your Tools tab too.",
     again: 'Do it again',
     done: 'Done',
   },
@@ -381,7 +381,7 @@ export const day6 = {
   record: {
     title: 'Record your script',
     intro:
-      "Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it, and plays it when you tap SOS.",
+      "Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it. After Day 7, it plays when you tap SOS.",
     tips: [
       'Find a quiet spot.',
       "Hold the phone about a hand's width from your mouth.",

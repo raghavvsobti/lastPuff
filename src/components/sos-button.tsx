@@ -8,7 +8,7 @@ import { shadows, spacing, useColors } from '@/theme';
 import { Icon } from './icon';
 import { Txt } from './text';
 
-/** The red SOS button, pinned to the Home header. Opens the craving script, then 4-7-8 breathing. */
+/** The red SOS button, pinned to the Home header once Day 7 is done (sosOpen). Opens the craving script, then 4-7-8 breathing. */
 export function SosButton() {
   const c = useColors();
   return (

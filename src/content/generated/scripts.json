@@ -6,6 +6,7 @@
   "Day 0",
   "Day 0 > 0.0a Age check",
   "Day 0 > 0.0b Your data",
+  "Day 0 > 0.0c Save your progress",
   "Day 0 > 0.1 Welcome",
   "Day 0 > 0.1b What do you use?",
   "Day 0 > 0.1c Before you vaped",
@@ -109,6 +110,7 @@
   "After Day 7 > Life coach > Coach replies for set situations",
   "After Day 7 > WhatsApp groups",
   "After Day 7 > WhatsApp groups > Join screen (in app)",
+  "After Day 7 > WhatsApp groups > Ask to be added (while no invite link is set)",
   "After Day 7 > WhatsApp groups > Pinned group rules (word for word)",
   "After Day 7 > WhatsApp groups > Welcome post (moderator, first day of the group)",
   "After Day 7 > WhatsApp groups > Morning posts (rotate, one a day, 8 am local time)",
@@ -338,7 +340,7 @@
    "bullets": [
     {
      "indent": 0,
-     "text": "We keep it safe and never sell it."
+     "text": "We save it to your account, keep it safe and never sell it."
     },
     {
      "indent": 0,
@@ -356,6 +358,43 @@
    "paragraphs": [
     "Screen type: Read card with tick box",
     "You'll tell us about your smoking, your vaping and your health. We treat this as health data."
+   ],
+   "tables": []
+  },
+  "Day 0 > 0.0c Save your progress": {
+   "key": "Day 0 > 0.0c Save your progress",
+   "title": "0.0c Save your progress",
+   "level": 2,
+   "fields": [
+    {
+     "label": "Title",
+     "value": "Save your progress"
+    },
+    {
+     "label": "Body",
+     "value": "Sign in with Google. Your progress stays safe if you lose your phone or get a new one."
+    },
+    {
+     "label": "Button",
+     "value": "Continue with Google"
+    },
+    {
+     "label": "While signing in",
+     "value": "Signing you in…"
+    },
+    {
+     "label": "Error",
+     "value": "We couldn't sign you in. Check your internet and try again."
+    },
+    {
+     "label": "Small print",
+     "value": "We use your Google account only to sign you in and save your data. We never post anything."
+    }
+   ],
+   "bullets": [],
+   "paragraphs": [
+    "Screen type: Sign-in card (after 0.0b, before 0.1)",
+    "Dev note: sign-in is required. The app remembers it, so this screen shows once per phone. On a new phone, the saved progress comes back after sign-in. The recorded voice stays on the phone where it was made."
    ],
    "tables": []
   },
@@ -771,7 +810,7 @@
     "Your answers show you are able to follow this program at home.",
     "Stopping is the best step for your health. Withdrawal is how your body feels while it gets used to no nicotine. It is not dangerous. In the first weeks, you might have cravings, feel grumpy, sleep badly or feel hungry. These are normal, and they pass [NHS].",
     "Do one lesson a day. Next, and again on Day 6, we show you the medicines which make stopping easier.",
-    "If you ever feel unwell, tap the red SOS button on the Home screen. Then tap \"I feel unwell\"."
+    "If you ever feel unwell, open Profile. Then tap \"I feel unwell\"."
    ],
    "tables": []
   },
@@ -1026,7 +1065,7 @@
     },
     {
      "label": "Reply after \"I'll try without for now\"",
-     "value": "\"It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in your Tools tab.\""
+     "value": "\"It's your choice. If the first week is hard, a quit medicine is one tap away. You find this again on Day 6, and in Profile.\""
     }
    ],
    "bullets": [
@@ -2390,7 +2429,7 @@
     },
     {
      "label": "Reply after saving",
-     "value": "\"Saved. You'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward.\""
+     "value": "\"Saved. After Day 7, you'll see it on your Progress tab, with a bar which fills up as you save. Every day free moves it forward.\""
     }
    ],
    "bullets": [],
@@ -2628,7 +2667,7 @@
     },
     {
      "label": "Reply after tap",
-     "value": "\"Saved to your Tools tab. It's there when you need it.\""
+     "value": "\"Saved. It shows in your Day 7 script. After Day 7, it's in your Tools tab too.\""
     }
    ],
    "bullets": [],
@@ -2919,7 +2958,7 @@
        "Scene": "8",
        "Visual direction": "Four quick shots: the person takes a piece of nicotine gum from a pack, drinks a glass of cold water, walks around the block, texts a friend. Then they tap the SOS button on their phone.",
        "On-screen text": "Move",
-       "Voice-over": "Third, move. Have nicotine gum, a lozenge or a spray? Use it now. This is what it is for. Drink a glass of cold water. Go for a short walk. Call or text someone you trust. Tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes.",
+       "Voice-over": "Third, move. Have nicotine gum, a lozenge or a spray? Use it now. This is what it is for. Drink a glass of cold water. Go for a short walk. Call or text someone you trust. After Day 7, tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes.",
        "Sec": "28"
       },
       {
@@ -2940,7 +2979,7 @@
        "Scene": "11",
        "Visual direction": "The sea stays calm. A plain card slides up with a phone icon and a short list which stays on screen for the whole scene: \"Chest pain\", \"Trouble breathing\", \"Signs of a stroke\", \"A fit\". No red cross. No alarm sounds.",
        "On-screen text": "A craving is safe. These 4 signs need a call.",
-       "Voice-over": "One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. For these, call emergency services straight away. The full list is under SOS, then \"I feel unwell\".",
+       "Voice-over": "One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. For these, call emergency services straight away. The full list is in Profile, under \"I feel unwell\".",
        "Sec": "24"
       },
       {
@@ -2985,7 +3024,7 @@
     },
     {
      "label": "After round 4",
-     "value": "\"Notice how you feel now, compared to a minute ago. This tool is always in your Tools tab, and it opens after every SOS script.\""
+     "value": "\"Notice how you feel now, compared to a minute ago. After Day 7, this tool opens after every SOS script. It's in your Tools tab too.\""
     },
     {
      "label": "Buttons",
@@ -3165,7 +3204,7 @@
     },
     {
      "label": "Intro text",
-     "value": "Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it, and plays it when you tap SOS."
+     "value": "Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it. After Day 7, it plays when you tap SOS."
     },
     {
      "label": "Tips (small text)",
@@ -3185,7 +3224,7 @@
     },
     {
      "label": "Reply after \"Use the app voice instead\"",
-     "value": "\"Okay. The app voice plays your script. Record your own any time in the Tools tab.\""
+     "value": "\"Okay. The app voice plays your script. Record your own any time after Day 7, in the Tools tab.\""
     }
    ],
    "bullets": [
@@ -4080,7 +4119,7 @@
    "fields": [],
    "bullets": [],
    "paragraphs": [
-    "The tab bar shows on every main screen: Home / Progress / Community / Tools / Profile. The Progress and Tools tabs are in \"After Day 7\"."
+    "During Days 0 to 7, the tab bar shows Home / Profile. After Day 7, it shows Home / Progress / Community / Tools / Profile, and the 7-day course leaves Home. The SOS button shows on Home only after Day 7 is done. It stays if the user slips and does Days 6 and 7 again. Before Day 7, \"I feel unwell\" is at the top of Profile. The Progress and Tools tabs are in \"After Day 7\"."
    ],
    "tables": []
   },
@@ -4146,11 +4185,11 @@
     },
     {
      "indent": 0,
-     "text": "**SOS button:** SOS"
+     "text": "**SOS button:** none until Day 7 is done"
     },
     {
      "indent": 0,
-     "text": "**Tab bar:** Home / Progress / Community / Tools / Profile"
+     "text": "**Tab bar:** Home / Profile"
     }
    ],
    "paragraphs": [],
@@ -4518,6 +4557,10 @@
      "value": ""
     },
     {
+     "label": "Sign out confirm",
+     "value": ""
+    },
+    {
      "label": "Footer",
      "value": "LastPuff does not replace a doctor."
     }
@@ -4537,7 +4580,27 @@
     },
     {
      "indent": 0,
+     "text": "**Body (signed in):** This removes your answers, reasons, recordings, progress and your account. There is no way to undo this."
+    },
+    {
+     "indent": 0,
      "text": "**After deleting:** \"Done. Your data is deleted.\""
+    },
+    {
+     "indent": 0,
+     "text": "**If it fails:** \"We couldn't delete your data. Check your internet and try again.\""
+    },
+    {
+     "indent": 0,
+     "text": "**Title:** Sign out?"
+    },
+    {
+     "indent": 0,
+     "text": "**Body:** Your data stays saved in your account. Sign in again to get it back."
+    },
+    {
+     "indent": 0,
+     "text": "**Buttons:** Sign out / Stay signed in"
     }
    ],
    "paragraphs": [
@@ -4615,6 +4678,11 @@
        "Row": "Privacy policy",
        "Line or value": "Read how we keep your data safe.",
        "Action": "Open"
+      },
+      {
+       "Row": "Account",
+       "Line or value": "[email]",
+       "Action": "Sign out"
       },
       {
        "Row": "Delete my data",
@@ -5762,6 +5830,70 @@
    ],
    "tables": []
   },
+  "After Day 7 > WhatsApp groups > Ask to be added (while no invite link is set)": {
+   "key": "After Day 7 > WhatsApp groups > Ask to be added (while no invite link is set)",
+   "title": "Ask to be added (while no invite link is set)",
+   "level": 3,
+   "fields": [
+    {
+     "label": "Title",
+     "value": "Ask to be added"
+    },
+    {
+     "label": "Body",
+     "value": "Our WhatsApp groups open soon. Leave your number, and our team adds you to a group when they do."
+    },
+    {
+     "label": "Name label",
+     "value": "Your first name"
+    },
+    {
+     "label": "Number label",
+     "value": "Your WhatsApp number"
+    },
+    {
+     "label": "Number helper",
+     "value": "Start with + and your country code, for example +971 50 123 4567."
+    },
+    {
+     "label": "Number error",
+     "value": "Please check the number. Start with + and your country code."
+    },
+    {
+     "label": "Tick box",
+     "value": "I agree. LastPuff keeps my first name and WhatsApp number to add me to a group. Everyone in the group sees my number."
+    },
+    {
+     "label": "Button",
+     "value": "Ask to be added"
+    },
+    {
+     "label": "Saved title",
+     "value": "Request saved"
+    },
+    {
+     "label": "Saved body",
+     "value": "Your name and number are saved on this phone. Nothing is sent yet. When our groups open, the app asks you once more, then sends them to our team."
+    },
+    {
+     "label": "Saved line",
+     "value": "Requested on [date]."
+    },
+    {
+     "label": "Remove button",
+     "value": "Remove my request"
+    },
+    {
+     "label": "Reply after removing",
+     "value": "Removed. Your number is no longer saved."
+    }
+   ],
+   "bullets": [],
+   "paragraphs": [
+    "Dev note: shows on the join screen in place of the group choice, tick box and \"Join on WhatsApp\", until the invite links are set. The request is saved on the phone only, in the app's database, for the team's CRM later. Nothing is sent. Shown only after Day 7, with the Community tab."
+   ],
+   "tables": []
+  },
   "After Day 7 > WhatsApp groups > Pinned group rules (word for word)": {
    "key": "After Day 7 > WhatsApp groups > Pinned group rules (word for word)",
    "title": "Pinned group rules (word for word)",
@@ -6697,7 +6829,7 @@
      "rows": [
       {
        "Script": "Main (SOS)",
-       "When": "SOS button, any time. Also after a \"Hard\" or \"Strong\" daily check-in"
+       "When": "SOS button, any time after Day 7. Also after a \"Hard\" or \"Strong\" daily check-in"
       },
       {
        "Script": "Morning",

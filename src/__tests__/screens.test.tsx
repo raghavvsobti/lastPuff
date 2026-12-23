@@ -55,7 +55,7 @@ describe.each(Object.keys(themes) as ThemeId[])('Home in %s', (themeId) => {
     expect(screen.getByText('Day 0 of 7')).toBeTruthy();
     expect(screen.getByText(app.dayCards[0].title)).toBeTruthy();
     expect(screen.getByText('Start Day 0')).toBeTruthy();
-    expect(screen.getByText(app.homeProgram.sos)).toBeTruthy();
+    expect(screen.queryByText(app.homeProgram.sos)).toBeNull();
   });
 
   it('shows the 12-hour wait after Day 0 and the two-reason strip', async () => {
@@ -64,6 +64,21 @@ describe.each(Object.keys(themes) as ThemeId[])('Home in %s', (themeId) => {
     expect(screen.getByText('Day 1 of 7')).toBeTruthy();
     expect(screen.getByText(/^Day 1 opens in 11 h 59 min$/)).toBeTruthy();
     expect(screen.getByText('You stop for my kids and my sleep.')).toBeTruthy();
+  });
+
+  it('shows SOS only once Day 7 is done, and keeps it when a slip reopens Days 6 and 7', async () => {
+    const upTo = (n: number) => Object.fromEntries(Array.from({ length: n + 1 }, (_, d) => [d, T - (9 - d) * DAY]));
+    setState({ consentAt: T, program: { completedAt: upTo(6), stepReached: {} } });
+    const { unmount } = await render(<Home />);
+    expect(screen.queryByText(app.homeProgram.sos)).toBeNull();
+    await unmount();
+    setState({ program: { completedAt: upTo(7), stepReached: {} } });
+    const after = await render(<Home />);
+    expect(screen.getByText(app.homeProgram.sos)).toBeTruthy();
+    await after.unmount();
+    setState({ program: { completedAt: upTo(5), stepReached: {} }, slipRedo: true });
+    await render(<Home />);
+    expect(screen.getByText(app.homeProgram.sos)).toBeTruthy();
   });
 
   it('keeps vape-only lesson titles on Home', async () => {
@@ -163,6 +178,16 @@ describe('Tabs and safety screens', () => {
     expect(screen.getByText(after.progress.title)).toBeTruthy();
     expect(screen.getByText('12')).toBeTruthy();
     expect(screen.getByText(after.progress.healing.title)).toBeTruthy();
+  });
+
+  it('keeps "I feel unwell" in Profile before and after SOS opens', async () => {
+    const Profile = require('@/app/(tabs)/profile').default;
+    for (const completedAt of [{ 0: T - DAY }, { 0: T - 9 * DAY, 7: T - DAY }]) {
+      setState({ consentAt: T, program: { completedAt, stepReached: {} } });
+      const { unmount } = await render(<Profile />);
+      expect(screen.getAllByText(app.sos.unwell)).toHaveLength(1);
+      await unmount();
+    }
   });
 
   it('Profile shows private notifications on and the badges row', async () => {

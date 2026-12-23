@@ -168,7 +168,7 @@ export const safeToContinue = {
     'Your answers show you are able to follow this program at home.',
     'Stopping is the best step for your health. Withdrawal is how your body feels while it gets used to no nicotine. It is not dangerous. In the first weeks, you might have cravings, feel grumpy, sleep badly or feel hungry. These are normal, and they pass [NHS].',
     'Do one lesson a day. Next, and again on Day 6, we show you the medicines which make stopping easier.',
-    'If you ever feel unwell, tap the red SOS button on the Home screen. Then tap "I feel unwell".',
+    'If you ever feel unwell, open Profile. Then tap "I feel unwell".',
   ],
   button: 'Continue',
 } as const;

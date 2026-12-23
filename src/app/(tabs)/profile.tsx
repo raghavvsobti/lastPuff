@@ -20,6 +20,7 @@ import { useDevTap } from '@/hooks/use-dev-tap';
 import { useNow } from '@/hooks/use-now';
 import { haptics } from '@/lib/haptics';
 import { fill } from '@/logic/copy';
+import { sosOpen } from '@/logic/program';
 import { cancelAll } from '@/services/notifications';
 import { deleteAccount, signOut, useAuth } from '@/services/auth';
 import { deleteRecording } from '@/services/recording';
@@ -60,6 +61,7 @@ export default function ProfileTab() {
   const [name, setName] = useState(s.firstName ?? '');
   const [voiceOpen, setVoiceOpen] = useState(false);
   const auth = useAuth();
+  const sos = useApp(sosOpen);
   const versionTap = useDevTap(() => router.push('/dev'));
   const voices: { id: Voice; label: string }[] = [
     { id: 'female', label: R.voice.female },
@@ -100,12 +102,16 @@ export default function ProfileTab() {
       },
     ]);
 
+  const unwell = <Row icon="alert" danger label={R.unwell.label} line={R.unwell.line} action={R.unwell.action} onPress={() => router.push('/unwell')} />;
+
   return (
     <Screen contentStyle={{ gap: spacing.lg, paddingBottom: spacing.xxl }}>
       <Txt variant="display" accessibilityRole="header">
         {P.title}
       </Txt>
 
+      {/* Before SOS opens, this is the way to emergency and crisis help, so it comes first. */}
+      {sos ? null : <Group>{unwell}</Group>}
       <ThemePicker />
 
       <Group>
@@ -138,7 +144,7 @@ export default function ProfileTab() {
         <Row icon="award" label={R.badges.label} line={fill(R.badges.line, { earned: d.earned.size })} action={R.badges.action} onPress={() => router.push('/badges')} />
         <Row icon="pill" label={R.medicines.label} line={R.medicines.line} action={R.medicines.action} onPress={() => router.push('/medicines')} />
         <Row icon="shield" label={R.clinic.label} line={R.clinic.line} action={R.clinic.action} onPress={() => router.push('/clinics')} />
-        <Row icon="alert" danger label={R.unwell.label} line={R.unwell.line} action={R.unwell.action} onPress={() => router.push('/unwell')} />
+        {sos ? unwell : null}
       </Group>
 
       <Group>

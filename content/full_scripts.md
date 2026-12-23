@@ -291,7 +291,7 @@ Stopping is the best step for your health. Withdrawal is how your body feels whi
 
 Do one lesson a day. Next, and again on Day 6, we show you the medicines which make stopping easier.
 
-If you ever feel unwell, tap the red SOS button on the Home screen. Then tap "I feel unwell".
+If you ever feel unwell, open Profile. Then tap "I feel unwell".
 
 **Button:** Continue
 
@@ -1113,10 +1113,10 @@ Screen type: Video exercise
 | 5 | The person runs into the sea and pushes against a wave. It knocks them off their feet. They stand up, wet and tired. The wave is still there. | Fighting wears you out | Many people try to fight a craving. They grit their teeth and tell themselves, "Don't think about it." Fighting a wave wears you out. And the wave is still there. | 15 |
 | 6 | The person paddles out on a surfboard and rides the wave calmly to the shore. | Ride it | So you don't fight the wave. You ride it. Here's how. First, notice it. Say to yourself, "This is a craving. It's a wave. It will pass." | 13 |
 | 7 | Close-up of the person, eyes closed. A soft circle grows as they breathe in, holds, and shrinks as they breathe out. The circle moves for the whole scene. A small counter shows the count. | Breathe in 4. Hold 7. Out 8. Hard to hold? Skip the hold. | Second, breathe slowly. In through your nose for 4. Hold for 7. Out through your mouth for 8. Lung or heart problems, or pregnant? Skip the hold. Breathe in for 4 and out for 6. Let's do one now. Breathe in, 2, 3, 4. Hold, 2, 3, 4, 5, 6, 7. And out, 2, 3, 4, 5, 6, 7, 8. | 38 |
-| 8 | Four quick shots: the person takes a piece of nicotine gum from a pack, drinks a glass of cold water, walks around the block, texts a friend. Then they tap the SOS button on their phone. | Move | Third, move. Have nicotine gum, a lozenge or a spray? Use it now. This is what it is for. Drink a glass of cold water. Go for a short walk. Call or text someone you trust. Tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes. | 28 |
+| 8 | Four quick shots: the person takes a piece of nicotine gum from a pack, drinks a glass of cold water, walks around the block, texts a friend. Then they tap the SOS button on their phone. | Move | Third, move. Have nicotine gum, a lozenge or a spray? Use it now. This is what it is for. Drink a glass of cold water. Go for a short walk. Call or text someone you trust. After Day 7, tap the SOS button in the app and listen to your script. Give your hands and your mind something else to do while the wave passes. | 28 |
 | 9 | Three words float above the waves: "Health", "Family", "Breath". | Remember why | Fourth, remember what is true. The craving asks for something you don't need. And you have the reasons you wrote on Day 0. Your health. Your family. Your breath. | 14 |
 | 10 | A calendar runs along the bottom. Each week, the waves come less often, until the sea is almost flat. In a late week, one bigger wave shows up and passes. | The waves come less often | Here's what happens over time. Withdrawal is worst in the first week. On average, it lasts 3 to 4 weeks [NHS]. Over the weeks, the waves come less often [NCI]. Some days, a big one still shows up. It passes like the rest. | 20 |
-| 11 | The sea stays calm. A plain card slides up with a phone icon and a short list which stays on screen for the whole scene: "Chest pain", "Trouble breathing", "Signs of a stroke", "A fit". No red cross. No alarm sounds. | A craving is safe. These 4 signs need a call. | One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. For these, call emergency services straight away. The full list is under SOS, then "I feel unwell". | 24 |
+| 11 | The sea stays calm. A plain card slides up with a phone icon and a short list which stays on screen for the whole scene: "Chest pain", "Trouble breathing", "Signs of a stroke", "A fit". No red cross. No alarm sounds. | A craving is safe. These 4 signs need a call. | One more thing. A craving is a feeling. It is not dangerous. Nicotine withdrawal is not dangerous either [NHS]. Chest pain, trouble breathing, signs of a stroke or a fit are never a craving. For these, call emergency services straight away. The full list is in Profile, under "I feel unwell". | 24 |
 | 12 | Back to the calm sea at sunrise. | Next: 4-7-8 breathing | Next, you'll practise the breathing, then get ready for sleep. Tap Done, and let's practise. | 8 |
 
 Dev note: on scene 4, when urge data exists, add this on-screen line: "Your urge went from [before] to [after] in 10 minutes."
@@ -1147,7 +1147,7 @@ Screen type: Script player (breathing circle)
 
 **Voice (optional, first round only):** "Breathe in through your nose. Hold it gently. Now let it out slowly through your mouth."
 
-**After round 4:** "Notice how you feel now, compared to a minute ago. This tool opens after every SOS script. After Day 7, it's in your Tools tab too."
+**After round 4:** "Notice how you feel now, compared to a minute ago. After Day 7, this tool opens after every SOS script. It's in your Tools tab too."
 
 **Buttons:** Do it again / Done
 
@@ -1243,7 +1243,7 @@ Screen type: Voice recorder
 
 **Title:** Record your script
 
-**Intro text:** Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it, and plays it when you tap SOS.
+**Intro text:** Hearing your own voice helps you believe the words. You'll read your main craving script out loud. LastPuff saves it. After Day 7, it plays when you tap SOS.
 
 **Tips (small text):**
 
@@ -1604,7 +1604,7 @@ Tomorrow morning, you wake up as a person who doesn't smoke or vape. Your mornin
 
 # App tabs and SOS
 
-During Days 0 to 7, the tab bar shows Home / Profile. After Day 7, it shows Home / Progress / Community / Tools / Profile, and the 7-day course leaves Home. The SOS button stays on Home all the time. The Progress and Tools tabs are in "After Day 7".
+During Days 0 to 7, the tab bar shows Home / Profile. After Day 7, it shows Home / Progress / Community / Tools / Profile, and the 7-day course leaves Home. The SOS button shows on Home only after Day 7 is done. It stays if the user slips and does Days 6 and 7 again. Before Day 7, "I feel unwell" is at the top of Profile. The Progress and Tools tabs are in "After Day 7".
 
 ## Home tab
 
@@ -1618,8 +1618,8 @@ During Days 0 to 7, the tab bar shows Home / Profile. After Day 7, it shows Home
 - **Button if the day is started:** Keep going
 - **Button if the day is locked:** Day [N] opens in [hours] h [minutes] min
 - **Reasons strip:** You stop for [reason 1] and [reason 2]. With one reason: You stop for [reason 1]. With none: hide the strip.
-- **SOS button:** SOS
-- **Tab bar:** Home / Progress / Community / Tools / Profile
+- **SOS button:** none until Day 7 is done
+- **Tab bar:** Home / Profile
 
 | Day | Day title | Day line |
 |---|---|---|
@@ -2810,7 +2810,7 @@ Today I threw it all away. I don't need it back.
 
 | Script | When |
 |---|---|
-| Main (SOS) | SOS button, any time. Also after a "Hard" or "Strong" daily check-in |
+| Main (SOS) | SOS button, any time after Day 7. Also after a "Hard" or "Strong" daily check-in |
 | Morning | Push alert at the wake-up time from screen 0.6 |
 | Before trigger | 1 hour before the hardest time of day from screen 0.6 |
 | Night | 30 minutes before the bedtime from screen 0.6 |

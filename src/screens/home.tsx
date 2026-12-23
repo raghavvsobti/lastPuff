@@ -23,7 +23,7 @@ import { useDevTap, useDevTapKeyed } from '@/hooks/use-dev-tap';
 import { useNow } from '@/hooks/use-now';
 import { isVapeOnly } from '@/logic/smoking';
 import { fill, reasonsStrip } from '@/logic/copy';
-import { dayStatus, timeUntil, type ProgramDay, type ProgramState } from '@/logic/program';
+import { dayStatus, sosOpen, timeUntil, type ProgramDay, type ProgramState } from '@/logic/program';
 import { DAY, localDateKey, parseClock } from '@/logic/time';
 import { comingLabel, pendingMilestones } from '@/logic/timeline';
 import { getState, useApp } from '@/store';
@@ -361,6 +361,7 @@ export function Home() {
   const insets = useSafeAreaInsets();
   const now = useNow();
   const afterMode = useApp((s) => s.program.completedAt[7] !== undefined);
+  const sos = useApp(sosOpen);
   const [toast, showToast] = useToast();
   const devOpen = (d: ProgramDay) => {
     devActions.openDay(d);
@@ -386,7 +387,7 @@ export function Home() {
         alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, flexWrap: 'wrap',
       }}>
         <ThemeWordmark />
-        <SosButton />
+        {sos ? <SosButton /> : null}
       </View>
       <ScrollView contentContainerStyle={{ width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.xl, gap: spacing.md }}>
         {afterMode ? <AfterHome now={now} /> : <ProgramHome now={now} onDevOpen={devOpen} />}
