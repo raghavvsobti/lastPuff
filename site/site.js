@@ -1,16 +1,15 @@
 /* The page's own script: scroll to day, craving lies, films, looks, sums. The 3D is in scene.js, the breathing in breath.js. */
 
-// When the app is public, put its link here (Play Store or a GitHub release). Every "Get" button turns into a download.
-const APP_LINK = '';
+// site/download.js finds the newest public release and sets the address. Then the buttons say so.
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-if (APP_LINK) {
-  for (const a of [$('[data-get]'), $('#get-btn')]) { a.href = APP_LINK; a.textContent = 'Download for Android'; }
+document.addEventListener('app-download', () => {
+  for (const a of [$('[data-get]'), $('#get-btn')]) a.textContent = 'Download for Android';
   $('#get-say').textContent = 'Download LastPuff for Android. The iPhone app comes next.';
-}
+});
 
 // ---- the theatre
 const days = $$('.day'), box = $('#days'), lies = $('#lies'), dots = $('#dots'), top = $('#top');

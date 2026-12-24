@@ -49,7 +49,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px;box-shadow:none}
 @media(max-width:700px){.hero{justify-content:flex-start;padding-top:104px}}
 </style>
 <header id="top"><a class="logo" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0b4f4a"/><path d="M7 16a9 9 0 0 1 18 0" fill="#f6c97f"/><path d="M4 18h24M7 21h18M11 24h10" stroke="#fff" stroke-width="1.5"/></svg>LastPuff</a>
-<nav aria-label="Main"><a href="#days">Seven days</a><a href="#lies">Craving lies</a><a href="#breathe">Breathe</a><a href="#app">The app</a><a href="#questions">Questions</a></nav><a class="btn" href="#get" data-get>Get LastPuff</a></header>
+<nav aria-label="Main"><a href="#days">Seven days</a><a href="#lies">Craving lies</a><a href="#breathe">Breathe</a><a href="#app">The app</a><a href="#questions">Questions</a></nav><a class="btn" href="#get" data-get data-download="android">Get LastPuff</a></header>
 <div id="still"></div><canvas id="stage" aria-hidden="true"></canvas>
 <main>
 <section class="hero" id="home">
@@ -176,11 +176,12 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px;box-shadow:none}
 #get::before{background:#f28f38}#shore{position:absolute;inset:auto 0 0;width:100%;height:clamp(170px,22vw,310px);z-index:1}
 footer{position:relative;z-index:2;background:#103f58;color:var(--paper);padding:34px 0 44px}footer .wrap{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;font-size:16px}footer .wrap>:first-child{margin-right:auto;font:600 23px/1 var(--disp)}footer a{line-height:44px}footer p{flex-basis:100%;max-width:62em;font-size:15px;opacity:.86}
 </style>
-<section class="band" id="get"><div class="wrap"><h2>The morning after is clear.</h2><p id="get-say">LastPuff is almost ready. It opens on Android first, then on iPhone.</p><div class="go"><a class="btn" href="#days" id="get-btn">Walk through the days again</a></div></div>
+<section class="band" id="get"><div class="wrap"><h2>The morning after is clear.</h2><p id="get-say">LastPuff is almost ready. It opens on Android first, then on iPhone.</p><div class="go"><a class="btn" href="#days" id="get-btn" data-download="android">Walk through the days again</a></div></div>
 <canvas id="shore" aria-hidden="true"></canvas></section>
 </main>
 <footer><div class="wrap"><span>LastPuff</span><a href="https://github.com/raghavvsobti/lastPuff">Code on GitHub</a><a href="https://github.com/raghavvsobti/lastsip">LastSip, for alcohol</a><a href="#home">Back to the haze</a><p>LastPuff is for adults 18 and over. It gives information and practice. It does not replace a doctor, and it is not an emergency service. In danger, or thinking of hurting yourself? Call your local emergency number now.</p></div></footer>
 
 <script type="module" src="site.js"></script>
+<script defer src="download.js"></script>
 </body>
 </html>

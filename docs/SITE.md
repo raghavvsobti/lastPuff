@@ -7,9 +7,9 @@ The website is in `site/`. It is one static page. There is no build step.
 - `scene.js`: the 3D paper theatre. Seven sheets of haze, one lifts each day.
 - `breath.js`: the breathing flower. Skia loads only when a visitor gets near it.
 
-## Turn on the download button
+## The download button
 
-Open `site/site.js`. Put the store link in `APP_LINK` at the top. The "Get LastPuff" buttons then open it. With an empty link the page says the app is almost ready.
+`download.js` turns it on. When the repo has a `v*` release with an APK, the "Get LastPuff" buttons download the newest one. Until then the page says the app is almost ready. To use a store link instead, set `url` in that file.
 
 ## Host it on Vercel
 
