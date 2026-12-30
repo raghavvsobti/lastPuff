@@ -26,9 +26,6 @@ describe('Google Play Android configuration', () => {
       EXPO_PUBLIC_DEV_TOOLS: 'false',
       EXPO_PUBLIC_SMOKE_SEED: '0',
       EXPO_PUBLIC_PRIVACY_URL: 'https://example.invalid/privacy',
-      EXPO_PUBLIC_SUPABASE_URL: 'https://example.invalid',
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: 'synthetic-anon',
-      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'synthetic-client',
       EAS_PROJECT_ID: 'synthetic-project',
     });
   }
@@ -56,17 +53,19 @@ describe('Google Play Android configuration', () => {
     expect(appConfig).toThrow(/test|developer|smoke/i);
   });
 
-  it('requires an HTTPS privacy policy and rejects partially configured auth', () => {
+  it('requires an HTTPS privacy policy and prohibits Play cloud credentials', () => {
     playSettings();
     // Exercise the exact shared Node validation with explicit inputs. Expo's Babel
     // public-env transform may inline direct property expressions in Jest.
     const missingPrivacy = { ...process.env, EXPO_PUBLIC_PRIVACY_URL: undefined };
-    const missingClient = { ...process.env, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: undefined };
+    const partialCloud = { ...process.env, EXPO_PUBLIC_SUPABASE_URL: 'https://example.invalid' };
+    const fullCloud = { ...partialCloud, EXPO_PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_synthetic', EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'synthetic-client' };
     jest.isolateModules(() => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { validatePlayEnvironment } = require('../../app.config');
       expect(() => validatePlayEnvironment(missingPrivacy)).toThrow(/privacy/i);
-      expect(() => validatePlayEnvironment(missingClient)).toThrow(/sign-in/i);
+      expect(() => validatePlayEnvironment(partialCloud)).toThrow(/disabled/i);
+      expect(() => validatePlayEnvironment(fullCloud)).toThrow(/disabled/i);
       expect(() => validatePlayEnvironment(process.env)).not.toThrow();
     });
   });
@@ -75,10 +74,12 @@ describe('Google Play Android configuration', () => {
     playSettings();
     process.env.EXPO_PUBLIC_DEV_TOOLS = 'true';
     process.env.EXPO_PUBLIC_SMOKE_SEED = '1';
+    Object.assign(process.env, { EXPO_PUBLIC_SUPABASE_URL: 'https://example.invalid', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_synthetic', EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'synthetic-client' });
     jest.isolateModules(() => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { env } = require('../../src/config/env');
+      const { env, authEnabled } = require('../../src/config/env');
       expect(env.devTools).toBe(false);
+      expect(authEnabled).toBe(false);
       
     });
   });
