@@ -3151,3 +3151,16 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 ## New facts from pass 1 (to merge)
 
 Facts from the other parts go here. Keep the numbers above as they are. Give each merged fact the next free number.
+
+
+## Play release-only service availability (owner review before launch)
+
+Coach support
+
+Live coach chat and call booking are not available in this version. No message is sent and no call is scheduled. If you need urgent help, contact local emergency services.
+
+Urgent help
+
+Deleting this device's app data does not delete a cloud account created in an earlier version. Use the former cloud-enabled app's account deletion option or contact support using the privacy policy.
+
+Local data deleted. Any previous cloud account is unchanged.
