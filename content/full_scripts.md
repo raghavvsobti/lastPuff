@@ -58,6 +58,11 @@ You'll tell us about your smoking, your vaping and your health. We treat this as
 - Your coach sees your chats with them, and nothing else.
 - Delete everything at any time, in Profile.
 
+**Play local-only consent variant (owner review before launch):**
+- Your answers and progress are saved on this device, not synced to an account.
+- You choose whether to open external links or share information through another app.
+- Delete your local app data at any time, in Profile.
+
 **Link:** Read our privacy policy
 
 **Tick box:** I agree to LastPuff using my answers to give me help.
