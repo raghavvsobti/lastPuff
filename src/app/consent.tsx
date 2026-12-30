@@ -55,7 +55,7 @@ export default function Consent() {
       <Title>{d.title}</Title>
       <Txt variant="bodyLarge" tone="soft">{d.intro}</Txt>
       <Card style={{ gap: spacing.md }}>
-        {d.bullets.map((item, index) => (
+        {(env.playBuild ? d.playLocalBullets : d.bullets).map((item, index) => (
           <View key={item} style={{ flexDirection: 'row', gap: spacing.sm }}>
             <View style={{ paddingTop: 2 }}>
               <Icon name={privacyIcons[index]} color={c.primary} size={21} />
