@@ -25,6 +25,7 @@ function push(m: Omit<ChatMessage, 'id' | 'at'>) {
 
 export const stubCoachService: CoachService = {
   async send(text) {
+    if (env.playBuild) return;
     push({ from: 'me', text });
     await new Promise((r) => setTimeout(r, 600));
     push({
@@ -33,9 +34,11 @@ export const stubCoachService: CoachService = {
     });
   },
   async bookCall(at, minutes) {
+    if (env.playBuild) return;
     setState((s) => ({ coach: { ...s.coach, booking: { at, minutes } } }));
   },
   async rate(stars) {
+    if (env.playBuild) return;
     setState((s) => ({ coach: { ...s.coach, ratings: [...s.coach.ratings, stars] } }));
   },
 };
@@ -48,6 +51,7 @@ export const coachService: CoachService = stubCoachService;
  * at the top of the chat on the right day.
  */
 export function dueCoachMessages(now: number): ChatMessage[] {
+  if (env.playBuild) return [];
   const s = getState();
   const m = support.coach.messages;
   const vars = { 'first name': s.firstName ?? 'there', 'coach name': env.coachName };

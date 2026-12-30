@@ -171,3 +171,15 @@ export const emergency = {
   },
   footer: 'LastPuff does not replace a doctor.',
 } as const;
+
+/** Play release-only service availability, source copy above; no live coach backend. */
+export const playCoach = {
+  title: 'Coach support',
+  notice: 'Live coach chat and call booking are not available in this version. No message is sent and no call is scheduled. If you need urgent help, contact local emergency services.',
+  urgent: 'Urgent help',
+} as const;
+
+export const playLocalDeletion = {
+  notice: "Deleting this device's app data does not delete a cloud account created in an earlier version. Use the former cloud-enabled app's account deletion option or contact support using the privacy policy.",
+  done: 'Local data deleted. Any previous cloud account is unchanged.',
+} as const;

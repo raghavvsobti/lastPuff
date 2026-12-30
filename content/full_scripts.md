@@ -58,6 +58,11 @@ You'll tell us about your smoking, your vaping and your health. We treat this as
 - Your coach sees your chats with them, and nothing else.
 - Delete everything at any time, in Profile.
 
+**Play local-only consent variant (owner review before launch):**
+- Your answers and progress are saved on this device, not synced to an account.
+- You choose whether to open external links or share information through another app.
+- Delete your local app data at any time, in Profile.
+
 **Link:** Read our privacy policy
 
 **Tick box:** I agree to LastPuff using my answers to give me help.
@@ -3146,3 +3151,16 @@ For the medical advisor. Every line below appears with a source tag. Each needs 
 ## New facts from pass 1 (to merge)
 
 Facts from the other parts go here. Keep the numbers above as they are. Give each merged fact the next free number.
+
+
+## Play release-only service availability (owner review before launch)
+
+Coach support
+
+Live coach chat and call booking are not available in this version. No message is sent and no call is scheduled. If you need urgent help, contact local emergency services.
+
+Urgent help
+
+Deleting this device's app data does not delete a cloud account created in an earlier version. Use the former cloud-enabled app's account deletion option or contact support using the privacy policy.
+
+Local data deleted. Any previous cloud account is unchanged.

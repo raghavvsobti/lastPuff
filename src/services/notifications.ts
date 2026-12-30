@@ -51,7 +51,7 @@ export function planFor(s: AppState, now = Date.now()) {
     doctorRemindLaterAt: s.doctor.remindLaterAt,
     doctorSeen: s.doctor.seenAt !== undefined,
     slipRedo: s.slipRedo,
-    coachCallAt: s.coach.booking?.at,
+    coachCallAt: env.playBuild ? undefined : s.coach.booking?.at,
     moneyFor: (d) => formatMoney(moneySaved(cost, s.bankedFreeDays + d), region.currency, region.locale),
     hardTimeLabel: s.numbers?.hardTime,
     texts: generated.push as unknown as PlanInput['texts'],

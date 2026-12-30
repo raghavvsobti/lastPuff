@@ -14,7 +14,7 @@ import { Txt } from '@/components/text';
 import { ThemePicker } from '@/components/theme-picker';
 import { env } from '@/config/env';
 import { openSisterApp } from '@/services/sister-app';
-import { app, day0 } from '@/content';
+import { app, day0, support } from '@/content';
 import { dev } from '@/content/app-strings';
 import { useDevTap } from '@/hooks/use-dev-tap';
 import { useNow } from '@/hooks/use-now';
@@ -73,7 +73,7 @@ export default function ProfileTab() {
 
   const signedIn = auth.session !== null;
   const confirmDelete = () =>
-    Alert.alert(P.deleteConfirm.title, signedIn ? P.deleteConfirm.bodyAccount : P.deleteConfirm.body, [
+    Alert.alert(P.deleteConfirm.title, env.playBuild ? support.playLocalDeletion.notice : signedIn ? P.deleteConfirm.bodyAccount : P.deleteConfirm.body, [
       { text: P.deleteConfirm.cancel, style: 'cancel' },
       {
         text: P.deleteConfirm.confirm,
@@ -81,7 +81,7 @@ export default function ProfileTab() {
         onPress: () => {
           void cancelAll();
           if (!signedIn) {
-            resetState(() => Alert.alert(P.deleteConfirm.done), deleteRecording);
+            resetState(() => Alert.alert(env.playBuild ? support.playLocalDeletion.done : P.deleteConfirm.done), deleteRecording);
             return;
           }
           // Signed in: delete the account and its saved copy first, then this phone.
@@ -153,7 +153,7 @@ export default function ProfileTab() {
         {signedIn ? (
           <Row icon="user" label={R.account.label} line={auth.session?.user.email ?? ''} action={R.account.action} onPress={confirmSignOut} />
         ) : null}
-        <Row label={R.delete.label} line={R.delete.line} action={R.delete.action} danger onPress={confirmDelete} />
+        <Row label={R.delete.label} line={env.playBuild ? support.playLocalDeletion.notice : R.delete.line} action={R.delete.action} danger onPress={confirmDelete} />
       </Group>
 
       <Txt variant="caption" tone="muted" style={{ textAlign: 'center' }}>

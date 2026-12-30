@@ -6,8 +6,24 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * OTA updates (expo-updates) are configured but stay OFF until an EAS project
  * ID is provided through the EAS_PROJECT_ID environment variable. See docs/OTA.md.
  */
-const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID?.trim() || undefined;
-const UPDATES_ENABLED = Boolean(EAS_PROJECT_ID);
+// Expo evaluates this file in Node. Pass the environment explicitly so it is evaluated per build,
+// rather than relying on Expo's public-variable inlining or cached module evaluation.
+export function validatePlayEnvironment(buildEnv: NodeJS.ProcessEnv) {
+  if (buildEnv.EXPO_PUBLIC_PLAY_BUILD !== 'true') return;
+  if (buildEnv.EXPO_PUBLIC_DEV_TOOLS !== 'false' || (buildEnv.EXPO_PUBLIC_SMOKE_SEED && buildEnv.EXPO_PUBLIC_SMOKE_SEED !== '0')) {
+    throw new Error('Play builds require developer shortcuts and smoke seeding to be disabled.');
+  }
+  if (!/^https:\/\/[^\s]+$/i.test(buildEnv.EXPO_PUBLIC_PRIVACY_URL?.trim() ?? '')) {
+    throw new Error('Play builds require an HTTPS public privacy policy URL.');
+  }
+  // Legacy LastPuff sessions use AsyncStorage. Until secure storage migration is
+  // reviewed and tested, the Play build must be genuinely local-only.
+  const authSettings = [buildEnv.EXPO_PUBLIC_SUPABASE_URL, buildEnv.EXPO_PUBLIC_SUPABASE_ANON_KEY, buildEnv.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID];
+  if (authSettings.some((value) => Boolean(value?.trim()))) {
+    throw new Error('LastPuff Play cloud sign-in is disabled pending secure session migration. Use a local-only Play build.');
+  }
+}
+
 
 /**
  * Google sign-in on iPhone needs the iOS client ID reversed as a URL scheme.
@@ -24,7 +40,13 @@ const BRAND = {
   ink: '#0E1520',
 };
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const buildEnv = process.env;
+  validatePlayEnvironment(buildEnv);
+  const EAS_PROJECT_ID = buildEnv.EAS_PROJECT_ID?.trim() || undefined;
+  const PLAY_BUILD = buildEnv.EXPO_PUBLIC_PLAY_BUILD === 'true';
+  const UPDATES_ENABLED = !PLAY_BUILD && Boolean(EAS_PROJECT_ID);
+  return ({
   ...config,
   name: 'LastPuff',
   slug: 'lastpuff',
@@ -102,7 +124,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sharing',
     'expo-localization',
     '@react-native-community/datetimepicker',
-    './plugins/with-android-release',
+    // EAS handles upload-key signing for the dedicated Play profile. Keep local APK signing unchanged.
+    ...(PLAY_BUILD ? [] : ['./plugins/with-android-release']),
     './plugins/with-gwp-asan-off',
     ...(GOOGLE_IOS_URL_SCHEME
       ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }] as [string, object]]
@@ -115,4 +138,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
-});
+  });
+};
