@@ -12,7 +12,7 @@ export const env = {
   /** Where "Also quitting alcohol?" goes when LastSip is not installed (default: its store page). */
   lastSipUrl: trim(process.env.EXPO_PUBLIC_LASTSIP_URL),
   /** Developer shortcuts (5-tap day unlock, developer panel). Must be false in store builds. */
-  devTools: devToolsEnabled(process.env.EXPO_PUBLIC_DEV_TOOLS),
+  devTools: process.env.EXPO_PUBLIC_PLAY_BUILD !== 'true' && devToolsEnabled(process.env.EXPO_PUBLIC_DEV_TOOLS),
   /** Supabase project URL and public anon key (Project Settings > API). Both empty: no sign-in, data stays on the phone. */
   supabaseUrl: trim(process.env.EXPO_PUBLIC_SUPABASE_URL).replace(/\/+$/, ''),
   supabaseAnonKey: trim(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
