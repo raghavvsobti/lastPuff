@@ -22,6 +22,11 @@ export const dataConsent = {
     'Your coach sees your chats with them, and nothing else.',
     'Delete everything at any time, in Profile.',
   ],
+  playLocalBullets: [
+    'Your answers and progress are saved on this device, not synced to an account.',
+    'You choose whether to open external links or share information through another app.',
+    'Delete your local app data at any time, in Profile.',
+  ],
   link: 'Read our privacy policy',
   tick: 'I agree to LastPuff using my answers to give me help.',
   button: 'I agree',
