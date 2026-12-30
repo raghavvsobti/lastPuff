@@ -16,10 +16,11 @@ export function validatePlayEnvironment(buildEnv: NodeJS.ProcessEnv) {
   if (!/^https:\/\/[^\s]+$/i.test(buildEnv.EXPO_PUBLIC_PRIVACY_URL?.trim() ?? '')) {
     throw new Error('Play builds require an HTTPS public privacy policy URL.');
   }
+  // Legacy LastPuff sessions use AsyncStorage. Until secure storage migration is
+  // reviewed and tested, the Play build must be genuinely local-only.
   const authSettings = [buildEnv.EXPO_PUBLIC_SUPABASE_URL, buildEnv.EXPO_PUBLIC_SUPABASE_ANON_KEY, buildEnv.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID];
-  const configured = authSettings.map((value) => Boolean(value?.trim()));
-  if (configured.some(Boolean) && !configured.every(Boolean)) {
-    throw new Error('Configure the complete Google sign-in/Supabase settings for this Play build.');
+  if (authSettings.some((value) => Boolean(value?.trim()))) {
+    throw new Error('LastPuff Play cloud sign-in is disabled pending secure session migration. Use a local-only Play build.');
   }
 }
 
