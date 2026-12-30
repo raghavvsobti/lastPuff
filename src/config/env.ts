@@ -24,4 +24,4 @@ export const env = {
 };
 
 /** Sign-in with Google and cloud sync are on only when the build has all three settings. */
-export const authEnabled = Boolean(env.supabaseUrl && env.supabaseAnonKey && env.googleWebClientId);
+export const authEnabled = process.env.EXPO_PUBLIC_PLAY_BUILD !== 'true' && Boolean(env.supabaseUrl && env.supabaseAnonKey && env.googleWebClientId);
